@@ -9,7 +9,7 @@
     "options": [
       {
         "text": "Znížiť pretrénovanie",
-        "correct": true
+        "correct": false
       },
       {
         "text": "Zvýšiť presnosť modelu na trénovacích dátach",
@@ -24,7 +24,7 @@
         "correct": false
       }
     ],
-    "explanation": "Krížová validácia odhaduje výkon modelu na nových (nevidených) dátach – každá vzorka je raz vo validačnej časti. Keďže model a hyperparametre vyberáme podľa validačného skóre, a nie podľa trénovacej presnosti, pomáha odhaliť a obmedziť pretrénovanie. Trénovaciu presnosť nezvyšuje a interpretovateľnosť nerieši. Sada „ISI – oprava“ na Quizlete možnosť „Znížiť pretrénovanie“ za správnu neoznačuje."
+    "explanation": "Účelom krížovej validácie je odhadnúť výkon modelu na nových (nevidených) dátach – každá vzorka je raz vo validačnej časti. Pretrénovanie tým pomáha **odhaliť**, ale sama ho neznižuje: model sa trénuje rovnako. Trénovaciu presnosť nezvyšuje a interpretovateľnosť nerieši. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek označovala aj „Znížiť pretrénovanie“."
   },
   {
     "id": "qz-02",
@@ -98,14 +98,14 @@
       },
       {
         "text": "Určuje sa podľa siluetovej metódy",
-        "correct": false
+        "correct": true
       },
       {
         "text": "Je to počet zhlukov/clusterov",
         "correct": true
       }
     ],
-    "explanation": "K je počet zhlukov (centroidov), ktorý treba algoritmu zadať vopred (`n_clusters`). Nevyberá sa náhodne a nesúvisí s počtom premenných. Lakťová metóda alebo silueta pomáhajú vhodné K odhadnúť, ale samotné K znamená počet zhlukov. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Určuje sa podľa siluetovej metódy“."
+    "explanation": "K je počet zhlukov (centroidov), ktorý treba algoritmu zadať vopred (`n_clusters`). Vhodnú hodnotu pomáha určiť siluetová metóda (alebo lakťová metóda). Nevyberá sa náhodne a nesúvisí s počtom premenných. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek siluetovú metódu neoznačovala."
   },
   {
     "id": "qz-05",
@@ -615,11 +615,10 @@
       },
       {
         "text": "Sú kompletné, no nie optimálne",
-        "correct": true
+        "correct": false
       }
     ],
-    "explanation": "Kľúč kartičky: heuristické algoritmy sú rýchlejšie než úplné (analytické) riešenia a za to obetujú záruku optimality. Sporné je tvrdenie „sú kompletné, no nie optimálne“: podľa učebnice (AIMA) úplnosť vo všeobecnosti zaručená nie je – pažravé stromové vyhľadávanie sa môže zacykliť, hill climbing uviazne v lokálnom optime – a naopak A* s prípustnou heuristikou optimálny je. Sada „ISI – oprava“ na Quizlete možnosť „Sú kompletné, no nie optimálne“ za správnu neoznačuje.",
-    "disputed": true
+    "explanation": "Heuristické algoritmy sú rýchlejšie než úplné (analytické) riešenia a platia za to stratou záruk. Tvrdenie „sú kompletné, no nie optimálne“ všeobecne neplatí: pažravé stromové vyhľadávanie sa môže zacykliť, hill climbing uviazne v lokálnom optime – a naopak A* s prípustnou heuristikou optimálny je. Optimum teda nenájdu vždy a pamäť nemajú vždy väčšiu než BFS. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek označovala aj „Sú kompletné, no nie optimálne“."
   },
   {
     "id": "qz-24",
@@ -832,10 +831,10 @@
       },
       {
         "text": "Zníženiu počtu podporných vektorov",
-        "correct": false
+        "correct": true
       }
     ],
-    "explanation": "Kartička myslí parameter C (v prednáške „slack parameter, regularizačný parameter“). Veľké C silno trestá nesprávne zaradenia → úzka hranica tesne prispôsobená trénovacím dátam → pretrénovanie. Malé C dáva širšiu hranicu a smeruje k podtrénovaniu. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Zníženiu počtu podporných vektorov“."
+    "explanation": "Kartička myslí parameter C (v prednáške „slack parameter, regularizačný parameter“). Veľké C silno trestá nesprávne zaradenia → úzka hranica tesne prispôsobená trénovacím dátam → pretrénovanie. V úzkej hranici leží menej vzoriek, takže podporných vektorov je menej. Malé C dáva širšiu hranicu a smeruje k podtrénovaniu. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek zníženie počtu podporných vektorov neoznačovala."
   },
   {
     "id": "qz-32",
@@ -928,7 +927,7 @@
     "options": [
       {
         "text": "Vyhľadávanie do hĺbky (DFS algoritmus)",
-        "correct": true
+        "correct": false
       },
       {
         "text": "Vyhľadávanie do šírky (BFS algoritmus)",
@@ -943,7 +942,8 @@
         "correct": false
       }
     ],
-    "explanation": "DFS, BFS a UCS prehľadávajú stavový priestor a vracajú cestu od štartu k cieľu. Hill climbing je lokálne vyhľadávanie – cestu si nepamätá a hľadá len dobrý stav. Sada „ISI – oprava“ na Quizlete možnosť „Vyhľadávanie do hĺbky (DFS algoritmus)“ za správnu neoznačuje."
+    "explanation": "Otázka sa pýta, čo sa dá použiť **s výhodou**: BFS nájde cestu s najmenším počtom krokov a UCS najlacnejšiu cestu. DFS cestu síce nájsť môže, ale býva zbytočne dlhá a v nekonečnom priestore sa môže stratiť. Hill climbing je lokálne vyhľadávanie – cestu si nepamätá. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek označovala aj DFS. Sporné: DFS je tiež algoritmus hľadania cesty (pozri kartičku o algoritmoch, ktoré je „možné použiť“).",
+    "disputed": true
   },
   {
     "id": "qz-36",
@@ -959,7 +959,7 @@
       },
       {
         "text": "Algoritmus spätného vyhľadávania",
-        "correct": true
+        "correct": false
       },
       {
         "text": "Dopredná kontrola (forward checking)",
@@ -970,8 +970,7 @@
         "correct": true
       }
     ],
-    "explanation": "Dopredná kontrola a hranová konzistencia filtrujú domény a odhalia slepú vetvu skôr, takže návratov je menej. Kľúč ráta aj samotné spätné vyhľadávanie – zrejme v porovnaní s naivným DFS, lebo priraďuje po jednej premennej a ohraničenia kontroluje priebežne. Podľa učebnice (AIMA) je však backtracking základný algoritmus a počet jeho návratov znižujú až filtrovanie (forward checking, arc consistency) a heuristiky MRV a LCV – učebnicová odpoveď je iba dopredná kontrola a hranová konzistencia. Sada „ISI – oprava“ na Quizlete možnosť „Algoritmus spätného vyhľadávania“ za správnu neoznačuje.",
-    "disputed": true
+    "explanation": "Dopredná kontrola a hranová konzistencia filtrujú domény a odhalia slepú vetvu skôr, takže návratov je menej (rovnako pomáhajú heuristiky MRV a LCV). Samotné spätné vyhľadávanie je základný algoritmus, ktorý návraty robí – ich počet neznižuje. DFS bez kontroly ohraničení je ešte horšie. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek označovala aj algoritmus spätného vyhľadávania."
   },
   {
     "id": "qz-37",
@@ -983,11 +982,11 @@
     "options": [
       {
         "text": "Zvýšenie presnosti modelu",
-        "correct": false
+        "correct": true
       },
       {
         "text": "Zníženie výpočtovej náročnosti",
-        "correct": false
+        "correct": true
       },
       {
         "text": "Predchádzanie pretrénovaniu",
@@ -998,8 +997,7 @@
         "correct": false
       }
     ],
-    "explanation": "Kľúč: výber premenných zjednoduší model, a tým obmedzuje pretrénovanie (prednáška: pretrénovanie – redukovať dimenzionalitu dát). Sporné: materiály cvičenia aj učebnice uvádzajú ako prínos menšieho počtu príznakov aj rýchlejší model, teda nižšiu výpočtovú náročnosť, a niekedy lepšiu presnosť – zvýšenie presnosti a zníženie výpočtovej náročnosti preto nie sú jednoznačne nesprávne odpovede. Klasifikácia obrazov cieľom nie je. Sada „ISI – oprava“ na Quizlete označuje ako správne aj možnosti „Zvýšenie presnosti modelu“ a „Zníženie výpočtovej náročnosti“.",
-    "disputed": true
+    "explanation": "Menej príznakov znamená jednoduchší model: obmedzuje sa pretrénovanie (prednáška: redukovať dimenzionalitu dát), model je rýchlejší (nižšia výpočtová náročnosť) a bez šumových príznakov býva aj presnejší. Klasifikácia obrazov cieľom výberu premenných nie je. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek uznávala iba predchádzanie pretrénovaniu."
   },
   {
     "id": "qz-38",
@@ -1077,10 +1075,11 @@
       },
       {
         "text": "Keď je konzistentná alebo monotónna",
-        "correct": false
+        "correct": true
       }
     ],
-    "explanation": "Heuristika je prípustná, ak nikdy nenadhodnotí skutočnú cenu najlacnejšej cesty do cieľa: h(n) ≤ h*(n). Konzistentná heuristika je síce vždy aj prípustná, ale definíciou prípustnosti je nenadhodnocovanie ceny do cieľa; ceny od štartu (g) s tým nesúvisia. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Keď je konzistentná alebo monotónna“."
+    "explanation": "Heuristika je prípustná, ak nikdy nenadhodnotí skutočnú cenu najlacnejšej cesty do cieľa: h(n) ≤ h*(n). Každá konzistentná (monotónna) heuristika je zároveň prípustná, takže aj to je postačujúca podmienka – opačne to neplatí. Ceny od štartu (g) s prípustnosťou nesúvisia a heuristika cestu nevyberá. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek uznávala iba definíciu. Sporné: konzistentnosť nie je definíciou prípustnosti, len ju zaručuje.",
+    "disputed": true
   },
   {
     "id": "qz-41",
@@ -1239,10 +1238,10 @@
       },
       {
         "text": "Funguje dobre v diskrétnych aj spojitých vyhľadávacích priestoroch",
-        "correct": false
+        "correct": true
       }
     ],
-    "explanation": "Simulované žíhanie prijíma aj zhoršujúce ťahy s pravdepodobnosťou riadenou teplotou – pri vysokej teplote často, pri nízkej takmer nikdy; tak uniká z lokálnych optím. Globálne optimum nezaručuje. Tvrdenie o diskrétnych aj spojitých priestoroch kľúč medzi charakteristiky algoritmu neráta. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Funguje dobre v diskrétnych aj spojitých vyhľadávacích priestoroch“."
+    "explanation": "Simulované žíhanie prijíma aj zhoršujúce ťahy s pravdepodobnosťou riadenou teplotou – pri vysokej teplote často, pri nízkej takmer nikdy; tak uniká z lokálnych optím. Potrebuje len vedieť vygenerovať suseda a ohodnotiť ho, preto sa používa v diskrétnych (N dám) aj spojitých priestoroch. Globálne optimum nezaručuje. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek tvrdenie o diskrétnych aj spojitých priestoroch neoznačovala."
   },
   {
     "id": "qz-47",
@@ -1370,14 +1369,15 @@
       },
       {
         "text": "Má menšiu pamäťovú náročnosť ako jednosmerné vyhľadávanie",
-        "correct": false
+        "correct": true
       },
       {
         "text": "Je často rýchlejšie ako tradičné jednosmerné vyhľadávanie",
         "correct": true
       }
     ],
-    "explanation": "Obojsmerné vyhľadávanie hľadá naraz od štartu dopredu a od cieľa dozadu; dve hľadania do polovičnej hĺbky (2·b^(d/2)) sú spravidla oveľa rýchlejšie než jedno do plnej (b^d). Najkratšiu cestu nezaručuje vždy. Pamäťovo je úspornejšie než BFS, nie však než každé jednosmerné vyhľadávanie (DFS) – kľúč preto tvrdenie o menšej pamäťovej náročnosti neuznáva. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Má menšiu pamäťovú náročnosť ako jednosmerné vyhľadávanie“."
+    "explanation": "Obojsmerné vyhľadávanie hľadá naraz od štartu dopredu a od cieľa dozadu. Dve hľadania do polovičnej hĺbky (2·b^(d/2)) sú spravidla oveľa rýchlejšie a pamätajú si menej uzlov než jedno hľadanie do šírky do plnej hĺbky (b^d). Najkratšiu cestu nezaručuje vždy. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek tvrdenie o pamäti neoznačovala. Sporné: platí oproti BFS, nie oproti DFS, ktoré má pamäť len lineárnu.",
+    "disputed": true
   },
   {
     "id": "qz-52",
@@ -1428,10 +1428,11 @@
       },
       {
         "text": "Môžu byť použité v deterministických aj nedeterministických prostrediach",
-        "correct": false
+        "correct": true
       }
     ],
-    "explanation": "Pažravé algoritmy volia v každom kroku lokálne najlepšiu možnosť a k rozhodnutiam sa nevracajú – sú rýchle, ale globálne optimum nezaručujú. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Môžu byť použité v deterministických aj nedeterministických prostrediach“."
+    "explanation": "Pažravé algoritmy volia v každom kroku lokálne najlepšiu možnosť a k rozhodnutiam sa nevracajú – sú rýchle, ale globálne optimum nezaručujú. Rozhodujú sa vždy len podľa aktuálneho stavu, takže princíp sa dá použiť v deterministickom aj nedeterministickom prostredí. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek tvrdenie o prostrediach neoznačovala. Sporné: v kurze sa pažravé vyhľadávanie preberá len v deterministickom prostredí.",
+    "disputed": true
   },
   {
     "id": "qz-54",
@@ -1582,7 +1583,7 @@
       },
       {
         "text": "Vyhľadávanie v rozsiahlych, neštruktúrovaných priestoroch",
-        "correct": false
+        "correct": true
       },
       {
         "text": "Identifikačné problémy s ohraničeniami",
@@ -1593,7 +1594,7 @@
         "correct": false
       }
     ],
-    "explanation": "V kurze sa genetické algoritmy používajú ako lokálne vyhľadávanie pre identifikačné problémy s ohraničeniami (napr. N dám): populácia úplných priradení sa zlepšuje výberom, krížením a mutáciou. Na triedenie ani na hľadanie najkratšej cesty určené nie sú; tvrdenie o rozsiahlych neštruktúrovaných priestoroch kľúč neráta. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „Vyhľadávanie v rozsiahlych, neštruktúrovaných priestoroch“."
+    "explanation": "Genetické algoritmy sú populačné lokálne vyhľadávanie: nepotrebujú poznať štruktúru priestoru, stačí im ohodnocovacia funkcia, preto sa hodia na rozsiahle, neštruktúrované priestory. V kurze sa nimi riešia identifikačné problémy s ohraničeniami (N dám). Na triedenie ani na hľadanie najkratšej cesty určené nie sú. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek uznávala iba identifikačné problémy s ohraničeniami."
   },
   {
     "id": "qz-60",
@@ -1910,15 +1911,14 @@
       },
       {
         "text": "UCS a BFS sú slepé algoritmy",
-        "correct": false
+        "correct": true
       },
       {
         "text": "UCS a BFS algoritmy expandujú uzly v abecednom poradí",
         "correct": false
       }
     ],
-    "explanation": "Kľúč: UCS expanduje uzly v poradí rastúcej ceny cesty, BFS po úrovniach podľa hĺbky. Sporné je tvrdenie, že UCS a BFS sú slepé algoritmy: podľa učebnice (AIMA) sú oba neinformované (slepé) – nepoužívajú heuristiku – takže je pravdivé, hoci ho kľúč neoznačuje. Spoločná optimalita pri rozdielnych cenách akcií neplatí: vtedy je optimálny iba UCS. Sada „ISI – oprava“ na Quizlete označuje ako správnu aj možnosť „UCS a BFS sú slepé algoritmy“.",
-    "disputed": true
+    "explanation": "UCS expanduje uzly v poradí rastúcej ceny cesty, BFS po úrovniach podľa hĺbky. Oba sú slepé (neinformované) algoritmy – nepoužívajú heuristiku. Spoločná optimalita pri rozdielnych cenách akcií neplatí: vtedy je optimálny iba UCS. Odpoveď je podľa sady „ISI – oprava“; staršia sada kartičiek tvrdenie o slepých algoritmoch neoznačovala, hoci je podľa prednášky aj učebnice (AIMA) pravdivé."
   },
   {
     "id": "qz-72",
