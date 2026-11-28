@@ -83,6 +83,8 @@ year's codes, `quizlet-flashcards.json`). If it is missing and the task needs th
   https://quizlet.com/1127209113/isi-skuska-2024/ (subset of the 81) and
   https://quizlet.com/1086474347/isi-zapocet-202526/ (56 cards for weeks 2–5: code fill-ins, theory fill-ins and multiple choice; all 55 non-empty cards are
   questions with `"source": "quizlet"` in t2–t5, the fill-ins converted to multiple choice).
+  https://quizlet.com/1129875213/isi-oprava/ (76 cards) repeats the 81 with a few variants: new ones are `qz-82`–`qz-87`;
+  where its key differs from the 81-card set, the explanation of the `qz-NN` question says so (keys unchanged).
 - Algorithm visualisation recommended by the teacher: https://qiao.github.io/PathFinding.js/visual/
 
 Do not publish course materials or copy textbook PDFs into the project.
