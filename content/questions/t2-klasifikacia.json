@@ -1294,5 +1294,660 @@
       }
     ],
     "explanation": "Logistická regresia je klasifikátor, ktorý pravdepodobnosť počíta priamo – vážený súčet pretlačí cez sigmoidu. Náhodný les vráti podiel stromov, ktoré hlasovali za danú triedu (cvičenie 3, `rf.predict_proba`). Perceptrón má skokovú aktivačnú funkciu, takže vracia iba triedu. `SVC` má `predict_proba` až s `probability=True` (pravdepodobnosti dopočíta dodatočnou kalibráciou)."
+  },
+  {
+    "id": "t2-q44",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň parameter tak, aby SVM používal lineárne jadro.",
+    "code": "faces = fetch_olivetti_faces()\n\nmodel = SVC(________)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)",
+    "options": [
+      {
+        "text": "`kernel='linear'`",
+        "correct": true
+      },
+      {
+        "text": "`kernel='rbf'`",
+        "correct": false
+      },
+      {
+        "text": "`kernel=linear`",
+        "correct": false
+      },
+      {
+        "text": "`type='linear'`",
+        "correct": false
+      },
+      {
+        "text": "`C='linear'`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Jadro sa volí parametrom `kernel` a jeho hodnota je reťazec: `'linear'`. `'rbf'` je iné (nelineárne) jadro. Bez úvodzoviek by Python hľadal premennú `linear` (`NameError`). Parameter `type` v `SVC` neexistuje a `C` je číslo – sila regularizácie, nie jadro."
+  },
+  {
+    "id": "t2-q45",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň parameter tak, aby SVM používal RBF jadro.",
+    "code": "faces = fetch_olivetti_faces()\n\nmodel = SVC(________)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)",
+    "options": [
+      {
+        "text": "`kernel='rbf'`",
+        "correct": true
+      },
+      {
+        "text": "`kernel='linear'`",
+        "correct": false
+      },
+      {
+        "text": "`kernel='poly'`",
+        "correct": false
+      },
+      {
+        "text": "`kernel='gaussian'`",
+        "correct": false
+      },
+      {
+        "text": "`gamma='rbf'`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. RBF jadro sa zapíše `kernel='rbf'` (je to aj predvolená hodnota `SVC()`). `'linear'` a `'poly'` sú iné jadrá. Hodnotu `'gaussian'` scikit-learn nepozná (`InvalidParameterError`). `gamma` je číselný parameter RBF jadra, nie názov jadra."
+  },
+  {
+    "id": "t2-q46",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň volanie metódy, ktorá natrénuje model na trénovacích dátach.",
+    "code": "faces = fetch_olivetti_faces()\n\nsvc = SVC(kernel='linear')\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\n________\n\npreds = svc.predict(X_test)",
+    "options": [
+      {
+        "text": "`svc.fit(X_train, y_train)`",
+        "correct": true
+      },
+      {
+        "text": "`svc.fit(X_test, y_test)`",
+        "correct": false
+      },
+      {
+        "text": "`svc.fit(X_train)`",
+        "correct": false
+      },
+      {
+        "text": "`svc.predict(X_train, y_train)`",
+        "correct": false
+      },
+      {
+        "text": "`svc.train(X_train, y_train)`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Trénuje sa metódou `fit`, ktorá dostane príznaky aj správne odpovede trénovacej množiny. Učenie na testovacích dátach by znehodnotilo vyhodnotenie. Klasifikátor potrebuje aj `y` – bez neho `fit` zlyhá. `predict` netrénuje (a berie len `X`), metóda `train` neexistuje."
+  },
+  {
+    "id": "t2-q47",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň volanie metódy, ktorá z natrénovaného modelu získa predikcie pre testovaciu množinu.",
+    "code": "X, y = datasets.make_classification(n_samples=1000, n_features=3, n_redundant=0)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\n\ndtc = DecisionTreeClassifier()\ndtc.fit(X_train, y_train)\ny_predict = ________",
+    "options": [
+      {
+        "text": "`dtc.predict(X_test)`",
+        "correct": true
+      },
+      {
+        "text": "`dtc.predict(X_test, y_test)`",
+        "correct": false
+      },
+      {
+        "text": "`dtc.predict(X_train)`",
+        "correct": false
+      },
+      {
+        "text": "`dtc.fit(X_test)`",
+        "correct": false
+      },
+      {
+        "text": "`dtc.score(X_test, y_test)`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `predict` dostane **len** príznaky – správne odpovede model pri predikcii vidieť nesmie (`y_test` ako druhý argument volanie zhodí chybou). `predict(X_train)` by predikoval trénovacie, nie testovacie vzorky. `fit` trénuje a `score` vráti jedno číslo (presnosť), nie predikcie."
+  },
+  {
+    "id": "t2-q48",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Perceptrón je najjednoduchšia…",
+    "options": [
+      {
+        "text": "neurónová sieť",
+        "correct": true
+      },
+      {
+        "text": "ensemble metóda",
+        "correct": false
+      },
+      {
+        "text": "klastrovacia metóda",
+        "correct": false
+      },
+      {
+        "text": "metóda redukcie dimenzionality",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Perceptrón je najjednoduchšia neurónová sieť – jeden neurón, ktorý počíta vážený súčet vstupov. Ensemble kombinuje viac modelov (napr. náhodný les), klastrovanie a redukcia dimenzionality sú učenie bez učiteľa."
+  },
+  {
+    "id": "t2-q49",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Akú aktivačnú funkciu používa perceptrón?",
+    "options": [
+      {
+        "text": "jednotkový skok",
+        "correct": true
+      },
+      {
+        "text": "sigmoidu",
+        "correct": false
+      },
+      {
+        "text": "RBF jadro",
+        "correct": false
+      },
+      {
+        "text": "žiadnu – výstupom je priamo vážený súčet",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Aktivačná funkcia perceptrónu je jednotkový skok: výstup je jedna z dvoch tried podľa toho, či vážený súčet prekročí prah. Sigmoidu používa logistická regresia, RBF je jadro SVM."
+  },
+  {
+    "id": "t2-q50",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo minimalizuje učenie perceptrónu?",
+    "options": [
+      {
+        "text": "chybu nesprávneho zaradenia vzoriek",
+        "correct": true
+      },
+      {
+        "text": "súčet štvorcov vzdialeností vzoriek od centroidov",
+        "correct": false
+      },
+      {
+        "text": "počet príznakov",
+        "correct": false
+      },
+      {
+        "text": "hĺbku rozhodovacieho stromu",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Perceptrón minimalizuje chybu nesprávnym zaradením – váhy upravuje vždy, keď vzorku zaradí zle. Vzdialenosti od centroidov minimalizuje K-means; zvyšné možnosti s perceptrónom nesúvisia."
+  },
+  {
+    "id": "t2-q51",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo znamená skratka SVM?",
+    "options": [
+      {
+        "text": "Support Vector Machines",
+        "correct": true
+      },
+      {
+        "text": "Supervised Vector Model",
+        "correct": false
+      },
+      {
+        "text": "Standard Variance Method",
+        "correct": false
+      },
+      {
+        "text": "Support Value Mapping",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. SVM = Support Vector Machines (metóda podporných vektorov). Ostatné názvy sú vymyslené."
+  },
+  {
+    "id": "t2-q52",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo je kernelizácia?",
+    "options": [
+      {
+        "text": "projekcia dát do viacrozmerného priestoru, kde sú už lineárne separovateľné",
+        "correct": true
+      },
+      {
+        "text": "projekcia dát do priestoru s menším počtom rozmerov",
+        "correct": false
+      },
+      {
+        "text": "prevod príznakov na priemer 0 a odchýlku 1",
+        "correct": false
+      },
+      {
+        "text": "doplnenie chýbajúcich hodnôt",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Kernelizácia premietne dáta do viacrozmerného priestoru, kde ich už oddelí lineárna hranica. Zníženie počtu rozmerov robí PCA, priemer 0 a odchýlku 1 štandardizácia, chýbajúce hodnoty dopĺňa imputácia."
+  },
+  {
+    "id": "t2-q53",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Do ktorej kategórie algoritmov strojového učenia patrí Random Forest?",
+    "options": [
+      {
+        "text": "ensemble learning",
+        "correct": true
+      },
+      {
+        "text": "učenie bez učiteľa",
+        "correct": false
+      },
+      {
+        "text": "klastrovanie",
+        "correct": false
+      },
+      {
+        "text": "redukcia dimenzionality",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Náhodný les je ensemble learning – kombinuje predikcie viacerých rozhodovacích stromov. Je to učenie **s** učiteľom (klasifikácia aj regresia)."
+  },
+  {
+    "id": "t2-q54",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré princípy využíva Random Forest?",
+    "options": [
+      {
+        "text": "bagging",
+        "correct": true
+      },
+      {
+        "text": "náhodný výber vlastností",
+        "correct": true
+      },
+      {
+        "text": "boosting",
+        "correct": false
+      },
+      {
+        "text": "kernelizáciu",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Kartička uvádza bagging; prednáška k nemu pridáva náhodný výber vlastností. Stromy lesa sa učia nezávisle na náhodných vzorkách dát. Boosting (stromy opravujú chyby predchádzajúcich) používa XGBoost, kernelizácia patrí k SVM."
+  },
+  {
+    "id": "t2-q55",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia o perceptróne platia?",
+    "options": [
+      {
+        "text": "Je to najjednoduchšia neurónová sieť.",
+        "correct": true
+      },
+      {
+        "text": "Je to lineárny klasifikátor.",
+        "correct": true
+      },
+      {
+        "text": "Je to učenie s učiteľom.",
+        "correct": true
+      },
+      {
+        "text": "Dokáže vždy správne klasifikovať nelineárne separovateľné dáta.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Perceptrón je najjednoduchšia neurónová sieť, lineárny klasifikátor a učí sa s učiteľom (potrebuje správne triedy). Nelineárne separovateľné dáta (typicky XOR) neoddelí žiadna priamka – na ne treba kernelizáciu alebo viacvrstvové siete."
+  },
+  {
+    "id": "t2-q56",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia o rozhodovacích stromoch platia?",
+    "options": [
+      {
+        "text": "Dobre zvládajú zmiešané numerické a kategorické atribúty.",
+        "correct": true
+      },
+      {
+        "text": "Sú veľmi citlivé na mierku a vyžadujú normalizáciu.",
+        "correct": false
+      },
+      {
+        "text": "Nevedia pracovať s chýbajúcimi hodnotami.",
+        "correct": false
+      },
+      {
+        "text": "Nevyžadujú normalizáciu alebo štandardizáciu vlastností.",
+        "correct": true
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Strom sa pýta na prah jedného atribútu, takže mierka atribútov nehrá rolu – normalizáciu ani štandardizáciu nepotrebuje. Zvláda zmiešané numerické a kategorické atribúty a podľa prednášky má podporu pre chýbajúce hodnoty."
+  },
+  {
+    "id": "t2-q57",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo platí o ensemble metódach?",
+    "options": [
+      {
+        "text": "Fungujú len s jedným modelom.",
+        "correct": false
+      },
+      {
+        "text": "Vždy znižujú presnosť oproti jednotlivému modelu.",
+        "correct": false
+      },
+      {
+        "text": "Kombinujú výsledky viacerých slabších klasifikátorov.",
+        "correct": true
+      },
+      {
+        "text": "Nepotrebujú žiadne učenie ani tréning.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Ensemble kombinuje výsledky viacerých slabších klasifikátorov, aby bol výsledok presnejší a stabilnejší (napr. náhodný les = veľa stromov). Každý z modelov sa musí natrénovať."
+  },
+  {
+    "id": "t2-q58",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Rozdeľ dáta na trénovaciu (75 %) a testovaciu (25 %) množinu s `random_state=7`.",
+    "code": "X, y = datasets.make_classification(1000, random_state=500)\n\n________\n\nrf = RandomForestClassifier(random_state=100)\nrf.fit(X_train, y_train)\ny_predict = rf.predict(X_test)\n\nprint(\"Accuracy:\\t\", accuracy_score(y_test, y_predict))",
+    "options": [
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=7)`",
+        "correct": true
+      },
+      {
+        "text": "`X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.25, random_state=7)`",
+        "correct": false
+      },
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.75, random_state=7)`",
+        "correct": false
+      },
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=25, random_state=7)`",
+        "correct": false
+      },
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=500)`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `train_test_split` vracia poradie `X_train, X_test, y_train, y_test` – pri inom poradí premenných by sa do `y_train` dostali testovacie príznaky. `test_size=0.25` je podiel testu; `0.75` by pomer otočilo a celé číslo `25` znamená 25 vzoriek, nie 25 %. `random_state=500` patrí generovaniu dát, zadanie chce 7."
+  },
+  {
+    "id": "t2-q59",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň inicializáciu klasifikátora Random Forest s `random_state=100`.",
+    "code": "X, y = datasets.make_classification(1000, random_state=500)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=7)\n\n________\nrf.fit(X_train, y_train)\ny_predict = rf.predict(X_test)\n\nprint(\"Accuracy:\\t\", accuracy_score(y_test, y_predict))",
+    "options": [
+      {
+        "text": "`rf = RandomForestClassifier(random_state=100)`",
+        "correct": true
+      },
+      {
+        "text": "`rf = RandomForestClassifier(100)`",
+        "correct": false
+      },
+      {
+        "text": "`rf = RandomForestRegressor(random_state=100)`",
+        "correct": false
+      },
+      {
+        "text": "`rf = RandomForest(random_state=100)`",
+        "correct": false
+      },
+      {
+        "text": "`RandomForestClassifier(random_state=100)`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Prvý pozičný argument lesa je `n_estimators`, takže `RandomForestClassifier(100)` nastaví počet stromov, nie `random_state`. `RandomForestRegressor` je model pre regresiu, trieda `RandomForest` neexistuje. Bez priradenia do `rf` by `rf.fit` skončil `NameError`."
+  },
+  {
+    "id": "t2-q60",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo znamená skratka KNN?",
+    "options": [
+      {
+        "text": "K Nearest Neighbours",
+        "correct": true
+      },
+      {
+        "text": "K Neural Networks",
+        "correct": false
+      },
+      {
+        "text": "Kernel Nearest Neighbours",
+        "correct": false
+      },
+      {
+        "text": "K Normalized Nodes",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. KNN = K Nearest Neighbours, K najbližších susedov. Ostatné názvy sú vymyslené."
+  },
+  {
+    "id": "t2-q61",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Na aké úlohy je určená metóda KNN?",
+    "options": [
+      {
+        "text": "klasifikácia",
+        "correct": true
+      },
+      {
+        "text": "regresia",
+        "correct": true
+      },
+      {
+        "text": "klastrovanie",
+        "correct": false
+      },
+      {
+        "text": "redukcia dimenzionality",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. KNN je metóda klasifikácie alebo regresie: pri klasifikácii rozhoduje väčšina medzi K susedmi, pri regresii ich priemer. Klastrovanie a redukcia dimenzionality sú učenie bez učiteľa (K-means, PCA)."
+  },
+  {
+    "id": "t2-q62",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo určuje parameter K v metóde KNN?",
+    "options": [
+      {
+        "text": "počet susedov",
+        "correct": true
+      },
+      {
+        "text": "počet tried",
+        "correct": false
+      },
+      {
+        "text": "počet príznakov",
+        "correct": false
+      },
+      {
+        "text": "počet klastrov",
+        "correct": false
+      },
+      {
+        "text": "počet foldov krížovej validácie",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. K je počet najbližších susedov, podľa ktorých sa rozhoduje. Počet klastrov je „K“ v K-means a počet foldov „K“ v K-fold – pozor na zámenu."
+  },
+  {
+    "id": "t2-q63",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Na akej technike je založený algoritmus XGBoost?",
+    "options": [
+      {
+        "text": "boosting",
+        "correct": true
+      },
+      {
+        "text": "bagging",
+        "correct": false
+      },
+      {
+        "text": "kernelizácia",
+        "correct": false
+      },
+      {
+        "text": "mechanizmus pozornosti",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. XGBoost je založený na boostingu – kombinuje viacero slabých modelov do silného, pričom každý ďalší opravuje chyby predchádzajúcich. Bagging používa Random Forest, mechanizmus pozornosti TabNet."
+  },
+  {
+    "id": "t2-q64",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Aký mechanizmus využíva TabNet, aby sa zameral na relevantné vlastnosti?",
+    "options": [
+      {
+        "text": "mechanizmus pozornosti (attention)",
+        "correct": true
+      },
+      {
+        "text": "boosting",
+        "correct": false
+      },
+      {
+        "text": "bagging",
+        "correct": false
+      },
+      {
+        "text": "jednotkový skok",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. TabNet využíva mechanizmus pozornosti (attention). Boosting je XGBoost, bagging Random Forest a jednotkový skok je aktivačná funkcia perceptrónu."
+  },
+  {
+    "id": "t2-q65",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia o KNN platia?",
+    "options": [
+      {
+        "text": "Nenapovedá prečo.",
+        "correct": true
+      },
+      {
+        "text": "Vždy vyžaduje normalizáciu dát.",
+        "correct": false
+      },
+      {
+        "text": "Nedokáže pracovať s numerickými atribútmi.",
+        "correct": false
+      },
+      {
+        "text": "Je určený na klasifikačné aj regresné úlohy.",
+        "correct": true
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). KNN si len pamätá dáta a rozhoduje podľa susedov – nedáva interpretovateľný model, „nenapovedá prečo“. Je určený na klasifikáciu aj regresiu. S numerickými atribútmi pracuje bežne (meria medzi nimi vzdialenosť)."
+  },
+  {
+    "id": "t2-q66",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ako sa v KNN určuje vzdialenosť medzi bodmi?",
+    "options": [
+      {
+        "text": "Porovnaním hodnôt cieľovej premennej bodov.",
+        "correct": false
+      },
+      {
+        "text": "Pomocou parametra K, bez merania vzdialenosti.",
+        "correct": false
+      },
+      {
+        "text": "Meraním vzdialenosti medzi bodmi v priestore (napr. euklidovská, Manhattan).",
+        "correct": true
+      },
+      {
+        "text": "Náhodným výberom bodov z trénovacej množiny.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Vzdialenosť sa meria v priestore príznakov, napr. euklidovská alebo Manhattan. K hovorí len to, koľko najbližších susedov sa berie do úvahy."
   }
 ]

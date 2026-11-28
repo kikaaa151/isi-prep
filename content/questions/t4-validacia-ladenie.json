@@ -627,5 +627,307 @@
       { "text": "`f_regression` sa používa preto, že SVR nevie pracovať so štandardizovanými dátami.", "correct": false }
     ],
     "explanation": "Krok `select` je súčasť pipeline, preto sa `SelectKBest` fituje v každom folde nanovo len na trénovacej časti – bez úniku informácie. `select__k` je parameter kroku ako každý iný. 4 · 2 · 4 · 2 = 64 kombinácií × 5 foldov = 320 trénovaní (plus jedno finálne na celých trénovacích dátach). Pri regresii sa presnosť nedá použiť, R² je štandardná metrika. `f_regression` je skórovacia funkcia pre spojitý cieľ (pri klasifikácii `f_classif` alebo `chi2`)."
+  },
+  {
+    "id": "t4-q40",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo umožňuje Pipeline v scikit-learn spájať do jedného spracovateľského reťazca?",
+    "options": [
+      {
+        "text": "transformácie",
+        "correct": true
+      },
+      {
+        "text": "modely",
+        "correct": true
+      },
+      {
+        "text": "viacero datasetov do jednej tabuľky",
+        "correct": false
+      },
+      {
+        "text": "výsledky jednotlivých foldov do priemeru",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Pipeline spája viaceré transformácie a modely do jedného reťazca (napr. `StandardScaler` + `SVC`), ktorý sa navonok správa ako jeden model. Dáta nespája a skóre nepriemeruje."
+  },
+  {
+    "id": "t4-q41",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Kombinácie čoho systematicky testuje Grid Search?",
+    "options": [
+      {
+        "text": "hyperparametrov modelu",
+        "correct": true
+      },
+      {
+        "text": "príznakov datasetu",
+        "correct": false
+      },
+      {
+        "text": "trénovacích vzoriek",
+        "correct": false
+      },
+      {
+        "text": "váh, ktoré sa model učí pri trénovaní",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Grid Search systematicky testuje kombinácie hyperparametrov a hľadá tie s najlepším výkonom na validačných dátach. Hyperparametre nastavujeme pred trénovaním (napr. `C`, `max_depth`); váhy sa model učí sám."
+  },
+  {
+    "id": "t4-q42",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo je validácia modelu?",
+    "options": [
+      {
+        "text": "odhadovanie výkonnosti modelu",
+        "correct": true
+      },
+      {
+        "text": "doplnenie chýbajúcich hodnôt v dátach",
+        "correct": false
+      },
+      {
+        "text": "nastavovanie váh modelu počas trénovania",
+        "correct": false
+      },
+      {
+        "text": "znižovanie počtu príznakov",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Validácia modelu = odhadovanie jeho výkonnosti na dátach, ktoré pri trénovaní nevidel (hold-out, krížová validácia, bootstrap)."
+  },
+  {
+    "id": "t4-q43",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia opisujú hold-out metódu?",
+    "options": [
+      {
+        "text": "Dátová množina sa rozdelí na trénovaciu a testovaciu.",
+        "correct": true
+      },
+      {
+        "text": "Model sa trénuje na jednej časti a testuje na druhej.",
+        "correct": true
+      },
+      {
+        "text": "Model sa trénuje K-krát.",
+        "correct": false
+      },
+      {
+        "text": "Každá vzorka je práve raz v testovacej množine.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Hold-out rozdelí dáta **raz** na trénovaciu a testovaciu množinu; model sa trénuje na jednej a testuje na druhej. K-násobné trénovanie a „každá vzorka raz v teste“ opisujú K-fold krížovú validáciu."
+  },
+  {
+    "id": "t4-q44",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia opisujú krížovú validáciu (cross-validation)?",
+    "options": [
+      {
+        "text": "Dátová množina sa rozdelí na K častí.",
+        "correct": true
+      },
+      {
+        "text": "Model sa K-krát trénuje a testuje.",
+        "correct": true
+      },
+      {
+        "text": "Každý fold slúži raz ako testovacia množina.",
+        "correct": true
+      },
+      {
+        "text": "Vzorky sa do foldov vyberajú náhodne s vrátením.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Pri K-fold sa dáta rozdelia na K častí, model sa K-krát trénuje a testuje a každý fold je raz testovacou množinou. Foldy sa neprekrývajú – výber s vrátením je bootstrap."
+  },
+  {
+    "id": "t4-q45",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia o bootstrape platia?",
+    "options": [
+      {
+        "text": "Je to prevzorkovacia technika.",
+        "correct": true
+      },
+      {
+        "text": "Opakovane odoberá náhodné vzorky s vrátením z pôvodnej množiny údajov.",
+        "correct": true
+      },
+      {
+        "text": "Vzorky odoberá bez vrátenia, takže sa žiadna nezopakuje.",
+        "correct": false
+      },
+      {
+        "text": "Rozdelí dáta na K rovnako veľkých neprekrývajúcich sa častí.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Bootstrap je prevzorkovacia technika, ktorá opakovane odoberá náhodné vzorky **s vrátením** – tá istá vzorka sa vo výbere môže objaviť viackrát. Neprekrývajúce sa časti má K-fold."
+  },
+  {
+    "id": "t4-q46",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo môže znamenať podtrénovanie modelu?",
+    "options": [
+      {
+        "text": "vysoký rozptyl",
+        "correct": false
+      },
+      {
+        "text": "nízka odchýlka",
+        "correct": false
+      },
+      {
+        "text": "vysoká odchýlka",
+        "correct": true
+      },
+      {
+        "text": "model príliš tesne kopíruje trénovacie dáta",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Podtrénovanie (underfitting) = vysoká odchýlka (high bias): model je príliš jednoduchý. Vysoký rozptyl a tesné kopírovanie trénovacích dát patria k pretrénovaniu. (Na kartičke je možnosť „nízka odchýlka“ dvakrát; duplicitná je tu nahradená.)"
+  },
+  {
+    "id": "t4-q47",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo môže znamenať pretrénovanie modelu?",
+    "options": [
+      {
+        "text": "vysoký rozptyl",
+        "correct": true
+      },
+      {
+        "text": "vysoká odchýlka",
+        "correct": false
+      },
+      {
+        "text": "nízky rozptyl",
+        "correct": false
+      },
+      {
+        "text": "model je príliš jednoduchý",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Pretrénovanie (overfitting) = vysoký rozptyl (high variance): model je príliš tesne naviazaný na trénovacie dáta. Vysoká odchýlka a príliš jednoduchý model znamenajú podtrénovanie. (Kartička má navyše dvakrát možnosť „nízka odchýlka“, ktorú neoznačuje; tu je nahradená.)"
+  },
+  {
+    "id": "t4-q48",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré tvrdenia o k-fold krížovej validácii platia?",
+    "options": [
+      {
+        "text": "Tradičná hodnota je k = 10.",
+        "correct": true
+      },
+      {
+        "text": "V prípade veľkých dátových sád sa volí k = 5.",
+        "correct": true
+      },
+      {
+        "text": "Vždy sa používa k = 2.",
+        "correct": false
+      },
+      {
+        "text": "Model sa trénuje iba raz.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Tradičná hodnota je k = 10, pri veľkých dátových sadách k = 5 (menej trénovaní). Model sa trénuje k-krát – raz pre každý fold."
+  },
+  {
+    "id": "t4-q49",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ktoré ďalšie tvrdenia o k-fold krížovej validácii platia?",
+    "options": [
+      {
+        "text": "k je vždy rovnaké pre všetky modely.",
+        "correct": false
+      },
+      {
+        "text": "Väčšie k znamená viac dát na trénovanie (vhodné pre menšie datasety), ale dlhšie trvanie.",
+        "correct": true
+      },
+      {
+        "text": "Špeciálnym prípadom je leave-one-out krížová validácia, kde k = N.",
+        "correct": true
+      },
+      {
+        "text": "Vždy sa trénuje len jeden fold.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Kartička nemá vyplnenú odpoveď; správne možnosti sú podľa prednášky. Väčšie k necháva v každom kole viac dát na trénovanie, ale trénuje sa viackrát. Leave-one-out je k-fold s k = N (počet vzoriek). Hodnotu k volíme my a trénuje sa k-krát."
+  },
+  {
+    "id": "t4-q50",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň dva riadky: klasické rozdelenie dát (`test_size=0.20`, `random_state=4`) a natrénovanie pipeline.",
+    "code": "X = np.load('X_data.npy', allow_pickle=True)\ny = np.load('y_data.npy', allow_pickle=True)\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\n________\n________",
+    "options": [
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X_train, y_train)`",
+        "correct": true
+      },
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X_test, y_test)`",
+        "correct": false
+      },
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X, y)`",
+        "correct": false
+      },
+      {
+        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.8, random_state=4)` a `pipe_svc.fit(X_train, y_train)`",
+        "correct": false
+      },
+      {
+        "text": "`X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X_train, y_train)`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Pipeline sa trénuje len na trénovacej časti: `fit` na testovacích alebo na všetkých dátach by znehodnotil hold-out vyhodnotenie. `test_size=0.8` by nechalo na trénovanie iba 20 % dát. `train_test_split` vracia poradie `X_train, X_test, y_train, y_test`."
   }
 ]

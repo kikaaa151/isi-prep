@@ -571,5 +571,177 @@
       { "text": "`ohe = StandardScaler()`", "correct": false }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. One-hot kódovanie robí `OneHotEncoder` – pre každú triedu jeden stĺpec 0/1. `LabelEncoder` iba prečísluje triedy na 0, 1, 2 (to sa robí v kroku predtým). Dáta sa konštruktoru nedávajú, prichádzajú až vo `fit`; navyše musia byť 2D, preto `reshape(-1, 1)` (pri 1D poli `fit` hlási chybu)."
+  },
+  {
+    "id": "t3-q37",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Čo je predspracovanie (preprocessing) dát?",
+    "options": [
+      {
+        "text": "príprava dát pred aplikáciou predikčného algoritmu",
+        "correct": true
+      },
+      {
+        "text": "úprava predikcií modelu po natrénovaní",
+        "correct": false
+      },
+      {
+        "text": "výber najlepšieho modelu krížovou validáciou",
+        "correct": false
+      },
+      {
+        "text": "vykreslenie výsledkov modelu",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Predspracovanie je príprava dát **pred** aplikáciou predikčného algoritmu: vyčistenie, zakódovanie, škálovanie. Výber modelu a vyhodnotenie prichádzajú až potom."
+  },
+  {
+    "id": "t3-q38",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Pandas má metódy `DataFrame` pre operácie s chýbajúcimi hodnotami. Čo robí `dropna`?",
+    "options": [
+      {
+        "text": "`df.dropna()` zahodí riadky, v ktorých chýba aspoň jedna hodnota.",
+        "correct": true
+      },
+      {
+        "text": "`df.dropna(axis=1)` zahodí stĺpce, v ktorých chýba aspoň jedna hodnota.",
+        "correct": true
+      },
+      {
+        "text": "`df.dropna()` doplní chýbajúce hodnoty priemerom stĺpca.",
+        "correct": false
+      },
+      {
+        "text": "`df.dropna()` odstráni duplicitné riadky.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Kartička: pandas má metódy `DataFrame` pre operácie s chýbajúcimi hodnotami. `dropna` vzorky (riadky) alebo atribúty (`axis=1`, stĺpce) s chýbajúcou hodnotou **zahodí** – nič nedopĺňa. Doplnenie je imputácia."
+  },
+  {
+    "id": "t3-q39",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Na čo slúži Imputer?",
+    "options": [
+      {
+        "text": "na imputáciu (doplnenie) chýbajúcich hodnôt",
+        "correct": true
+      },
+      {
+        "text": "na kódovanie kategorických atribútov",
+        "correct": false
+      },
+      {
+        "text": "na škálovanie príznakov",
+        "correct": false
+      },
+      {
+        "text": "na rozdelenie dát na trénovaciu a testovaciu množinu",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie teórie), prevedená na výber z možností. Imputer je technika na imputáciu chýbajúcich hodnôt – v scikit-learn `SimpleImputer`. Kategórie kóduje `LabelEncoder` / `OneHotEncoder`, škáluje `StandardScaler`, dáta delí `train_test_split`."
+  },
+  {
+    "id": "t3-q40",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "theory",
+    "source": "quizlet",
+    "text": "Ako vieme riešiť chýbajúce dáta?",
+    "options": [
+      {
+        "text": "Ignorovaním problému a pokračovaním bez úprav.",
+        "correct": false
+      },
+      {
+        "text": "Elimináciou vzoriek alebo atribútov s chýbajúcimi dátami.",
+        "correct": true
+      },
+      {
+        "text": "Imputáciou chýbajúcich hodnôt.",
+        "correct": true
+      },
+      {
+        "text": "Použitím náhodného generovania hodnôt.",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Dve cesty: eliminácia (zahodiť vzorky alebo atribúty s chýbajúcimi hodnotami) alebo imputácia (doplniť ich, napr. priemerom či mediánom). Algoritmy scikit-learn s chýbajúcimi hodnotami väčšinou nepracujú, takže ignorovať sa nedajú."
+  },
+  {
+    "id": "t3-q41",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Doplň dva riadky, ktoré pripravia konverziu pohlavia male/female na 0/1.",
+    "code": "titanic_data = pd.read_csv('data/titanic.txt')\ntitanic_y = np.array(titanic_data.survived)\ntitanic_reduced = titanic_data.drop(columns=[\n    \"row.names\", \"survived\", \"name\", \"embarked\", \"home.dest\", \"room\", \"ticket\", \"boat\"])\n\nages = titanic_reduced.iloc[:, 1]\nages = np.array(ages)\nmean_age = np.mean(ages[~np.isnan(ages)])\nages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\n________\n________\n\ntitanic_reduced[\"sex\"] = enc.transform(titanic_reduced[\"sex\"])",
+    "options": [
+      {
+        "text": "`enc = LabelEncoder()` a `enc.fit(titanic_reduced[\"sex\"])`",
+        "correct": true
+      },
+      {
+        "text": "`enc = LabelEncoder()` a `enc.fit(titanic_reduced)`",
+        "correct": false
+      },
+      {
+        "text": "`enc = LabelEncoder` a `enc.fit(titanic_reduced[\"sex\"])`",
+        "correct": false
+      },
+      {
+        "text": "`enc = LabelEncoder()` a `enc.transform(titanic_reduced[\"sex\"])`",
+        "correct": false
+      },
+      {
+        "text": "`enc = SimpleImputer()` a `enc.fit(titanic_reduced[\"sex\"])`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Kódovač treba vytvoriť (so zátvorkami – bez nich je `enc` trieda, nie objekt) a metódou `fit` ho naučiť hodnoty **jedného stĺpca** `sex`; celú tabuľku `LabelEncoder` nespracuje. `transform` pred `fit` zlyhá, lebo kódovač ešte nepozná žiadne hodnoty. `SimpleImputer` dopĺňa chýbajúce hodnoty, nekóduje."
+  },
+  {
+    "id": "t3-q42",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Vytvor imputer, ktorý doplní chýbajúce hodnoty priemerom stĺpca.",
+    "code": "iris = datasets.load_iris()\niris_X = iris.data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n________\niris_X_prime = imputer.fit_transform(iris_X)",
+    "options": [
+      {
+        "text": "`imputer = SimpleImputer()`",
+        "correct": true
+      },
+      {
+        "text": "`imputer = SimpleImputer(strategy='mean')`",
+        "correct": true
+      },
+      {
+        "text": "`imputer = SimpleImputer(strategy='median')`",
+        "correct": false
+      },
+      {
+        "text": "`imputer = SimpleImputer(strategy='average')`",
+        "correct": false
+      },
+      {
+        "text": "`imputer = Imputer()`",
+        "correct": false
+      }
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Kartička uvádza `imputer = SimpleImputer()`; predvolená stratégia je `'mean'`, takže zápis so `strategy='mean'` je to isté. `'median'` dopĺňa medián, hodnotu `'average'` scikit-learn nepozná (`InvalidParameterError`) a trieda sa volá `SimpleImputer`, nie `Imputer`."
   }
 ]
