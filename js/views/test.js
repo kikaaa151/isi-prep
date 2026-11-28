@@ -402,7 +402,12 @@
         ISI.app.navigate('/test/vysledok/' + finish('timeout'), true);
         return null;
       }
-      return renderRunning(ctx);
+      // A test started before a content update may contain questions that were removed since.
+      if (store.state.activeTest.items.every(function (item) { return ISI.data.questionById[item.q]; })) {
+        return renderRunning(ctx);
+      }
+      store.update(function (state) { state.activeTest = null; });
+      ui.toast('Rozpracovaný test obsahoval otázky, ktoré už nie sú v obsahu – bol zrušený.', 'warn');
     }
     return renderStart(ctx);
   };

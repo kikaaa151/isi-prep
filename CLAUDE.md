@@ -68,6 +68,8 @@ Rules that matter:
   CSP 1, CSP 2) from the user's OneDrive archive (`OneDrive\Skola\ISI\Zapocet\Gofile subory`), completed by
   standard Russell & Norvig (AIMA) definitions. The audit of that archive (`POROVNANIE.md`) and the source inventory (`ZDROJE.md`) are local, git-ignored notes.
 - Reference codes must actually run; practical questions state real outputs – verify by running code.
+- Practical questions come **only from Quizlet** (`"source": "quizlet"`, 20 code fill-ins in t2–t5). The generated
+  practical questions were removed at the user's request (lower quality) – do not add new ones unless asked.
 - Question ids are unique across all files; 4–6 options with at least one correct and one wrong (Quizlet cards
   are exempt and kept faithful to the cards; contradicting ones carry `"disputed": true`).
 

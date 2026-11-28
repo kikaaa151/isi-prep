@@ -120,66 +120,6 @@
     "explanation": "`VarianceThreshold` je filter: pozerá len na rozptyl každého stĺpca, takže `fit_transform(data)` nepotrebuje `y`. Rozptyl závisí od jednotiek – `salary` v eurách má rozptyl ≈ 45 782, v tisícoch eur 0.046. Predvolené `threshold=0` odstráni len konštantné stĺpce. Vzťah k cieľu hodnotia iné filtre (`SelectKBest`)."
   },
   {
-    "id": "t5-q05",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "teams",
-    "text": "Čo vypíše tento kód (domáca úloha „zero variance“, zmenšená na malé pole)?",
-    "code": "import numpy as np\nfrom sklearn.feature_selection import VarianceThreshold\n\nX = np.array([[0, 2, 0, 3],\n              [0, 1, 4, 3],\n              [0, 1, 1, 3]])\nsel = VarianceThreshold()\nprint(sel.fit_transform(X).shape)",
-    "options": [
-      {
-        "text": "`(3, 2)`",
-        "correct": true
-      },
-      {
-        "text": "`(3, 4)`",
-        "correct": false
-      },
-      {
-        "text": "`(3, 3)`",
-        "correct": false
-      },
-      {
-        "text": "`(2, 4)`",
-        "correct": false
-      }
-    ],
-    "explanation": "`VarianceThreshold()` má predvolený prah 0, takže odstráni stĺpce s nulovým rozptylom. Prvý stĺpec (samé 0) a posledný (samé 3) sú konštantné → vypadnú. Ostanú dva stĺpce a všetky tri riadky: `(3, 2)`. Selektor odstraňuje stĺpce (príznaky), nikdy nie riadky (vzorky)."
-  },
-  {
-    "id": "t5-q06",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Rozptyly stĺpcov sú: `salary` 45781.68, `experience` 1.92, `graduated` 0.083, `spam` 0.0035. Ktoré tvrdenia o tomto kóde platia?",
-    "code": "data = pd.read_csv('employees_research.csv').drop(columns=['ID'])\nrng = np.random.default_rng(5)\ndata[\"spam\"] = rng.uniform(low=0.9, high=1.1, size=len(data))\nprint(data.shape)   # (100, 4)\n\nselector = VarianceThreshold(threshold=0.05)\nnew_selection = selector.fit_transform(data)",
-    "options": [
-      {
-        "text": "`new_selection.shape` je `(100, 3)`.",
-        "correct": true
-      },
-      {
-        "text": "Keby bol `salary` uvedený v tisícoch eur (rozptyl ≈ 0.046), odstránil by sa aj on.",
-        "correct": true
-      },
-      {
-        "text": "`fit_transform(data)` skončí chybou, lebo chýba `y`.",
-        "correct": false
-      },
-      {
-        "text": "Odstráni sa aj `graduated`, lebo je to binárny príznak.",
-        "correct": false
-      },
-      {
-        "text": "`new_selection` je `DataFrame` s pôvodnými názvami stĺpcov.",
-        "correct": false
-      }
-    ],
-    "explanation": "Prah 0.05 neprekročí iba `spam` (0.0035) → zo 4 stĺpcov ostanú 3. `VarianceThreshold` je metóda bez učiteľa, `y` nepotrebuje. `graduated` má rozptyl 0.083 > 0.05, ostáva. Rozptyl závisí od mierky: `salary / 1000` má rozptyl 0.046 < 0.05 a vypadol by. `fit_transform` vracia NumPy pole – názvy ponechaných stĺpcov dá `selector.get_feature_names_out()`."
-  },
-  {
     "id": "t5-q07",
     "topicId": "t5-vyber-pca-klastrovanie",
     "week": 6,
@@ -211,38 +151,6 @@
     "explanation": "`SelectKBest(f_classif, k=5)` dá každému príznaku skóre podľa jeho vzťahu k cieľu (ANOVA F-test, `chi2`, vzájomná informácia) – cieľ teda používa, model nie. Keďže príznaky posudzuje jeden po druhom, nevidí redundanciu ani interakcie. Počet ponechaných príznakov určuje parameter `k`."
   },
   {
-    "id": "t5-q08",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "teams",
-    "text": "V domácej úlohe „univariate selection“ sa dáta o srdcových chorobách (`X.shape` je `(303, 13)`) pred výberom škálujú. Ktoré tvrdenia platia?",
-    "code": "from sklearn.feature_selection import SelectKBest, chi2\nfrom sklearn.preprocessing import MinMaxScaler\n\nX_scaled = MinMaxScaler().fit_transform(X)\nselector = SelectKBest(chi2, k=5)\nX_new = selector.fit_transform(X_scaled, y)\nprint(X_new.shape)\nprint(selector.scores_)",
-    "options": [
-      {
-        "text": "Prvý `print` vypíše `(303, 5)`.",
-        "correct": true
-      },
-      {
-        "text": "`selector.scores_` obsahuje 13 hodnôt – skóre každého pôvodného príznaku.",
-        "correct": true
-      },
-      {
-        "text": "`chi2` vyžaduje nezáporné hodnoty; po `StandardScaler` by `fit_transform` skončil chybou.",
-        "correct": true
-      },
-      {
-        "text": "`fit_transform` tu `y` nepotrebuje.",
-        "correct": false
-      },
-      {
-        "text": "`k=5` znamená, že sa 5 príznakov odstráni a 8 ostane.",
-        "correct": false
-      }
-    ],
-    "explanation": "`SelectKBest(chi2, k=5)` ponechá 5 príznakov s najvyšším skóre → `(303, 5)`. Skóre sa počíta pre všetkých 13 príznakov (`scores_`). Test chí-kvadrát je definovaný pre nezáporné hodnoty (početnosti), preto `MinMaxScaler` (rozsah 0 až 1); `StandardScaler` vyrobí záporné hodnoty a `chi2` vyhodí `ValueError: Input X must be non-negative`. Filter s cieľom potrebuje `y`."
-  },
-  {
     "id": "t5-q09",
     "topicId": "t5-vyber-pca-klastrovanie",
     "week": 6,
@@ -268,66 +176,6 @@
       }
     ],
     "explanation": "RFE je wrapper: 1. natrénuj model na všetkých príznakoch, 2. odstráň príznak s najmenšou dôležitosťou (pri lineárnom modeli najmenšie `|w_i|`), 3. opakuj. Jedno trénovanie s prahom dôležitosti je `SelectFromModel` (embedded), F-štatistika po jednom príznaku je `SelectKBest` (filter). `RFECV` navyše vyberie počet príznakov krížovou validáciou."
-  },
-  {
-    "id": "t5-q10",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Ktorá hodnota patrí na miesto `_____`, aby `RFECV` vedel, kde má v pipeline hľadať váhy príznakov?",
-    "code": "clf = Pipeline([('scl', StandardScaler()),\n                ('clf', SVC(C=1, kernel='linear'))])\n\nselector = RFECV(clf, step=1, cv=5, scoring='accuracy',\n                 importance_getter=_____)\nX_selected = selector.fit_transform(X, y)",
-    "options": [
-      {
-        "text": "`'named_steps.clf.coef_'`",
-        "correct": true
-      },
-      {
-        "text": "`'clf__coef_'`",
-        "correct": false
-      },
-      {
-        "text": "`'named_steps.scl.coef_'`",
-        "correct": false
-      },
-      {
-        "text": "`'feature_importances_'`",
-        "correct": false
-      }
-    ],
-    "explanation": "`importance_getter` je cesta k atribútu s dôležitosťami: `named_steps` je slovník krokov pipeline, `clf` je krok s lineárnym SVC a `coef_` jeho váhy. Zápis s dvoma podčiarkovníkmi (`clf__C`) sa používa na parametre v grid searchi, nie tu. Škálovač (`scl`) nemá `coef_` a `feature_importances_` majú stromové modely, nie pipeline so SVC – tieto voľby skončia chybou `AttributeError`."
-  },
-  {
-    "id": "t5-q11",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Kód s `RFECV` nad 13 príznakmi vypísal toto. Čo z výpisu vyplýva?",
-    "code": "print('Optimal number of features:', selector.n_features_)\nprint(dict(zip(feature_names.tolist(), selector.ranking_.tolist())))\n\n# Optimal number of features: 11\n# {'age': 3, 'sex': 1, 'cp': 1, 'trestbps': 1, 'chol': 1, 'fbs': 1, 'restecg': 2,\n#  'thalach': 1, 'exang': 1, 'oldpeak': 1, 'slope': 1, 'ca': 1, 'thal': 1}",
-    "options": [
-      {
-        "text": "`X_selected.shape` je `(303, 11)`.",
-        "correct": true
-      },
-      {
-        "text": "`age` vypadol ako prvý a `restecg` ako druhý.",
-        "correct": true
-      },
-      {
-        "text": "Príznaky s hodnotou 1 v `ranking_` sú vybrané.",
-        "correct": true
-      },
-      {
-        "text": "`age` je najdôležitejší príznak, lebo má najvyššie číslo.",
-        "correct": false
-      },
-      {
-        "text": "Model sa počas výberu trénoval iba raz.",
-        "correct": false
-      }
-    ],
-    "explanation": "`n_features_` = 11 → ostane 11 stĺpcov. V `ranking_` majú vybrané príznaky 1; čím vyššie číslo, tým skôr príznak vypadol – `age` (3) prvý, `restecg` (2) druhý. Vysoké číslo teda znamená najmenej dôležitý príznak. Wrapper trénuje model veľakrát: pri 13 príznakoch, `step=1` a `cv=5` je to asi 13 × 5 = 65 trénovaní."
   },
   {
     "id": "t5-q12",
@@ -390,66 +238,6 @@
       }
     ],
     "explanation": "Pri embedded metóde je výber súčasťou trénovania jedného modelu: náhodný les dá `feature_importances_`, L1 regularizácia (Lasso) vynuluje váhy nepotrebných príznakov. `VarianceThreshold` a `SelectKBest` sú filtre (štatistika bez modelu), `RFECV` je wrapper (model sa trénuje opakovane na podmnožinách)."
-  },
-  {
-    "id": "t5-q14",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Náhodný les natrénovaný na 13 príznakoch má tieto dôležitosti: `cp` 0.147, `thalach` 0.117, `oldpeak` 0.110, `thal` 0.108, `ca` 0.108, `age` 0.089, `chol` 0.079, `trestbps` 0.073, `exang` 0.061, `slope` 0.044, `sex` 0.034, `restecg` 0.019, `fbs` 0.010. Čo vypíše kód?",
-    "code": "rf = RandomForestClassifier(n_estimators=200, random_state=5)\nrf.fit(X, y)   # X.shape == (303, 13)\n\nselector = SelectFromModel(rf, threshold='mean', prefit=True)\nX_selected = selector.transform(X)\nprint(X_selected.shape)",
-    "options": [
-      {
-        "text": "`(303, 7)`",
-        "correct": true
-      },
-      {
-        "text": "`(303, 6)`",
-        "correct": false
-      },
-      {
-        "text": "`(303, 5)`",
-        "correct": false
-      },
-      {
-        "text": "`(303, 8)`",
-        "correct": false
-      },
-      {
-        "text": "`(303, 13)`",
-        "correct": false
-      }
-    ],
-    "explanation": "`feature_importances_` majú súčet 1, takže priemerná dôležitosť 13 príznakov je 1/13 ≈ 0.077. `threshold='mean'` ponechá príznaky nad touto hodnotou: `cp`, `thalach`, `oldpeak`, `thal`, `ca`, `age`, `chol` (0.079) – sedem. `trestbps` (0.073) je už pod prahom. `prefit=True` znamená, že les je už natrénovaný, preto sa volá priamo `transform`."
-  },
-  {
-    "id": "t5-q15",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Chceme zistiť, či výber príznakov zlepší náhodný les. `rf` je les natrénovaný na všetkých dátach `X`, `y`. Ktoré tvrdenia o variantoch A a B platia?",
-    "code": "# A\nX_sel = SelectFromModel(rf, threshold='mean', prefit=True).transform(X)\nscores_a = cross_val_score(RandomForestClassifier(n_estimators=200, random_state=5),\n                           X_sel, y, cv=5)\n\n# B\npipe = Pipeline([('sel', SelectFromModel(RandomForestClassifier(n_estimators=200, random_state=5),\n                                         threshold='mean')),\n                 ('clf', RandomForestClassifier(n_estimators=200, random_state=5))])\nscores_b = cross_val_score(pipe, X, y, cv=5)",
-    "options": [
-      {
-        "text": "Vo variante A výber príznakov videl aj vzorky, ktoré sa neskôr použijú ako validačné – uniká informácia.",
-        "correct": true
-      },
-      {
-        "text": "Vo variante B sa výber príznakov zopakuje v každom folde iba na trénovacej časti.",
-        "correct": true
-      },
-      {
-        "text": "Poctivejší odhad dáva variant A, lebo výber prebehne iba raz.",
-        "correct": false
-      },
-      {
-        "text": "Variant B skončí chybou, lebo `SelectFromModel` nemá `prefit=True`.",
-        "correct": false
-      }
-    ],
-    "explanation": "Výber príznakov sa učí z dát, takže patrí do pipeline (variant B, takto je to v ex_05): `cross_val_score` potom v každom folde natrénuje selektor aj klasifikátor len na trénovacích foldoch. Vo variante A sa príznaky vybrali podľa všetkých dát vrátane budúcich validačných foldov – skóre je príliš optimistické (tu 0.785 oproti 0.775). Bez `prefit=True` si `SelectFromModel` svoj les natrénuje sám pri `fit` pipeline."
   },
   {
     "id": "t5-q16",
@@ -630,97 +418,6 @@
     "explanation": "Prednáška: klastre sú reprezentované prototypmi – centroid je priemer podobných objektov (spojité hodnoty), medoid najreprezentatívnejší z najčastejšie sa vyskytujúcich objektov (kategorické hodnoty). Centroid je vypočítaný priemer, takže spravidla nie je žiadnou zo vzoriek; medoid naopak je skutočný objekt."
   },
   {
-    "id": "t5-q22",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Čo znamenajú parametre v tomto volaní z prednášky?",
-    "code": "km = KMeans(n_clusters=3,\n            init='random',\n            n_init=10,\n            max_iter=300,\n            tol=1e-04,\n            random_state=0)\ny_km = km.fit_predict(X)",
-    "options": [
-      {
-        "text": "`n_init=10` – algoritmus sa spustí 10-krát s rôznymi počiatočnými centroidmi a ostane beh s najmenším skreslením.",
-        "correct": true
-      },
-      {
-        "text": "`max_iter=300` – jeden beh má najviac 300 iterácií.",
-        "correct": true
-      },
-      {
-        "text": "`init='random'` – počiatočné centroidy sa vyberú náhodne.",
-        "correct": true
-      },
-      {
-        "text": "`n_init=10` – na začiatku sa vyberie 10 centroidov.",
-        "correct": false
-      },
-      {
-        "text": "`tol=1e-04` – najmenšia povolená vzdialenosť medzi dvoma centroidmi.",
-        "correct": false
-      }
-    ],
-    "explanation": "Počet centroidov určuje `n_clusters=3`. `n_init` je počet nezávislých behov z rôznych počiatočných centroidov – vyberie sa ten s najmenším SSE (`inertia_`). `max_iter` obmedzuje iterácie jedného behu a `tol` je tolerancia zmeny, pri ktorej sa beh vyhlási za skonvergovaný. Alternatíva k `init='random'` je `'k-means++'`, ktorá centroidy rozmiestni ďalej od seba."
-  },
-  {
-    "id": "t5-q23",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "lecture",
-    "text": "K-means s k = 2 beží na jednorozmerných bodoch 1, 2, 3, 10, 11, 12. Počiatočné centroidy sú 1 a 2. Kde budú centroidy po skonvergovaní?",
-    "options": [
-      {
-        "text": "2 a 11",
-        "correct": true
-      },
-      {
-        "text": "1 a 7.6",
-        "correct": false
-      },
-      {
-        "text": "1.5 a 9",
-        "correct": false
-      },
-      {
-        "text": "3 a 10",
-        "correct": false
-      }
-    ],
-    "explanation": "1. kolo – priradenie: k centroidu 1 patrí len bod 1, k centroidu 2 body 2, 3, 10, 11, 12; nové centroidy: 1 a (2 + 3 + 10 + 11 + 12) / 5 = 7.6. 2. kolo – body 2 a 3 sú bližšie k 1 než k 7.6, takže klastre sú {1, 2, 3} a {10, 11, 12}; nové centroidy 2 a 11. 3. kolo – priradenie sa nezmení, koniec. Hodnoty 1 a 7.6 sú iba medzistav po prvom kole. (Overené: `KMeans(n_clusters=2, init=np.array([[1.0], [2.0]]), n_init=1)` dá centroidy 2 a 11, `inertia_` = 4.)"
-  },
-  {
-    "id": "t5-q24",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Ktoré tvrdenia o tomto kóde z ex_06 platia?",
-    "code": "data = pd.read_csv('market_research.csv')\nprint(data.shape)   # (2212, 23)\n\nkm = KMeans(n_clusters=3, random_state=5)\ny_km = km.fit_predict(data)",
-    "options": [
-      {
-        "text": "`y_km` má 2212 hodnôt z množiny 0, 1, 2.",
-        "correct": true
-      },
-      {
-        "text": "`km.cluster_centers_.shape` je `(3, 23)`.",
-        "correct": true
-      },
-      {
-        "text": "`km.labels_` obsahuje to isté čo `y_km`.",
-        "correct": true
-      },
-      {
-        "text": "`km.inertia_` je počet iterácií do konvergencie.",
-        "correct": false
-      },
-      {
-        "text": "`fit_predict` potrebuje ako druhý argument skutočné triedy zákazníkov.",
-        "correct": false
-      }
-    ],
-    "explanation": "`fit_predict(data)` natrénuje K-means a vráti číslo klastra každej vzorky – to isté ostane v `km.labels_`. Centroidov je toľko, koľko klastrov, a každý má súradnicu pre každý príznak: `(3, 23)`. `inertia_` je skreslenie (suma štvorcov vzdialeností vzoriek od najbližšieho centroidu). Klastrovanie je učenie bez učiteľa – žiadne `y`."
-  },
-  {
     "id": "t5-q25",
     "topicId": "t5-vyber-pca-klastrovanie",
     "week": 6,
@@ -750,38 +447,6 @@
       }
     ],
     "explanation": "Pri klastrovaní nepoznáme skutočné triedy, preto sa počet klastrov odhaduje graficky z klastrovej SSE. Skreslenie s pribúdajúcimi klastrami vždy klesá (pri K = N je 0), takže minimum by vždy vybralo najväčšie K – hľadá sa zlom krivky (lakeť). Na dátach `make_blobs` z prednášky: 713.7 → 283.5 → 72.5 → 62.9 → 54.3, lakeť je pri K = 3."
-  },
-  {
-    "id": "t5-q26",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Ktorý riadok chýba v lakťovej metóde na mieste komentára?",
-    "code": "distortions = []\nfor i in range(1, 11):\n    km = KMeans(n_clusters=i, random_state=5)\n    km.fit(data)\n    # chybajuci riadok\nplt.plot(range(1, 11), distortions, marker='o')\nplt.xlabel('# of clusters')\nplt.ylabel('Distortion')\nplt.show()",
-    "options": [
-      {
-        "text": "`distortions.append(km.inertia_)`",
-        "correct": true
-      },
-      {
-        "text": "`distortions.append(km.labels_)`",
-        "correct": false
-      },
-      {
-        "text": "`distortions.append(km.cluster_centers_)`",
-        "correct": false
-      },
-      {
-        "text": "`distortions.append(km.n_clusters)`",
-        "correct": false
-      },
-      {
-        "text": "`distortions.append(km.predict(data))`",
-        "correct": false
-      }
-    ],
-    "explanation": "Lakťová metóda kreslí skreslenie pre každý počet klastrov. Skreslenie natrénovaného modelu je v atribúte `inertia_` – jedno číslo (suma štvorcov vzdialeností vzoriek od ich najbližšieho centroidu). `labels_` a `predict` dávajú čísla klastrov vzoriek, `cluster_centers_` súradnice centroidov a `n_clusters` je len zadané K."
   },
   {
     "id": "t5-q27",
@@ -877,34 +542,6 @@
     "explanation": "Výhoda DBSCAN je práve to, že nepredpokladá guľatý tvar klastrov (ako K-means); počet klastrov vyjde z dát a body mimo hustých oblastí označí ako šum. Nevýhody: kliatba dimenzionality a citlivosť na nastavenie MinPts a ε (`min_samples`, `eps`)."
   },
   {
-    "id": "t5-q30",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Čo vypíše tento kód? (V scikit-learn sa do `min_samples` počíta aj bod sám.)",
-    "code": "import numpy as np\nfrom sklearn.cluster import DBSCAN\n\nX = np.array([[1.0], [1.5], [2.0], [2.5], [3.4], [8.0]])\ndb = DBSCAN(eps=1.1, min_samples=4)\nprint(db.fit_predict(X))",
-    "options": [
-      {
-        "text": "`[ 0  0  0  0  0 -1]`",
-        "correct": true
-      },
-      {
-        "text": "`[-1  0  0  0 -1 -1]`",
-        "correct": false
-      },
-      {
-        "text": "`[0 0 0 0 0 1]`",
-        "correct": false
-      },
-      {
-        "text": "`[0 0 0 0 1 2]`",
-        "correct": false
-      }
-    ],
-    "explanation": "Okolie s polomerom 1.1: bod 1.0 má v ňom 3 body (1.0, 1.5, 2.0), 1.5 má 4, 2.0 má 4, 2.5 má 4 (1.5, 2.0, 2.5, 3.4), 3.4 má 2 a 8.0 má 1. Hlavné body sú teda 1.5, 2.0 a 2.5 – ležia pri sebe a tvoria jeden klaster 0. Body 1.0 a 3.4 nie sú hlavné, ale sú v dosahu hlavného bodu → hraničné, patria do klastra 0. Bod 8.0 nemá v dosahu žiadny hlavný bod → šum so značkou −1. Hraničné body teda nie sú šum a šum nedostane vlastný klaster."
-  },
-  {
     "id": "t5-q31",
     "topicId": "t5-vyber-pca-klastrovanie",
     "week": 6,
@@ -930,38 +567,6 @@
       }
     ],
     "explanation": "K-means je založený na prototypoch: zadáme K, algoritmus minimalizuje SSE okolo centroidov a každý bod niekam priradí. DBSCAN je založený na hustote: z parametrov ε a MinPts spojí husté oblasti ľubovoľného tvaru do klastrov, ich počet vyjde sám a riedke body označí ako šum. SSE okolo centroidov minimalizuje K-means, nie DBSCAN."
-  },
-  {
-    "id": "t5-q32",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Kód z prednášky zhlukuje dva polmesiace. Ktoré tvrdenia o výsledku platia?",
-    "code": "X, y = make_moons(n_samples=200, noise=0.05, random_state=0)\n\nkm = KMeans(n_clusters=2, random_state=0)\ny_km = km.fit_predict(X)\n\ndb = DBSCAN(eps=0.2, min_samples=5, metric='euclidean')\ny_db = db.fit_predict(X)",
-    "options": [
-      {
-        "text": "DBSCAN nájde oba polmesiace ako dva klastre.",
-        "correct": true
-      },
-      {
-        "text": "K-means rozdelí dáta približne priamkou, takže časť bodov každého polmesiaca skončí v nesprávnom klastri.",
-        "correct": true
-      },
-      {
-        "text": "S oveľa menším `eps` (napr. 0.05) by DBSCAN označil všetky body ako šum.",
-        "correct": true
-      },
-      {
-        "text": "DBSCAN dostal počet klastrov 2 cez parameter `min_samples`.",
-        "correct": false
-      },
-      {
-        "text": "K-means zlyhá preto, lebo dáta nie sú štandardizované.",
-        "correct": false
-      }
-    ],
-    "explanation": "Polmesiace nie sú guľaté klastre. K-means priraďuje body k bližšiemu z dvoch centroidov, čo je rez priamkou – správne zaradí len asi tri štvrtiny bodov. DBSCAN spája husté oblasti, takže sleduje tvar polmesiacov: výsledkom sú klastre 0 a 1 po 100 bodov, bez šumu. `min_samples=5` je MinPts (koľko bodov treba v okolí hlavného bodu), nie počet klastrov. Pri `eps=0.05` nemá žiadny bod v okolí 5 bodov → všetko je šum (−1); pri `eps=0.5` by naopak vznikol jediný klaster."
   },
   {
     "id": "t5-q33",
@@ -1024,38 +629,6 @@
       }
     ],
     "explanation": "Postup z prednášky: 1. štandardizácia, 2. kovariančná matica, 3. jej rozklad na vlastné vektory a vlastné čísla, 4. výber k vlastných vektorov s najväčšími vlastnými číslami (smery najväčšieho rozptylu), 5. matica W (d × k) z týchto vektorov, 6. transformácia d-rozmerných dát do k rozmerov, k < d. Dôsledok: nižší počet príznakov a nové príznaky."
-  },
-  {
-    "id": "t5-q35",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Ktoré tvrdenia o tomto kóde z ex_06 platia?",
-    "code": "data = pd.read_csv('market_research.csv')   # (2212, 23)\n\npca = PCA(n_components=3)\npca.fit(data)\ndata_reduced = pca.transform(data)\n\nprint(pca.explained_variance_ratio_.round(3))\n# [0.385 0.129 0.061]",
-    "options": [
-      {
-        "text": "`data_reduced.shape` je `(2212, 3)`.",
-        "correct": true
-      },
-      {
-        "text": "Tri komponenty spolu zachytia približne 57.5 % rozptylu pôvodných dát.",
-        "correct": true
-      },
-      {
-        "text": "`pca.fit` potrebuje aj cieľovú premennú `y`.",
-        "correct": false
-      },
-      {
-        "text": "Stĺpce `data_reduced` sú tri pôvodné príznaky s najväčším rozptylom.",
-        "correct": false
-      },
-      {
-        "text": "Tretí komponent zachytáva viac rozptylu ako prvý.",
-        "correct": false
-      }
-    ],
-    "explanation": "`PCA(n_components=3)` premietne 23 príznakov na 3 nové → `(2212, 3)`. `explained_variance_ratio_` hovorí, akú časť celkového rozptylu zachytáva každý komponent: 0.385 + 0.129 + 0.061 = 0.575. Komponenty sú zoradené zostupne podľa rozptylu, prvý ho zachytáva najviac. PCA je učenie bez učiteľa (`fit(data)` bez `y`) a nové stĺpce sú lineárne kombinácie všetkých pôvodných príznakov, nie vybrané pôvodné stĺpce."
   },
   {
     "id": "t5-q36",

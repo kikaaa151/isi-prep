@@ -16,23 +16,6 @@
     "explanation": "Prednáška uvádza: oboznámiť sa s dátami znamená zistiť formát, chýbajúce hodnoty, či sú hodnoty diskrétne alebo spojité, a dáta si vizualizovať. Na cvičení to robili `head()`, `info()`, `describe()`, `isna().sum()` a grafy. Trénovanie na testovacích dátach sem nepatrí – testovacie dáta sa vo fáze trénovania nesmú použiť nijako."
   },
   {
-    "id": "t3-q02",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "`titanic_data` má stĺpce v poradí `row.names`, `pclass`, `survived`, `name`, `age`, `embarked`, `home.dest`, `room`, `ticket`, `boat`, `sex`. Ktoré tvrdenia o kóde sú pravdivé?",
-    "code": "titanic_reduced = titanic_data.drop(columns=['row.names', 'survived', 'name', 'embarked',\n                                             'home.dest', 'room', 'ticket', 'boat'])\nages = titanic_reduced.iloc[:, 1]\nprint(titanic_reduced.loc[12])",
-    "options": [
-      { "text": "`titanic_reduced` má stĺpce `pclass`, `age`, `sex`.", "correct": true },
-      { "text": "`ages` obsahuje stĺpec `age`.", "correct": true },
-      { "text": "`titanic_data` má aj po volaní `drop` všetkých 11 stĺpcov.", "correct": true },
-      { "text": "`loc[12]` vypíše stĺpec s poradovým číslom 12.", "correct": false },
-      { "text": "`iloc[:, 1]` vyberie prvý riadok tabuľky.", "correct": false }
-    ],
-    "explanation": "`drop(columns=[...])` vráti nový DataFrame bez ôsmich uvedených stĺpcov – ostanú `pclass`, `age`, `sex` – a pôvodný `titanic_data` nemení. `iloc[:, 1]` vyberá podľa pozície: všetky riadky, stĺpec na pozícii 1, teda `age`. `loc[12]` vyberá podľa menovky indexu **riadok** 12 (cestujúceho, na ktorom sa na cvičení sledoval každý krok), nie stĺpec."
-  },
-  {
     "id": "t3-q03",
     "topicId": "t3-predspracovanie",
     "week": 4,
@@ -63,23 +46,6 @@
       { "text": "Eliminácia je vždy lepšia voľba než imputácia, lebo dáta nijako neskresľuje.", "correct": false }
     ],
     "explanation": "Eliminácia znamená zahodiť vzorky alebo atribúty s chýbajúcimi dátami (`dropna`); jej cenou je nenávratná strata dát. Nahradenie priemerom je imputácia, nie eliminácia. Eliminácia nie je vždy lepšia – keď chýba veľa hodnôt (vek v Titanicu pri viac než polovici cestujúcich), prišli by sme o príliš veľa dát."
-  },
-  {
-    "id": "t3-q05",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Ktoré tvrdenia o DataFrame `df` z kódu sú pravdivé?",
-    "code": "import pandas as pd\nfrom io import StringIO\n\ncsv_data = '''A,B,C,D\n1.0,2.0,3.0,4.0\n5.0,6.0,,8.0\n10.0,11.0,12.0,'''\ndf = pd.read_csv(StringIO(csv_data))",
-    "options": [
-      { "text": "`df.isnull().sum()` vypíše pre stĺpce C a D hodnotu 1, pre A a B hodnotu 0.", "correct": true },
-      { "text": "`df.dropna()` vráti tabuľku iba s prvým riadkom.", "correct": true },
-      { "text": "`df.dropna(axis=1)` vráti tabuľku iba so stĺpcami A a B.", "correct": true },
-      { "text": "`df.dropna(thresh=4)` vráti všetky tri riadky.", "correct": false },
-      { "text": "Po volaní `df.dropna()` má samotný `df` už iba jeden riadok.", "correct": false }
-    ],
-    "explanation": "V druhom riadku chýba hodnota C, v treťom D – `isnull().sum()` preto dá A 0, B 0, C 1, D 1. `dropna()` zahodí každý riadok s aspoň jednou chýbajúcou hodnotou, ostane iba prvý. `dropna(axis=1)` zahodí stĺpce s chýbajúcou hodnotou, ostanú A a B. `thresh=4` ponechá riadky s aspoň 4 nechýbajúcimi hodnotami – to spĺňa len prvý riadok. `dropna` vracia novú tabuľku, `df` sa nemení."
   },
   {
     "id": "t3-q06",
@@ -129,55 +95,6 @@
     "explanation": "`from sklearn.impute import SimpleImputer`; predvolená stratégia je `mean`, medián treba vyžiadať cez `strategy='median'`. `most_frequent` dopĺňa najčastejšiu hodnotu, takže funguje aj pre kategorické atribúty. `fit` sa iba naučí štatistiku každého stĺpca; doplnené dáta vráti až `transform` (alebo `fit_transform`) ako nové pole."
   },
   {
-    "id": "t3-q09",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Čo vypíše tento kód (ručná imputácia z cvičenia s Titanicom na malom poli)?",
-    "code": "import numpy as np\n\nages = np.array([22., np.nan, 30., np.nan, 38.])\nmean_age = np.mean(ages[~np.isnan(ages)])\nages[np.isnan(ages)] = mean_age\nprint(ages)",
-    "options": [
-      { "text": "`[22. 30. 30. 30. 38.]`", "correct": true },
-      { "text": "`[22. 18. 30. 18. 38.]`", "correct": false },
-      { "text": "`[22. nan 30. nan 38.]`", "correct": false },
-      { "text": "`[22. 30. 38.]`", "correct": false }
-    ],
-    "explanation": "`~np.isnan(ages)` vyberie iba známe hodnoty 22, 30, 38, ich priemer je 30. Priradenie cez masku `ages[np.isnan(ages)] = mean_age` prepíše obe hodnoty NaN na 30, dĺžka poľa sa nemení. Hodnota 18 by vyšla, keby sa súčet 90 delil piatimi – chýbajúce hodnoty sa však do priemeru nepočítajú."
-  },
-  {
-    "id": "t3-q10",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Pole `ages` obsahuje aj hodnoty NaN. Ktoré výrazy vrátia priemer **známych** vekov?",
-    "code": "import numpy as np\n\nages = np.array([22., np.nan, 30., np.nan, 38.])",
-    "options": [
-      { "text": "`np.mean(ages[~np.isnan(ages)])`", "correct": true },
-      { "text": "`np.nanmean(ages)`", "correct": true },
-      { "text": "`np.mean(ages)`", "correct": false },
-      { "text": "`np.mean(ages[np.isnan(ages)])`", "correct": false },
-      { "text": "`np.mean(ages[ages != np.nan])`", "correct": false }
-    ],
-    "explanation": "Maska `~np.isnan(ages)` (ako na cvičení) aj funkcia `np.nanmean` NaN vynechajú a vrátia 30.0. `np.mean(ages)` vráti `nan`, lebo jediná hodnota NaN pokazí celý súčet. `ages[np.isnan(ages)]` vyberie naopak iba chýbajúce hodnoty. Porovnanie `ages != np.nan` je vždy True (NaN sa nerovná ničomu, ani sebe), takže nič neodfiltruje a výsledok je znova `nan`."
-  },
-  {
-    "id": "t3-q11",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Aké tri čísla vypíše tento kód (v poradí výpisov)?",
-    "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer\n\nX = np.array([[1., 10.],\n              [np.nan, 20.],\n              [3., np.nan],\n              [8., 60.]])\nprint(SimpleImputer().fit_transform(X)[1, 0])\nprint(SimpleImputer(strategy='median').fit_transform(X)[1, 0])\nprint(SimpleImputer().fit_transform(X)[2, 1])",
-    "options": [
-      { "text": "4.0, 3.0, 30.0", "correct": true },
-      { "text": "4.0, 3.0, 20.0", "correct": false },
-      { "text": "3.0, 4.0, 30.0", "correct": false },
-      { "text": "20.0, 20.0, 3.0", "correct": false }
-    ],
-    "explanation": "Imputer počíta po stĺpcoch. Prvý stĺpec má známe hodnoty 1, 3, 8: priemer 4.0, medián 3.0. Druhý stĺpec má 10, 20, 60: priemer 30.0 (medián by bol 20.0). Prvé dva výpisy sú doplnená hodnota na pozícii [1, 0] – najprv predvolenou stratégiou `mean`, potom `median`; tretí výpis je pozícia [2, 1] so stratégiou `mean`. Posledná možnosť by vyšla, keby sa dopĺňalo z hodnôt toho istého riadku."
-  },
-  {
     "id": "t3-q12",
     "topicId": "t3-predspracovanie",
     "week": 4,
@@ -224,22 +141,6 @@
     "explanation": "Pri ordinálnom atribúte treba poradie zachovať, preto sa mapovanie zadáva ručne a aplikuje metódou `map`. `LabelEncoder` čísluje hodnoty abecedne (L → 0, M → 1, S → 2, XL → 3), čo skutočnému poradiu nezodpovedá. One-hot kódovanie poradie naopak zahodí – každá hodnota je samostatný stĺpec. `StandardScaler` pracuje iba s číslami."
   },
   {
-    "id": "t3-q15",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Čo vypíše tento kód?",
-    "code": "import pandas as pd\n\ndf = pd.DataFrame({'size': ['M', 'XL', 'S', 'L']})\nsize_mapping = {'S': 1, 'M': 2, 'L': 3, 'XL': 4}\ndf['size'] = df['size'].map(size_mapping)\nprint(df['size'].tolist())",
-    "options": [
-      { "text": "`[2, 4, 1, 3]`", "correct": true },
-      { "text": "`[1, 3, 2, 0]`", "correct": false },
-      { "text": "`[1, 2, 3, 4]`", "correct": false },
-      { "text": "`[0, 1, 2, 3]`", "correct": false }
-    ],
-    "explanation": "`map` nahradí každú hodnotu stĺpca hodnotou zo slovníka: M → 2, XL → 4, S → 1, L → 3; poradie riadkov sa nemení. `[1, 3, 2, 0]` by dal `LabelEncoder`, ktorý čísluje abecedne (L 0, M 1, S 2, XL 3) – práve preto sa na ordinálne atribúty nehodí. Zvyšné možnosti by znamenali, že sa hodnoty v stĺpci zoradili alebo očíslovali podľa poradia riadkov."
-  },
-  {
     "id": "t3-q16",
     "topicId": "t3-predspracovanie",
     "week": 4,
@@ -268,22 +169,6 @@
       { "text": "Pre každú hodnotu vytvorí samostatný stĺpec 0/1.", "correct": false }
     ],
     "explanation": "`LabelEncoder` si pri `fit` uloží zoradené unikátne hodnoty do `classes_` (na cvičení `['female' 'male']`) a pri `transform` každú hodnotu nahradí jej indexom: female → 0, male → 1. Zoradenie je abecedné, o skutočnom poradí veľkostí nič nevie. Samostatné stĺpce 0/1 vytvára `OneHotEncoder`."
-  },
-  {
-    "id": "t3-q18",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Čo vypíše tento kód?",
-    "code": "from sklearn.preprocessing import LabelEncoder\n\nenc = LabelEncoder()\nenc.fit(['male', 'female', 'female', 'male'])\nprint(enc.classes_)\nprint(enc.transform(['male', 'female']))",
-    "options": [
-      { "text": "`['female' 'male']` a `[1 0]`", "correct": true },
-      { "text": "`['male' 'female']` a `[0 1]`", "correct": false },
-      { "text": "`['female' 'male']` a `[0 1]`", "correct": false },
-      { "text": "`['male' 'female' 'female' 'male']` a `[0 1]`", "correct": false }
-    ],
-    "explanation": "`classes_` obsahuje unikátne hodnoty zoradené abecedne, nie v poradí výskytu: `['female' 'male']`. Kód hodnoty je jej index v `classes_`, teda female → 0 a male → 1. `transform(['male', 'female'])` preto vráti `[1 0]`. Presne takto sa na cvičení kódovalo pohlavie v Titanicu."
   },
   {
     "id": "t3-q19",
@@ -317,23 +202,6 @@
     "explanation": "One-hot kódovanie vytvorí pre každú hodnotu nominálneho atribútu vlastný stĺpec 0/1 (v prednáške `f_new_black`, `f_new_green`, `f_new_red`); vzorka má jednotku iba v stĺpci svojej hodnoty. Keďže žiadna farba nedostane „väčšie“ číslo, nevzniká poradie. Jeden pôvodný stĺpec nahradia tri, takže počet atribútov rastie."
   },
   {
-    "id": "t3-q21",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Ktoré tvrdenia o tomto kóde sú pravdivé?",
-    "code": "import numpy as np\nfrom sklearn.preprocessing import OneHotEncoder\n\npclass = np.array([0, 2, 1, 2])\nohe = OneHotEncoder()\npclass_reshaped = pclass.reshape(-1, 1)\nohe_coded = ohe.fit_transform(pclass_reshaped).toarray()\nprint(ohe_coded.shape)\nprint(ohe_coded[1])",
-    "options": [
-      { "text": "Prvý výpis je `(4, 3)`.", "correct": true },
-      { "text": "Druhý výpis je `[0. 0. 1.]`.", "correct": true },
-      { "text": "Bez `reshape(-1, 1)` by `fit_transform` skončil chybou, lebo očakáva 2D pole.", "correct": true },
-      { "text": "Bez `.toarray()` by bol výsledkom riedka matica, nie bežné NumPy pole.", "correct": true },
-      { "text": "`pclass_reshaped` má tvar `(1, 4)`.", "correct": false }
-    ],
-    "explanation": "Štyri vzorky a tri rôzne hodnoty (0, 1, 2) dajú maticu 4 × 3. Druhá vzorka má hodnotu 2, teda jednotku v treťom stĺpci: `[0. 0. 1.]`. `OneHotEncoder` vyžaduje 2D vstup; `reshape(-1, 1)` spraví z vektora stĺpec tvaru `(4, 1)` (−1 = počet riadkov sa dopočíta), nie `(1, 4)`. Kóder vracia riedku maticu, ktorú `.toarray()` prevedie na husté pole."
-  },
-  {
     "id": "t3-q22",
     "topicId": "t3-predspracovanie",
     "week": 4,
@@ -348,39 +216,6 @@
       { "text": "Testovacie dáta možno použiť na ladenie parametrov, pokiaľ sa na nich nevolá `fit` modelu.", "correct": false }
     ],
     "explanation": "Všetky štyri správne tvrdenia sú z prednášky. Posledné je nesprávne: vo fáze trénovania nesmú byť testovacie dáta použité nijako – „nikdy sa nedotýkaj testovacích dát“. Aj ladenie parametrov podľa testovacej množiny z nej robí nepriamu súčasť trénovania."
-  },
-  {
-    "id": "t3-q23",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Predspracovaný Titanic má 1313 vzoriek. Ktoré tvrdenia o tomto volaní sú pravdivé?",
-    "code": "X_train, X_test, y_train, y_test = train_test_split(\n    titanic_reduced, titanic_y, test_size=0.25, random_state=33)",
-    "options": [
-      { "text": "`X_test` má 329 riadkov a `X_train` 984 riadkov.", "correct": true },
-      { "text": "Pri každom spustení s `random_state=33` vznikne to isté rozdelenie.", "correct": true },
-      { "text": "`y_train` obsahuje cieľové hodnoty práve tých vzoriek, ktoré sú v `X_train`.", "correct": true },
-      { "text": "`test_size=0.25` znamená, že testovacia množina má 25 vzoriek.", "correct": false },
-      { "text": "Funkcia vracia hodnoty v poradí `X_train, y_train, X_test, y_test`.", "correct": false }
-    ],
-    "explanation": "Desatinné `test_size` je podiel: štvrtina z 1313 je 328.25, zaokrúhli sa nahor na 329 testovacích vzoriek a zvyšných 984 je trénovacích. `random_state` zafixuje náhodné premiešanie, takže rozdelenie je opakovateľné. Vstupy aj ciele sa delia rovnako, preto si `X_train` a `y_train` zodpovedajú. Poradie výstupov je `X_train, X_test, y_train, y_test`."
-  },
-  {
-    "id": "t3-q24",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Rozhodovací strom je natrénovaný na trénovacej množine. Ktoré výrazy vrátia jeho presnosť (accuracy) na **testovacej** množine?",
-    "code": "clf = tree.DecisionTreeClassifier(criterion='entropy', max_depth=5, min_samples_leaf=5)\nclf = clf.fit(X_train, y_train)\ny_pred_test = clf.predict(X_test)",
-    "options": [
-      { "text": "`metrics.accuracy_score(y_test, y_pred_test)`", "correct": true },
-      { "text": "`clf.score(X_test, y_test)`", "correct": true },
-      { "text": "`clf.score(X_train, y_train)`", "correct": false },
-      { "text": "`metrics.accuracy_score(y_train, y_pred_test)`", "correct": false }
-    ],
-    "explanation": "`accuracy_score` porovná skutočné triedy testovacej množiny s predikovanými (takto to bolo na cvičení, výsledok ≈ 0.78). `clf.score(X_test, y_test)` spraví predikciu aj porovnanie naraz a dá to isté číslo. `clf.score(X_train, y_train)` je presnosť na trénovacích dátach, ktorá o správaní na nových dátach nehovorí. Posledný výraz porovnáva trénovacie ciele s predikciami pre testovacie vzorky – polia majú rôznu dĺžku a volanie skončí chybou."
   },
   {
     "id": "t3-q25",
@@ -458,55 +293,6 @@
       { "text": "Testovacie dáta sa neškálujú vôbec, model ich dostane v pôvodnej mierke.", "correct": false }
     ],
     "explanation": "Testovacie dáta majú simulovať úplne nové dáta, preto sa pri trénovaní nesmú použiť nijako – ani na výpočet priemeru či odchýlky. Inak informácia z testu pretečie do trénovania. Počet atribútov je v oboch množinách rovnaký, `fit` dáta nemení (iba si ukladá štatistiky) a testovacie dáta sa škálovať musia – cez `transform` s parametrami z trénovacích dát."
-  },
-  {
-    "id": "t3-q30",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Platí `stdsc = StandardScaler()`. Ktoré úryvky škálujú trénovacie a testovacie dáta metodicky správne?",
-    "options": [
-      { "text": "`X_train_std = stdsc.fit_transform(X_train)` a potom `X_test_std = stdsc.transform(X_test)`", "correct": true },
-      { "text": "`stdsc.fit(X_train)`, potom `X_train_std = stdsc.transform(X_train)` a `X_test_std = stdsc.transform(X_test)`", "correct": true },
-      { "text": "`X_train_std = stdsc.fit_transform(X_train)` a potom `X_test_std = stdsc.fit_transform(X_test)`", "correct": false },
-      { "text": "`stdsc.fit(X_test)`, potom `X_train_std = stdsc.transform(X_train)` a `X_test_std = stdsc.transform(X_test)`", "correct": false },
-      { "text": "`X_train_std = stdsc.transform(X_train)` a potom `X_test_std = stdsc.fit_transform(X_test)`", "correct": false }
-    ],
-    "explanation": "Prvý úryvok je priamo z prednášky; druhý robí to isté, len `fit` a `transform` volá zvlášť (ako na cvičení so `StandardScaler`). V treťom sa škálovač na testovacích dátach trénuje znova, takže obe množiny sú škálované inými parametrami. Vo štvrtom a piatom sa parametre učia z testovacích dát; v piatom navyše `transform` pred `fit` skončí chybou."
-  },
-  {
-    "id": "t3-q31",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "lecture",
-    "text": "Čo vypíše tento kód (hodnoty zaokrúhlené na 3 desatinné miesta)?",
-    "code": "import numpy as np\nfrom sklearn.preprocessing import MinMaxScaler\n\nX_train = np.array([[10.], [20.], [40.]])\nX_test = np.array([[50.], [25.]])\nmms = MinMaxScaler()\nX_train_norm = mms.fit_transform(X_train)\nX_test_norm = mms.transform(X_test)\nprint(X_train_norm.ravel(), X_test_norm.ravel())",
-    "options": [
-      { "text": "`[0. 0.333 1.]` a `[1.333 0.5]`", "correct": true },
-      { "text": "`[0. 0.333 1.]` a `[1. 0.]`", "correct": false },
-      { "text": "`[0. 0.333 1.]` a `[1. 0.5]`", "correct": false },
-      { "text": "`[0.25 0.5 1.]` a `[1.25 0.625]`", "correct": false }
-    ],
-    "explanation": "`fit_transform` sa z trénovacích dát naučí min = 10 a max = 40: (10 − 10)/30 = 0, (20 − 10)/30 ≈ 0.333, (40 − 10)/30 = 1. Testovacie dáta sa transformujú **tými istými** parametrami: (50 − 10)/30 ≈ 1.333 a (25 − 10)/30 = 0.5. Testovacia hodnota teda môže vyjsť aj mimo [0, 1] – neoreže sa. `[1. 0.]` by vyšlo, keby sa škálovač trénoval znova na testovacích dátach; posledná možnosť je delenie maximom."
-  },
-  {
-    "id": "t3-q32",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Ktoré tvrdenia o tomto kóde sú pravdivé?",
-    "code": "import numpy as np\nfrom sklearn.preprocessing import StandardScaler\n\nX = np.array([[1.], [2.], [3.]])\nsc = StandardScaler()\nsc.fit(X)\nprint(sc.mean_)\nprint(sc.transform(np.array([[2.], [4.]])).ravel())",
-    "options": [
-      { "text": "Prvý výpis je `[2.]`.", "correct": true },
-      { "text": "Hodnota 2 sa transformuje na 0.", "correct": true },
-      { "text": "Hodnota 4 sa transformuje na číslo väčšie než 1 (≈ 2.45).", "correct": true },
-      { "text": "`transform` si priemer prepočíta z nových dát, takže druhý výpis je `[-1. 1.]`.", "correct": false },
-      { "text": "Hodnota 4 leží mimo trénovacieho rozsahu, preto sa oreže na 1.", "correct": false }
-    ],
-    "explanation": "`fit` sa naučí priemer 2 (`mean_`) a štandardnú odchýlku ≈ 0.816. `transform` už nič nepočíta nanovo, iba dosadí do `(x − μ) / σ`: (2 − 2)/0.816 = 0 a (4 − 2)/0.816 ≈ 2.45. Štandardizácia nemá ohraničený rozsah a nič neorezáva."
   },
   {
     "id": "t3-q33",
