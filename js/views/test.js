@@ -30,8 +30,16 @@
       count: clamp(saved.count, 1, 60, L.TEST_DEFAULTS.count),
       minutes: clamp(saved.minutes, 1, 180, L.TEST_DEFAULTS.minutes),
       topics: subset(saved.topics, topicKeys),
-      sources: subset(saved.sources, sources)
+      sources: subset(saved.sources, sources),
+      scoring: L.SCORING_MODES.indexOf(saved.scoring) >= 0 ? saved.scoring : 'all',
+      fillIn: saved.fillIn !== false
     };
+  }
+
+  const SCORING_LABELS = { all: 'Všetko alebo nič', partial: 'Čiastočné body' };
+
+  function answerOf(question, item) {
+    return L.isFillIn(question) ? item.text || '' : item.sel;
   }
 
   function clamp(value, min, max, fallback) {
@@ -51,12 +59,13 @@
         startedAt: now,
         endsAt: now + config.minutes * 60000,
         minutes: config.minutes,
+        scoring: config.scoring,
         current: 0,
         warned: false,
         items: picked.map(function (q, index) {
           return {
             q: q.id, type: q.type, topic: q.topicId || null, points: points[index],
-            order: L.shuffle(q.options.map(function (_, k) { return k; })), sel: [], hash: L.questionHash(q)
+            order: L.shuffle(q.options.map(function (_, k) { return k; })), sel: [], text: '', hash: L.questionHash(q)
           };
         })
       };
@@ -71,19 +80,25 @@
     const finishedAt = Math.min(Date.now(), active.endsAt);
     // The question on screen counts with its current ticks; the ones after it were never shown.
     const reached = reason === 'done' ? active.items.length : active.current + 1;
+    const scoring = active.scoring === 'partial' ? 'partial' : 'all';
     const items = active.items.map(function (item, index) {
       const question = ISI.data.questionById[item.q];
       const wasReached = index < reached;
+      const sel = wasReached ? item.sel : [];
+      const text = wasReached ? item.text || '' : '';
+      const score = wasReached && question ? L.answerScore(question, L.isFillIn(question) ? text : sel, scoring) : 0;
       return Object.assign({}, item, {
         reached: wasReached,
-        sel: wasReached ? item.sel : [],
-        ok: !!(wasReached && question && L.isAnswerCorrect(question, item.sel))
+        sel: sel,
+        text: text,
+        ok: score === 1,
+        earned: L.roundPoints(item.points * score)
       });
     });
     const grade = L.gradeItems(items);
     const attempt = {
       id: active.id, startedAt: active.startedAt, finishedAt: finishedAt, minutes: active.minutes,
-      usedSec: Math.max(0, Math.round((finishedAt - active.startedAt) / 1000)), reason: reason,
+      usedSec: Math.max(0, Math.round((finishedAt - active.startedAt) / 1000)), reason: reason, scoring: scoring,
       points: grade.points, max: grade.max, correct: grade.correct, items: items
     };
     store.update(function (state) {
@@ -113,6 +128,7 @@
     const topicKeys = ui.questionTopicKeys();
     const sources = allSources();
     const summary = h('p', { class: 'note', 'aria-live': 'polite' });
+    const scoringRule = h('li');
     const startButton = ui.button('Spustiť test', function () {
       if (start(config)) ctx.refresh();
     }, 'primary btn-large');
@@ -120,6 +136,12 @@
     function update() {
       const picked = L.composeTest(ISI.data.questions, config, L.mulberry32(1));
       const practical = picked.filter(function (q) { return q.type === 'practical'; }).length;
+      const fills = picked.filter(L.isFillIn).length;
+      scoringRule.textContent = '';
+      scoringRule.appendChild(config.scoring === 'partial'
+        ? h('span', null, h('strong', null, 'Čiastočné body:'), ' za každú označenú správnu možnosť dostaneš pomernú časť bodov ' +
+          '(2 z 3 správnych = 2/3 bodov). Ak však označíš čo i len jednu nesprávnu, je to 0 bodov za otázku.')
+        : h('span', null, h('strong', null, 'Všetko alebo nič:'), ' jedna nesprávne označená alebo jedna chýbajúca správna možnosť znamená 0 bodov za otázku.'));
       startButton.disabled = !picked.length;
       if (!picked.length) {
         summary.textContent = 'Pre tento výber nie sú žiadne otázky.';
@@ -137,7 +159,38 @@
       summary.className = 'note' + (picked.length < config.count ? ' note-warn' : '');
       summary.textContent = (picked.length < config.count ? 'K dispozícii je len ' + ui.plural(picked.length, 'otázka', 'otázky', 'otázok') + ' – test bude kratší. ' : '') +
         'Zloženie: ' + (picked.length - practical) + ' teoretických' + pointsOf('theory') + ' + ' + practical + ' praktických' + pointsOf('practical') +
+        (fills ? ' (z toho dopisovacích: ' + fills + ')' : '') +
         ', spolu ' + L.TEST_DEFAULTS.points + ' bodov, ' + config.minutes + ' min.';
+    }
+
+    function scoringGroup() {
+      return h('fieldset', { class: 'checks' }, h('legend', null, 'Bodovanie otázok s viacerými možnosťami'),
+        L.SCORING_MODES.map(function (mode) {
+          const input = h('input', {
+            type: 'radio', name: 'test-scoring', value: mode, checked: config.scoring === mode,
+            onchange: function () {
+              if (input.checked) config.scoring = mode;
+              update();
+            }
+          });
+          return h('label', { class: 'check' }, input, h('span', null, SCORING_LABELS[mode] + (mode === 'partial'
+            ? ' – chýbajúca správna znižuje body, nesprávna = 0'
+            : ' – musí sedieť presne')));
+        }));
+    }
+
+    function fillInToggle() {
+      const total = countOf(L.isFillIn);
+      if (!total) return null;
+      const input = h('input', {
+        type: 'checkbox', checked: config.fillIn,
+        onchange: function () {
+          config.fillIn = input.checked;
+          update();
+        }
+      });
+      return h('fieldset', { class: 'checks' }, h('legend', null, 'Forma otázok'),
+        h('label', { class: 'check' }, input, h('span', null, 'Zahrnúť aj dopisovacie otázky (' + total + ')')));
     }
 
     function numberField(label, name, min, max, hint) {
@@ -180,7 +233,8 @@
           h('ul', { class: 'rules' },
             h('li', null, h('strong', null, '15 otázok, 45 minút, 100 bodov.')),
             h('li', null, 'Pri každej otázke môže byť správna ', h('strong', null, 'jedna alebo viac'), ' možností – preto sú to vždy zaškrtávacie políčka.'),
-            h('li', null, h('strong', null, 'Všetko alebo nič:'), ' jedna nesprávne označená alebo jedna chýbajúca správna možnosť znamená 0 bodov za otázku.'),
+            scoringRule,
+            h('li', null, h('strong', null, 'Dopisovacie otázky'), ' (ak sú zapnuté): odpoveď napíšeš do políčka – buď je správna celá, alebo je to 0 bodov.'),
             h('li', null, 'Test je ', h('strong', null, 'sekvenčný'), ' – po kliknutí na „Ďalšia otázka“ sa už nedá vrátiť.'),
             h('li', null, 'Praktické otázky (kód) majú vyššiu váhu než teoretické (4 : 3).'),
             h('li', null, 'Vyhodnotenie a vysvetlenia uvidíš až po odovzdaní. Po uplynutí času sa test odovzdá sám.')),
@@ -197,6 +251,8 @@
           checkGroup('Zdroje otázok', 'sources', sources, function (source) {
             return ui.SOURCE_LABELS[source] + ' (' + countOf(function (q) { return q.source === source; }) + ')';
           }),
+          scoringGroup(),
+          fillInToggle(),
           summary,
           h('div', { class: 'actions' }, startButton))),
       renderHistory()));
@@ -214,7 +270,7 @@
         h('tbody', null, attempts.map(function (a) {
           return h('tr', null,
             h('td', null, ui.formatDate(a.finishedAt)),
-            h('td', { class: 'num' }, h('strong', null, a.points + ' / ' + a.max)),
+            h('td', { class: 'num' }, h('strong', null, L.formatPoints(a.points) + ' / ' + a.max)),
             h('td', { class: 'num' }, a.correct + ' / ' + a.items.length),
             h('td', { class: 'num' }, ui.formatDuration(a.usedSec)),
             h('td', null, h('a', { href: '#/test/vysledok/' + a.id }, 'Výsledok')));
@@ -261,12 +317,21 @@
       if (Date.now() - shownAt > 600) next();
     });
 
-    const card = h('article', { class: 'card question', 'aria-labelledby': 'test-position' },
-      h('div', { class: 'question-head' },
-        h('span', { class: 'question-points' }, ui.plural(item.points, 'bod', 'body', 'bodov')),
-        h('span', { class: 'muted' }, 'Označ všetky správne možnosti (jedna alebo viac).')),
-      question ? ui.questionBody(question) : h('p', { class: 'note note-warn' }, 'Táto otázka už nie je v obsahu – pokračuj ďalej.'),
-      question ? ui.optionList(question, {
+    const fill = L.isFillIn(question);
+    let answerArea = null;
+    if (question && fill) {
+      answerArea = ui.fillInput(question, {
+        value: item.text || '',
+        onInput: function (text) {
+          store.update(function (state) {
+            const current = state.activeTest && state.activeTest.items[index];
+            if (current) current.text = text;
+          });
+        },
+        onEnter: function () { if (Date.now() - shownAt > 600) next(); }
+      });
+    } else if (question) {
+      answerArea = ui.optionList(question, {
         order: item.order,
         selected: item.sel,
         onToggle: function (original, checked) {
@@ -277,7 +342,15 @@
             if (checked) current.sel.push(original);
           });
         }
-      }) : null);
+      });
+    }
+
+    const card = h('article', { class: 'card question', 'aria-labelledby': 'test-position' },
+      h('div', { class: 'question-head' },
+        h('span', { class: 'question-points' }, ui.plural(item.points, 'bod', 'body', 'bodov')),
+        h('span', { class: 'muted' }, fill ? 'Dopíš odpoveď.' : 'Označ všetky správne možnosti (jedna alebo viac).')),
+      question ? ui.questionBody(question) : h('p', { class: 'note note-warn' }, 'Táto otázka už nie je v obsahu – pokračuj ďalej.'),
+      answerArea);
 
     ctx.container.appendChild(h('div', { class: 'page page-narrow test-run' },
       h('header', { class: 'test-bar' },
@@ -302,6 +375,10 @@
       h('p', { class: 'muted center' }, isLast
         ? 'Toto je posledná otázka – po odovzdaní uvidíš vyhodnotenie.'
         : 'K tejto otázke sa po pokračovaní už nedá vrátiť.')));
+    if (fill && answerArea) {
+      const field = answerArea.querySelector('.fill-input');
+      if (field) field.focus({ preventScroll: true });
+    }
 
     return function () {
       document.removeEventListener('isi:tick', tick);
@@ -322,7 +399,7 @@
         return h('tr', null,
           h('th', { scope: 'row' }, row.label),
           h('td', { class: 'num' }, row.correct + ' / ' + row.total),
-          h('td', { class: 'num' }, row.points + ' / ' + row.max),
+          h('td', { class: 'num' }, L.formatPoints(row.points) + ' / ' + row.max),
           h('td', null, h('div', { class: 'bar-cell' },
             ui.progressBar(share, row.label, share >= 0.75 ? 'ok' : share < 0.5 ? 'bad' : null),
             h('span', null, ui.percentText(share)))));
@@ -350,14 +427,16 @@
     ctx.container.appendChild(h('div', { class: 'page' },
       h('header', { class: 'page-head' },
         h('h1', null, 'Výsledok testu'),
-        h('p', { class: 'lead' }, ui.formatDate(attempt.finishedAt) + (reasonText ? ' · ' + reasonText : ''))),
+        h('p', { class: 'lead' }, ui.formatDate(attempt.finishedAt) + ' · Bodovanie: ' + SCORING_LABELS[attempt.scoring === 'partial' ? 'partial' : 'all'].toLowerCase() +
+          (reasonText ? ' · ' + reasonText : ''))),
       h('section', { class: 'card result-summary' },
         h('div', { class: 'result-score' },
-          h('span', { class: 'result-points' }, String(attempt.points)),
+          h('span', { class: 'result-points' }, L.formatPoints(attempt.points)),
           h('span', { class: 'result-max' }, '/ ' + attempt.max + ' bodov')),
         h('dl', { class: 'stats' },
           h('div', null, h('dt', null, 'Úspešnosť'), h('dd', null, ui.percentText(attempt.max ? attempt.points / attempt.max : 0))),
-          h('div', null, h('dt', null, 'Správne otázky'), h('dd', null, attempt.correct + ' / ' + attempt.items.length)),
+          h('div', null, h('dt', null, 'Správne otázky'), h('dd', null, attempt.correct + ' / ' + attempt.items.length +
+            (grade.partial ? ' (+ ' + grade.partial + ' čiastočne)' : ''))),
           h('div', null, h('dt', null, 'Použitý čas'), h('dd', null, ui.formatDuration(attempt.usedSec) + ' z ' + attempt.minutes + ' min'))),
         h('div', { class: 'actions' },
           wrong.length ? ui.link('Precvičiť chybné (' + wrong.length + ')', '#/otazky?attempt=' + attempt.id, 'primary') : null,
@@ -372,11 +451,12 @@
 
   function reviewCard(item, index) {
     const question = ISI.data.questionById[item.q];
-    const verdict = !item.reached ? ['Nezodpovedaná', 'bad'] : item.ok ? ['Správne', 'ok'] : ['Nesprávne', 'bad'];
+    const earned = L.itemEarned(item);
+    const verdict = !item.reached ? ['Nezodpovedaná', 'bad'] : item.ok ? ['Správne', 'ok'] : earned > 0 ? ['Čiastočne', 'warn'] : ['Nesprávne', 'bad'];
     const head = h('div', { class: 'question-head' },
       h('h3', null, 'Otázka ' + (index + 1)),
       ui.badge(verdict[0], verdict[1]),
-      h('span', { class: 'question-points' }, (item.ok ? item.points : 0) + ' / ' + item.points + ' b'));
+      h('span', { class: 'question-points' }, L.formatPoints(earned) + ' / ' + item.points + ' b'));
     if (!question) {
       return h('article', { class: 'card question review review-bad' }, head,
         h('p', { class: 'note note-warn' }, 'Otázka ' + item.q + ' už nie je v obsahu.'));
@@ -388,10 +468,12 @@
       item.hash !== L.questionHash(question)
         ? h('p', { class: 'note note-warn' }, 'Otázka bola od tohto pokusu upravená – zobrazené vyhodnotenie nemusí sedieť.') : null,
       ui.questionBody(question),
-      ui.optionList(question, {
-        order: sameOptions ? item.order : question.options.map(function (_, k) { return k; }),
-        selected: item.sel, reveal: true
-      }),
+      L.isFillIn(question)
+        ? ui.fillInput(question, { value: answerOf(question, item), reveal: true })
+        : ui.optionList(question, {
+          order: sameOptions ? item.order : question.options.map(function (_, k) { return k; }),
+          selected: item.sel, reveal: true
+        }),
       ui.explanationBox(question));
   }
 

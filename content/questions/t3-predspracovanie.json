@@ -529,5 +529,85 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Kartička uvádza `imputer = SimpleImputer()`; predvolená stratégia je `'mean'`, takže zápis so `strategy='mean'` je to isté. `'median'` dopĺňa medián, hodnotu `'average'` scikit-learn nepozná (`InvalidParameterError`) a trieda sa volá `SimpleImputer`, nie `Imputer`."
+  },
+  {
+    "id": "t3-q101",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import triedy na doplnenie chýbajúcich hodnôt. Napíš celý riadok.",
+    "code": "____\n\nimpute = SimpleImputer()\niris_X_prime = impute.fit_transform(iris_X)",
+    "answers": [
+      "from sklearn.impute import SimpleImputer"
+    ],
+    "explanation": "`SimpleImputer` je v module `sklearn.impute`; predvolene nahradí `nan` priemerom stĺpca."
+  },
+  {
+    "id": "t3-q102",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň stratégiu, ktorá nahradí chýbajúce hodnoty mediánom stĺpca (bez úvodzoviek).",
+    "code": "impute = SimpleImputer(strategy='____')\niris_X_median = impute.fit_transform(iris_X)",
+    "answers": [
+      "median",
+      "'median'"
+    ],
+    "explanation": "`SimpleImputer(strategy='median')` dopĺňa medián; predvolená stratégia je `'mean'` (priemer). Ďalšie sú `'most_frequent'` a `'constant'`."
+  },
+  {
+    "id": "t3-q103",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov metódy, ktorá imputer naučí (spočíta priemery) a hneď dáta transformuje.",
+    "code": "impute = SimpleImputer()\niris_X_prime = impute.____(iris_X)",
+    "answers": [
+      "fit_transform"
+    ],
+    "explanation": "`fit_transform` = `fit` + `transform` v jednom kroku. Na testovacie dáta sa volá už len `transform`, aby sa použili hodnoty naučené z trénovacích dát."
+  },
+  {
+    "id": "t3-q104",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov modulu, z ktorého sa importuje `LabelEncoder`.",
+    "code": "from sklearn.____ import LabelEncoder",
+    "answers": [
+      "preprocessing",
+      "sklearn.preprocessing"
+    ],
+    "explanation": "Kódovanie kategórií (`LabelEncoder`, `OneHotEncoder`) aj škálovanie (`StandardScaler`, `MinMaxScaler`) sú v `sklearn.preprocessing`."
+  },
+  {
+    "id": "t3-q105",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň funkciu pandas, ktorá načíta dáta Titanicu zo súboru.",
+    "code": "import pandas as pd\n\ntitanic_data = pd.____('data/titanic.txt')",
+    "answers": [
+      "read_csv"
+    ],
+    "explanation": "`pd.read_csv` načíta textový súbor s hodnotami oddelenými čiarkou do tabuľky `DataFrame`."
+  },
+  {
+    "id": "t3-q106",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov atribútu, v ktorom má naučený `LabelEncoder` zoznam kategórií (napr. `['female' 'male']`).",
+    "code": "enc = LabelEncoder()\nenc.fit(titanic_reduced[\"sex\"])\nprint(\"Categorical classes:\", enc.____)",
+    "answers": [
+      "classes_"
+    ],
+    "explanation": "Po `fit` má `LabelEncoder` v `classes_` zoradené kategórie; ich poradie určuje kód – `female` → 0, `male` → 1."
   }
 ]

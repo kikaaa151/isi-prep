@@ -68,7 +68,7 @@
       tile('Kódy', rows.reduce(function (sum, r) { return sum + r.mastered; }, 0) + ' / ' + ISI.data.codes.length, 'zvládnutých naspamäť'),
       tile('Otázky', all.seen + ' / ' + all.total, 'videných'),
       tile('Presnosť', ui.percentText(all.accuracy), all.answers ? 'z ' + ui.plural(all.answers, 'odpovede', 'odpovedí', 'odpovedí') : 'zatiaľ bez odpovedí'),
-      tile('Posledný test', last ? last.points + ' / ' + last.max : '–', last ? ui.formatDate(last.finishedAt) : 'zatiaľ žiadny'));
+      tile('Posledný test', last ? L.formatPoints(last.points) + ' / ' + last.max : '–', last ? ui.formatDate(last.finishedAt) : 'zatiaľ žiadny'));
   }
 
   function renderTopics(rows) {
@@ -107,19 +107,19 @@
     }
     const recent = attempts.slice(0, 10).reverse();
     const shares = recent.map(function (a) { return a.max ? a.points / a.max : 0; });
-    const delta = attempts.length > 1 ? attempts[0].points - attempts[1].points : null;
+    const delta = attempts.length > 1 ? L.roundPoints(attempts[0].points - attempts[1].points) : null;
     return h('section', { class: 'card' },
       h('h2', null, 'Testy'),
       h('div', { class: 'trend' },
         ui.sparkline(shares, 'Vývoj výsledkov posledných ' + recent.length + ' testov'),
         h('p', null,
-          h('strong', null, attempts[0].points + ' / ' + attempts[0].max), ' v poslednom teste',
-          delta === null ? '' : delta === 0 ? ' – rovnako ako predtým.' : delta > 0 ? ' – o ' + delta + ' b lepšie než predtým.' : ' – o ' + -delta + ' b horšie než predtým.')),
+          h('strong', null, L.formatPoints(attempts[0].points) + ' / ' + attempts[0].max), ' v poslednom teste',
+          delta === null ? '' : delta === 0 ? ' – rovnako ako predtým.' : delta > 0 ? ' – o ' + L.formatPoints(delta) + ' b lepšie než predtým.' : ' – o ' + L.formatPoints(-delta) + ' b horšie než predtým.')),
       h('ul', { class: 'plain-list' }, attempts.slice(0, 5).map(function (a) {
         return h('li', null,
           h('a', { href: '#/test/vysledok/' + a.id }, ui.formatDate(a.finishedAt)),
           h('span', { class: 'spacer' }),
-          h('strong', null, a.points + ' / ' + a.max),
+          h('strong', null, L.formatPoints(a.points) + ' / ' + a.max),
           h('span', { class: 'muted' }, ' · ' + a.correct + ' z ' + a.items.length + ' správne'));
       })),
       attempts.length > 5 ? h('p', null, h('a', { href: '#/test' }, 'Všetky pokusy (' + attempts.length + ')')) : null);

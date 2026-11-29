@@ -678,5 +678,97 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Pipeline sa trénuje len na trénovacej časti: `fit` na testovacích alebo na všetkých dátach by znehodnotil hold-out vyhodnotenie. `test_size=0.8` by nechalo na trénovanie iba 20 % dát. `train_test_split` vracia poradie `X_train, X_test, y_train, y_test`."
+  },
+  {
+    "id": "t4-q101",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import triedy na k-násobnú krížovú validáciu. Napíš celý riadok.",
+    "code": "____\n\nkfold = KFold(n_splits=10, shuffle=True, random_state=5)",
+    "answers": [
+      "from sklearn.model_selection import KFold"
+    ],
+    "explanation": "`KFold` je v `sklearn.model_selection`; `n_splits` určuje počet foldov, `shuffle=True` dáta pred rozdelením premieša."
+  },
+  {
+    "id": "t4-q102",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov metódy, ktorá v cykle vracia indexy trénovacej a testovacej časti každého foldu.",
+    "code": "kfold = KFold(n_splits=10, shuffle=True, random_state=5)\nfor i, (train, test) in enumerate(kfold.____(X)):\n    print(i, len(train), len(test))",
+    "answers": [
+      "split"
+    ],
+    "explanation": "`kfold.split(X)` je generátor dvojíc `(train, test)` – polí indexov. Pri `n_splits=10` prebehne cyklus 10-krát."
+  },
+  {
+    "id": "t4-q103",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Koľko vzoriek bude v testovacej časti (`len(test)`) v každom folde? Napíš číslo.",
+    "code": "X, y = make_regression(1000, random_state=5)\nkfold = KFold(n_splits=10, shuffle=True, random_state=5)\nfor i, (train, test) in enumerate(kfold.split(X)):\n    print(i, len(train), len(test))",
+    "answers": [
+      "100"
+    ],
+    "explanation": "1000 vzoriek / 10 foldov = 100 vzoriek v teste a 900 v trénovaní pri každom folde. Každá vzorka je v teste práve raz."
+  },
+  {
+    "id": "t4-q104",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import triedy, ktorá spojí škálovanie a klasifikátor do jedného modelu. Napíš celý riadok.",
+    "code": "____\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])",
+    "answers": [
+      "from sklearn.pipeline import Pipeline"
+    ],
+    "explanation": "`Pipeline` je v module `sklearn.pipeline`; dostane zoznam krokov `(názov, objekt)`, posledný krok je model."
+  },
+  {
+    "id": "t4-q105",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň kľúč v mriežke parametrov, ktorý nastaví parameter `C` kroku `clf` v pipeline.",
+    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_grid = [{'clf__kernel': ['linear'], '____': param_range}]",
+    "answers": [
+      "clf__C",
+      "'clf__C'"
+    ],
+    "explanation": "Parametre krokov pipeline sa v `GridSearchCV` píšu ako `<názov kroku>__<parameter>` s dvoma podčiarkovníkmi – teda `clf__C`, `clf__kernel`, `clf__gamma`."
+  },
+  {
+    "id": "t4-q106",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň atribút, ktorý po `fit` obsahuje najlepšiu kombináciu parametrov.",
+    "code": "gs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5, n_jobs=-1)\ngs = gs.fit(X_train, y_train)\nprint('Best parameters: ', gs.____)",
+    "answers": [
+      "best_params_"
+    ],
+    "explanation": "`GridSearchCV` po `fit` ukladá `best_params_` (najlepšie parametre), `best_score_` (ich priemerné CV skóre) a `cv_results_` (všetky výsledky). Atribúty naučené z dát končia podčiarkovníkom."
+  },
+  {
+    "id": "t4-q107",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import triedy na hľadanie najlepších hyperparametrov v mriežke s krížovou validáciou. Napíš celý riadok.",
+    "code": "____\n\ngs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5)",
+    "answers": [
+      "from sklearn.model_selection import GridSearchCV"
+    ],
+    "explanation": "`GridSearchCV` (z `sklearn.model_selection`) vyskúša každú kombináciu z `param_grid` a každú ohodnotí krížovou validáciou (`cv`)."
   }
 ]

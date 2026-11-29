@@ -352,9 +352,59 @@ test('grading sums points per type and topic', () => {
     { points: 6, ok: true, type: 'theory', topic: null }
   ]);
   assert.deepStrictEqual([grade.points, grade.max, grade.correct, grade.total], [14, 20, 2, 3]);
-  assert.deepStrictEqual(grade.byType.theory, { points: 6, max: 12, correct: 1, total: 2 });
-  assert.deepStrictEqual(grade.byTopic.t1, { points: 8, max: 14, correct: 1, total: 2 });
-  assert.deepStrictEqual(grade.byTopic[L.NO_TOPIC], { points: 6, max: 6, correct: 1, total: 1 });
+  assert.deepStrictEqual(grade.byType.theory, { points: 6, max: 12, correct: 1, partial: 0, total: 2 });
+  assert.deepStrictEqual(grade.byTopic.t1, { points: 8, max: 14, correct: 1, partial: 0, total: 2 });
+  assert.deepStrictEqual(grade.byTopic[L.NO_TOPIC], { points: 6, max: 6, correct: 1, partial: 0, total: 1 });
+});
+
+test('partial scoring: a missing correct tick lowers the share, any wrong tick gives 0', () => {
+  const q = question('q', 'theory', 't1', 'moodle', [true, true, true, false]);
+  assert.strictEqual(L.answerScore(q, [0, 1, 2], 'partial'), 1);
+  assert.strictEqual(L.answerScore(q, [0, 2], 'partial'), 2 / 3);
+  assert.strictEqual(L.answerScore(q, [0, 1, 2, 3], 'partial'), 0, 'all correct + one wrong');
+  assert.strictEqual(L.answerScore(q, [3], 'partial'), 0);
+  assert.strictEqual(L.answerScore(q, [], 'partial'), 0);
+  assert.strictEqual(L.answerScore(q, [0, 2], 'all'), 0);
+  assert.strictEqual(L.answerScore(q, [0, 1, 2], 'all'), 1);
+});
+
+test('grading uses the earned points of partially correct items', () => {
+  const grade = L.gradeItems([
+    { points: 8, ok: false, earned: 5.3, type: 'practical', topic: 't1' },
+    { points: 6, ok: true, earned: 6, type: 'theory', topic: 't1' },
+    { points: 6, ok: false, earned: 0, type: 'theory', topic: 't1' }
+  ]);
+  assert.deepStrictEqual([grade.points, grade.max, grade.correct, grade.partial], [11.3, 20, 1, 1]);
+  assert.strictEqual(L.formatPoints(grade.points), '11,3');
+  assert.strictEqual(L.formatPoints(6), '6');
+});
+
+test('fill-in answers ignore diacritics, quotes and spacing around punctuation', () => {
+  const q = { id: 'f', type: 'practical', topicId: 't1', options: [], answers: ['from sklearn.model_selection import KFold', 'KFold(n_splits=5)'] };
+  assert.ok(L.isFillIn(q));
+  assert.ok(L.isAnswerCorrect(q, '  from sklearn.model_selection   import KFold '));
+  assert.ok(L.isAnswerCorrect(q, 'KFold( n_splits = 5 );'));
+  assert.ok(!L.isAnswerCorrect(q, 'from sklearn.model_selection import kfold'), 'code answers are case-sensitive');
+  assert.ok(!L.isAnswerCorrect(q, 'from sklearn.model_selectionimport KFold'), 'spaces between words matter');
+  assert.ok(!L.isAnswerCorrect(q, 'from sklearn import KFold'));
+  assert.ok(!L.isAnswerCorrect(q, ''));
+  assert.strictEqual(L.answerScore(q, 'KFold', 'partial'), 0, 'fill-in is all or nothing');
+  assert.strictEqual(L.normalizeAnswer('print("Ahoj")'), L.normalizeAnswer("print( 'ahoj' )"));
+  assert.strictEqual(L.normalizeAnswer('Štátny'), 'statny');
+  assert.notStrictEqual(L.questionHash(q), L.questionHash(Object.assign({}, q, { answers: ['KFold'] })));
+  const theory = Object.assign({}, q, { type: 'theory', answers: ['MRV'] });
+  assert.ok(L.isAnswerCorrect(theory, 'mrv'), 'theory answers ignore case');
+  assert.ok(L.isAnswerCorrect(Object.assign({}, q, { ignoreCase: true }), 'from sklearn.model_selection import kfold'));
+  assert.ok(!L.isAnswerCorrect(Object.assign({}, theory, { ignoreCase: false }), 'mrv'));
+});
+
+test('fill-in questions can be filtered and left out of a test', () => {
+  const fill = { id: 'f1', type: 'theory', topicId: 't1', source: 'moodle', week: 1, options: [], answers: ['x'] };
+  const questions = [question('c1', 'theory', 't1'), fill];
+  assert.deepStrictEqual(L.filterQuestions(questions, { format: 'fill' }).map((q) => q.id), ['f1']);
+  assert.deepStrictEqual(L.filterQuestions(questions, { format: 'choice' }).map((q) => q.id), ['c1']);
+  assert.strictEqual(L.composeTest(questions, { count: 15 }, L.mulberry32(1)).length, 2);
+  assert.deepStrictEqual(L.composeTest(questions, { count: 15, fillIn: false }, L.mulberry32(1)).map((q) => q.id), ['c1']);
 });
 
 // ---------------------------------------------------------------- test composition

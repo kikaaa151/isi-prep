@@ -29,7 +29,7 @@ python -m venv ..\.venv
 .\start.ps1                                   # build js\data.js, serve http://127.0.0.1:5173/, open browser
 ..\.venv\Scripts\python tools\build.py        # validate content + rebuild js\data.js
 ..\.venv\Scripts\python tools\build.py --check
-node tools\test-logic.js                      # tests of js\logic.js (56 tests)
+node tools\test-logic.js                      # tests of js\logic.js (60 tests)
 node tools\check-data.js                      # checks the built data.js against the logic
 ```
 
@@ -69,9 +69,13 @@ Rules that matter:
   standard Russell & Norvig (AIMA) definitions. The audit of that archive (`POROVNANIE.md`) and the source inventory (`ZDROJE.md`) are local, git-ignored notes.
 - Reference codes must actually run; practical questions state real outputs – verify by running code.
 - Practical questions come **only from Quizlet** (`"source": "quizlet"`, 20 code fill-ins in t2–t5). The generated
-  practical questions were removed at the user's request (lower quality) – do not add new ones unless asked.
+  practical multiple-choice questions were removed at the user's request (lower quality) – do not add new ones
+  unless asked. Exception requested later by the user: the fill-in questions (`"answers"`, see below).
 - Question ids are unique across all files; 4–6 options with at least one correct and one wrong (Quizlet cards
   are exempt and kept faithful to the cards; contradicting ones carry `"disputed": true`).
+- Fill-in questions (`"answers"` instead of `"options"`) – imports, class/method/parameter names, short outputs
+  taken from the reference codes; practical answers are case-sensitive. The app's Test start screen offers
+  all-or-nothing or partial scoring (missing correct tick lowers the share, a wrong tick = 0).
 
 ## Course materials (`materials\`, git-ignored)
 

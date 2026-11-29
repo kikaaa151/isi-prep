@@ -797,5 +797,83 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Pri klastrovaní nepoznáme skutočné triedy, preto sa kvalita meria skreslením (`inertia_`) a počet klastrov sa odhaduje podľa „lakťa“ krivky. Je to len odhad – lakeť nemusí byť zreteľný; na počet ani veľkosť klastrov metóda nič nepredpisuje."
+  },
+  {
+    "id": "t5-q101",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import triedy na analýzu hlavných komponentov. Napíš celý riadok.",
+    "code": "____\n\npca = PCA(n_components=3)\npca.fit(data)",
+    "answers": [
+      "from sklearn.decomposition import PCA"
+    ],
+    "explanation": "PCA je v module `sklearn.decomposition`; `n_components` určuje, na koľko rozmerov sa dáta zredukujú."
+  },
+  {
+    "id": "t5-q102",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import algoritmu K-means. Napíš celý riadok.",
+    "code": "____\n\nkm = KMeans(n_clusters=3, random_state=5)",
+    "answers": [
+      "from sklearn.cluster import KMeans"
+    ],
+    "explanation": "Klastrovacie algoritmy (`KMeans`, `DBSCAN`) sú v module `sklearn.cluster`."
+  },
+  {
+    "id": "t5-q103",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň metódu, ktorá K-means naučí a hneď vráti číslo klastra každej vzorky.",
+    "code": "km = KMeans(n_clusters=3, random_state=5)\ny_km = km.____(data_reduced)",
+    "answers": [
+      "fit_predict"
+    ],
+    "explanation": "`fit_predict` = `fit` + `predict`: nájde centrá klastrov a vráti pole s indexom klastra (0, 1, 2) pre každý riadok."
+  },
+  {
+    "id": "t5-q104",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov parametra, ktorý určuje hranicu rozptylu – príznaky s menším rozptylom sa odstránia.",
+    "code": "selector = VarianceThreshold(____=0.05)\nnew_selection = selector.fit_transform(data)",
+    "answers": [
+      "threshold"
+    ],
+    "explanation": "`VarianceThreshold(threshold=0.05)` zahodí príznaky s rozptylom pod 0,05. Je to filtračná metóda – nepotrebuje model ani cieľ `y`."
+  },
+  {
+    "id": "t5-q105",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov parametra, ktorý určuje počet vybraných najlepších príznakov.",
+    "code": "kbest = SelectKBest(f_classif, ____=5).fit(X, y)\nX_selected = kbest.transform(X)",
+    "answers": [
+      "k"
+    ],
+    "explanation": "`SelectKBest(f_classif, k=5)` ohodnotí každý príznak zvlášť (ANOVA F-test) a ponechá 5 najlepších."
+  },
+  {
+    "id": "t5-q106",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň atribút PCA s podielom rozptylu, ktorý zachytáva každý komponent.",
+    "code": "pca = PCA(n_components=3)\npca.fit(data)\nprint('Explained variance ratio:', pca.____)",
+    "answers": [
+      "explained_variance_ratio_"
+    ],
+    "explanation": "`explained_variance_ratio_` je pole podielov rozptylu po komponentoch (zostupne); ich `np.cumsum` ukáže, koľko komponentov treba napr. na 80 % rozptylu."
   }
 ]

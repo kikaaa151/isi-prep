@@ -439,5 +439,84 @@
       }
     ],
     "explanation": "Sentiment analysis je proces identifikácie a klasifikácie názorov v texte (mapovanie názoru populácie na určitú tému). Rozpoznávanie hlasu je iná aplikácia, zníženie počtu príznakov je redukcia dimenzionality a zoskupovanie zákazníkov je klastrovanie."
+  },
+  {
+    "id": "t1-q101",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň prvý riadok: import knižnice NumPy pod skratkou, ktorú kód používa. Napíš celý riadok.",
+    "code": "____\n\na = np.arange(15).reshape(3, 5)\nprint(a.shape)",
+    "answers": [
+      "import numpy as np"
+    ],
+    "explanation": "NumPy sa v cvičeniach vždy importuje ako `import numpy as np` – preto sa potom píše `np.arange`, `np.mean` atď."
+  },
+  {
+    "id": "t1-q102",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Čo vypíše posledný riadok? Napíš presne výstup.",
+    "code": "import numpy as np\n\na = np.arange(15).reshape(3, 5)\nprint(a.shape)",
+    "answers": [
+      "(3, 5)"
+    ],
+    "explanation": "`np.arange(15)` vytvorí čísla 0–14 a `reshape(3, 5)` z nich spraví maticu s 3 riadkami a 5 stĺpcami. `shape` je n-tica `(riadky, stĺpce)` = `(3, 5)`."
+  },
+  {
+    "id": "t1-q103",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Čo vypíše posledný riadok? Napíš číslo.",
+    "code": "import numpy as np\n\na = np.arange(15).reshape(3, 5)\nprint(a.sum())",
+    "answers": [
+      "105"
+    ],
+    "explanation": "`a.sum()` bez osi sčíta všetky prvky: 0 + 1 + … + 14 = 105. S osou `a.sum(1)` by sčítal riadky (`[10 35 60]`), `a.sum(0)` stĺpce."
+  },
+  {
+    "id": "t1-q104",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň chýbajúci riadok importu funkcie, ktorá rozdelí dáta na trénovaciu a testovaciu množinu. Napíš celý riadok.",
+    "code": "from sklearn import datasets\n____\n\niris = datasets.load_iris()\nX, y = iris.data[:, :2], iris.target\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=33)",
+    "answers": [
+      "from sklearn.model_selection import train_test_split"
+    ],
+    "explanation": "`train_test_split` je v module `sklearn.model_selection` (tam sú aj `KFold`, `cross_val_score`, `GridSearchCV`)."
+  },
+  {
+    "id": "t1-q105",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov parametra, ktorý zabezpečí, že 25 % dát pôjde do testovacej množiny.",
+    "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, ____=0.25, random_state=33)",
+    "answers": [
+      "test_size"
+    ],
+    "explanation": "`test_size=0.25` znamená, že štvrtina vzoriek sa odloží na testovanie a zvyšok (75 %) je na trénovanie. `random_state` iba zafixuje náhodné premiešanie."
+  },
+  {
+    "id": "t1-q106",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import knižnice na kreslenie grafov pod skratkou, ktorú kód používa. Napíš celý riadok.",
+    "code": "____\n\nplt.scatter(X[:, 0], X[:, 1], c=y)\nplt.show()",
+    "answers": [
+      "import matplotlib.pyplot as plt",
+      "from matplotlib import pyplot as plt"
+    ],
+    "explanation": "Grafy sa v cvičeniach kreslia cez `matplotlib.pyplot` importovaný ako `plt` (`import matplotlib.pyplot as plt` alebo rovnocenne `from matplotlib import pyplot as plt`)."
   }
 ]

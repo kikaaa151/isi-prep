@@ -142,6 +142,35 @@ a single wrong tick means zero points for the question.
 - Every fact must be backed by the course materials (for the search/CSP topics: the exercise materials, the
   lectures of J. Gazda from 2026 and 2020, and standard AIMA definitions). No trick questions on trivia.
 
+### Fill-in questions (*dopisovacie*)
+
+Instead of `options` a question may have `answers` – the student types the answer:
+
+```json
+{
+  "id": "t4-q40",
+  "topicId": "t4-validacia-ladenie",
+  "week": 5,
+  "type": "practical",
+  "source": "moodle",
+  "text": "Doplň import triedy na k-násobnú krížovú validáciu. Napíš celý riadok.",
+  "code": "____\n\nkfold = KFold(n_splits=10, shuffle=True, random_state=5)",
+  "answers": ["from sklearn.model_selection import KFold"],
+  "explanation": "..."
+}
+```
+
+- `answers`: one or more accepted one-line answers (the first one is shown as "Správna odpoveď"). Never both
+  `options` and `answers`.
+- The comparison ignores diacritics, the quote style, a trailing `.` `;` `,`, repeated spaces and the spaces
+  around brackets, commas and operators (`KFold( n_splits = 5 )` = `KFold(n_splits=5)`); the spaces between
+  words count (`import numpy as np`). Practical answers are **case-sensitive** (Python names), theory answers not;
+  `"ignoreCase": true | false` overrides it (e.g. the name of a heuristic asked in a practical question).
+- Mark the gap in `code` with `____`; the text must say exactly what to type (a whole import line, a name, a
+  number). List the reasonable equivalent forms (`exp` and `math.exp`, both import styles of `pyplot`).
+- Answers must match the reference codes; outputs must be verified by running the code.
+- Fill-in questions are always all or nothing, also with partial scoring of the test.
+
 ## `speed.json`
 
 The "Speed mód" – a playful digest for a student who only wants the exam facts (exercises, code snippets,

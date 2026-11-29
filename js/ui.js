@@ -129,6 +129,7 @@
     return h('div', { class: 'badges' },
       badge(topicShort(question.topicId), 'accent', topicTitle(question.topicId)),
       badge(TYPE_LABELS[question.type] || question.type),
+      L.isFillIn(question) ? badge('Dopisovacia', null, 'Odpoveď sa píše') : null,
       question.week ? badge(question.week + '. týždeň') : null,
       sourceBadge(question.source),
       question.disputed ? badge('Sporná', 'warn', 'Odpoveď z Quizletu je v rozpore s prednáškami') : null);
@@ -324,6 +325,43 @@
     }));
   }
 
+  /**
+   * The text field of a fill-in question. opts: { value, onInput, onEnter } while answering,
+   * { value, reveal: true } for the evaluated state (shows the accepted answers).
+   */
+  function fillInput(question, opts) {
+    const value = opts.value || '';
+    if (opts.reveal) {
+      const ok = L.isAnswerCorrect(question, value);
+      return h('div', { class: 'fill-answer fill-' + (ok ? 'ok' : 'bad') },
+        h('p', null, h('span', { class: 'muted' }, 'Tvoja odpoveď: '),
+          value.trim() ? h('code', null, value) : h('em', null, 'bez odpovede'),
+          ' ', h('span', { class: 'option-note' }, ok ? '✓ správne' : '✗ nesprávne')),
+        ok && question.answers.length === 1 ? null : h('p', null, h('span', { class: 'muted' },
+          question.answers.length > 1 ? 'Uznávané odpovede: ' : 'Správna odpoveď: '),
+        question.answers.map(function (answer, index) {
+          return [index ? ' · ' : null, h('code', null, answer)];
+        })));
+    }
+    const input = h('input', {
+      type: 'text', class: 'fill-input', value: value, autocomplete: 'off', autocapitalize: 'off',
+      autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Tvoja odpoveď', placeholder: 'Napíš odpoveď…',
+      oninput: function () { if (opts.onInput) opts.onInput(input.value); },
+      onkeydown: function (event) {
+        if (event.key === 'Enter' && !event.repeat && opts.onEnter) {
+          event.preventDefault();
+          opts.onEnter();
+        }
+      }
+    });
+    input.value = value;
+    return h('div', { class: 'fill-answer' }, input,
+      h('small', { class: 'muted' }, (L.answerIgnoresCase(question)
+        ? 'Na veľkých/malých písmenách,'
+        : 'Ako v Pythone záleží na veľkých/malých písmenách; na') +
+        ' diakritike, úvodzovkách a medzerách okolo zátvoriek či čiarok nezáleží.'));
+  }
+
   function explanationBox(question) {
     return h('div', { class: 'explanation' },
       h('h3', null, 'Vysvetlenie'),
@@ -465,6 +503,7 @@
     article: article,
     questionBody: questionBody,
     optionList: optionList,
+    fillInput: fillInput,
     explanationBox: explanationBox,
     questionKeys: questionKeys,
     toast: toast,

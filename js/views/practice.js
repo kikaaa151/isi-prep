@@ -9,7 +9,7 @@
   const store = window.ISIStore;
 
   const STATE_LABELS = { all: 'Všetky', unseen: 'Nevidené', wrong: 'Chybné' };
-  const FILTER_NAMES = ['topic', 'week', 'type', 'source', 'state'];
+  const FILTER_NAMES = ['topic', 'week', 'type', 'format', 'source', 'state'];
 
   // The round in progress; it survives leaving the section as long as the filters stay the same.
   let session = null;
@@ -73,6 +73,7 @@
         id: id,
         order: L.shuffle(question.options.map(function (_, k) { return k; })),
         selected: [],
+        text: '',
         checked: false
       };
     }
@@ -112,6 +113,7 @@
           return [String(w.n), w.n + '. týždeň'];
         })), onChange),
         select('Typ', 'type', filters, [['', 'Teoretické aj praktické'], ['theory', 'Teoretické'], ['practical', 'Praktické']], onChange),
+        select('Forma', 'format', filters, [['', 'Výberové aj dopisovacie'], ['choice', 'Výberové (zaškrtávacie)'], ['fill', 'Dopisovacie']], onChange),
         select('Zdroj', 'source', filters, [['', 'Všetky zdroje']].concat(sources), onChange),
         select('Stav', 'state', filters, [['', STATE_LABELS.all], ['unseen', STATE_LABELS.unseen], ['wrong', STATE_LABELS.wrong]], onChange)));
   }
@@ -134,11 +136,18 @@
       window.scrollTo(0, 0);
     }
 
+    const fill = L.isFillIn(question);
+    function answered() {
+      return fill ? card.text.trim() !== '' : card.selected.length > 0;
+    }
+
     function check() {
-      if (card.checked || !card.selected.length) return;
-      const ok = L.isAnswerCorrect(question, card.selected);
+      if (card.checked || !answered()) return;
+      const answer = fill ? card.text : card.selected;
+      const ok = L.isAnswerCorrect(question, answer);
       card.checked = true;
       card.ok = ok;
+      card.partial = ok ? 1 : L.answerScore(question, answer, 'partial');
       session.results[card.id] = ok;
       store.update(function (state) {
         state.questions[card.id] = L.updateQuestionStat(state.questions[card.id], ok, Date.now());
@@ -149,10 +158,17 @@
       if (nextButton) nextButton.focus();
     }
 
-    const checkButton = ui.button('Skontrolovať', check, 'primary btn-large', { disabled: !card.selected.length });
+    const checkButton = ui.button('Skontrolovať', check, 'primary btn-large', { disabled: !answered() });
     const removeKeys = ui.questionKeys(ctx.container, function () {
       if (card.checked) advance(); else check();
     });
+
+    let verdictText = 'Správne – označil si presne správne možnosti.';
+    if (fill) verdictText = card.ok ? 'Správne.' : 'Nesprávne – porovnaj svoju odpoveď so správnou nižšie.';
+    else if (!card.ok && card.partial > 0) {
+      verdictText = 'Nesprávne – chýba ti správna možnosť. Pri bodovaní „všetko alebo nič“ 0 bodov, pri čiastočnom ' +
+        ui.percentText(card.partial) + ' bodov otázky.';
+    } else if (!card.ok) verdictText = 'Nesprávne – na teste by to bolo 0 bodov (stačí jedna nesprávne označená možnosť).';
 
     ctx.container.appendChild(h('article', { class: 'card question' + (card.checked ? ' review review-' + (card.ok ? 'ok' : 'bad') : '') },
       h('div', { class: 'question-head' },
@@ -160,19 +176,26 @@
         card.checked ? ui.badge(card.ok ? 'Správne' : 'Nesprávne', card.ok ? 'ok' : 'bad') : null),
       ui.questionBadges(question),
       ui.questionBody(question),
-      card.checked ? null : h('p', { class: 'muted' }, 'Označ všetky správne možnosti (jedna alebo viac).'),
-      ui.optionList(question, {
-        order: card.order, selected: card.selected, reveal: card.checked,
-        onToggle: function (original, checked) {
-          card.selected = card.selected.filter(function (x) { return x !== original; });
-          if (checked) card.selected.push(original);
-          checkButton.disabled = !card.selected.length;
-        }
-      }),
+      card.checked ? null : h('p', { class: 'muted' }, fill ? 'Dopíš odpoveď.' : 'Označ všetky správne možnosti (jedna alebo viac).'),
+      fill
+        ? ui.fillInput(question, {
+          value: card.text, reveal: card.checked,
+          onInput: function (text) {
+            card.text = text;
+            checkButton.disabled = !answered();
+          },
+          onEnter: check
+        })
+        : ui.optionList(question, {
+          order: card.order, selected: card.selected, reveal: card.checked,
+          onToggle: function (original, checked) {
+            card.selected = card.selected.filter(function (x) { return x !== original; });
+            if (checked) card.selected.push(original);
+            checkButton.disabled = !answered();
+          }
+        }),
       card.checked ? h('div', { role: 'status' },
-        h('p', { class: 'verdict verdict-' + (card.ok ? 'ok' : 'bad') }, card.ok
-          ? 'Správne – označil si presne správne možnosti.'
-          : 'Nesprávne – na teste by to bolo 0 bodov (stačí jedna chyba).'),
+        h('p', { class: 'verdict verdict-' + (card.ok ? 'ok' : 'bad') }, verdictText),
         ui.explanationBox(question)) : null,
       h('p', { class: 'muted small' }, statLine(card.checked ? store.state.questions[card.id] : stat)),
       h('div', { class: 'actions actions-split' },
@@ -180,6 +203,10 @@
         card.checked
           ? ui.button(session.index + 1 < total ? 'Ďalšia otázka →' : 'Dokončiť kolo', advance, 'primary btn-large', { 'data-next': '' })
           : checkButton)));
+    if (fill && !card.checked) {
+      const field = ctx.container.querySelector('.fill-input');
+      if (field) field.focus({ preventScroll: true });
+    }
     return removeKeys;
   }
 

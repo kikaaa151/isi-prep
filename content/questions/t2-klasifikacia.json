@@ -1539,5 +1539,85 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Vzdialenosť sa meria v priestore príznakov, napr. euklidovská alebo Manhattan. K hovorí len to, koľko najbližších susedov sa berie do úvahy."
+  },
+  {
+    "id": "t2-q101",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import triedy pre klasifikátor SVM. Napíš celý riadok.",
+    "code": "____\n\nsvc = SVC(kernel='linear')\nsvc.fit(X_train, y_train)",
+    "answers": [
+      "from sklearn.svm import SVC"
+    ],
+    "explanation": "Klasifikátor podporných vektorov je trieda `SVC` v module `sklearn.svm` (regresná verzia je `SVR`)."
+  },
+  {
+    "id": "t2-q102",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import rozhodovacieho stromu. Napíš celý riadok.",
+    "code": "____\n\ndtc = DecisionTreeClassifier()\ndtc.fit(X_train, y_train)",
+    "answers": [
+      "from sklearn.tree import DecisionTreeClassifier"
+    ],
+    "explanation": "Rozhodovací strom na klasifikáciu je `DecisionTreeClassifier` z modulu `sklearn.tree`."
+  },
+  {
+    "id": "t2-q103",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov modulu, z ktorého sa importuje náhodný les.",
+    "code": "from sklearn.____ import RandomForestClassifier",
+    "answers": [
+      "ensemble",
+      "sklearn.ensemble"
+    ],
+    "explanation": "Náhodný les je súbor (ensemble) stromov, preto je v module `sklearn.ensemble`: `from sklearn.ensemble import RandomForestClassifier`."
+  },
+  {
+    "id": "t2-q104",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň názov metódy, ktorá vráti predpovedané triedy pre testovacie dáta.",
+    "code": "rf = RandomForestClassifier()\nrf.fit(X_train, y_train)\ny_predict = rf.____(X_test)",
+    "answers": [
+      "predict"
+    ],
+    "explanation": "Po `fit` (učenie) sa triedy nových vzoriek získajú metódou `predict`. Výsledok sa potom porovná so skutočnými `y_test`, napr. cez `accuracy_score`."
+  },
+  {
+    "id": "t2-q105",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň hodnotu parametra `kernel` pre lineárne SVM (bez úvodzoviek).",
+    "code": "svc = SVC(kernel='____')",
+    "answers": [
+      "linear",
+      "'linear'"
+    ],
+    "explanation": "Lineárne SVM sa vytvorí ako `SVC(kernel='linear')`. Ďalšie jadrá z cvičení sú `'rbf'` (predvolené) a `'poly'`."
+  },
+  {
+    "id": "t2-q106",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "moodle",
+    "text": "Doplň import funkcie na výpočet presnosti klasifikácie. Napíš celý riadok.",
+    "code": "____\n\nprint(\"Accuracy:\", accuracy_score(y_test, y_predict))",
+    "answers": [
+      "from sklearn.metrics import accuracy_score"
+    ],
+    "explanation": "Metriky sú v module `sklearn.metrics`; presnosť = podiel správne klasifikovaných vzoriek počíta `accuracy_score(y_true, y_pred)`."
   }
 ]

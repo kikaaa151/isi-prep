@@ -50,8 +50,17 @@ data.codes.forEach((code) => {
 
 data.questions.forEach((q) => {
   check(q.topicId === null || topicIds.has(q.topicId), q.id + ': unknown topic');
-  check(L.isAnswerCorrect(q, L.correctIndexes(q)), q.id + ': the correct answer is not accepted');
-  check(!L.isAnswerCorrect(q, []), q.id + ': an empty answer is accepted');
+  if (L.isFillIn(q)) {
+    check(q.options.length === 0, q.id + ': a fill-in question has options');
+    q.answers.forEach((answer) => {
+      check(L.isAnswerCorrect(q, answer), q.id + ': the accepted answer "' + answer + '" is not accepted');
+      check(L.normalizeAnswer(answer) !== '', q.id + ': the answer "' + answer + '" normalises to nothing');
+    });
+    check(!L.isAnswerCorrect(q, ''), q.id + ': an empty answer is accepted');
+  } else {
+    check(L.isAnswerCorrect(q, L.correctIndexes(q)), q.id + ': the correct answer is not accepted');
+    check(!L.isAnswerCorrect(q, []), q.id + ': an empty answer is accepted');
+  }
   check(L.inlineHtml(q.text).indexOf('<script') < 0, q.id + ': unescaped HTML');
   if (q.code) check(L.highlightPython(q.code).length === q.code.split('\n').length, q.id + ': highlighter changed the line count');
 });

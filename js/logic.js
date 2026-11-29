@@ -46,7 +46,8 @@
 
   function questionHash(question) {
     return hashString(question.text + '\u0001' + (question.code || '') + '\u0001' +
-      question.options.map(function (o) { return (o.correct ? '+' : '-') + o.text; }).join('\u0001'));
+      (question.options || []).map(function (o) { return (o.correct ? '+' : '-') + o.text; }).join('\u0001') +
+      (isFillIn(question) ? '\u0001=' + question.answers.join('\u0001') : ''));
   }
 
   function escapeHtml(text) {
@@ -602,16 +603,72 @@
     return question.topicId || NO_TOPIC;
   }
 
+  // A fill-in question has accepted `answers` (typed by the student) instead of options to tick.
+  function isFillIn(question) {
+    return !!question && Array.isArray(question.answers) && question.answers.length > 0;
+  }
+
   function correctIndexes(question) {
     const result = [];
-    question.options.forEach(function (option, index) { if (option.correct) result.push(index); });
+    (question.options || []).forEach(function (option, index) { if (option.correct) result.push(index); });
     return result;
   }
 
+  // Diacritics, quote style, a trailing . ; , and spacing around punctuation do not matter; the spaces between
+  // words do (`import numpy as np`). Case is ignored unless keepCase (Python names are case-sensitive).
+  function normalizeAnswer(text, keepCase) {
+    const raw = text == null ? '' : String(text);
+    return (keepCase ? raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : fold(raw))
+      .replace(/["\u2018\u2019\u201a\u201c\u201d\u201e`]/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\s*([^\w\s])\s*/g, '$1')
+      .replace(/[.;,]+$/, '');
+  }
+
+  // Practical (code) answers are case-sensitive, theory answers not; `ignoreCase` in the content overrides it.
+  function answerIgnoresCase(question) {
+    return typeof question.ignoreCase === 'boolean' ? question.ignoreCase : question.type !== 'practical';
+  }
+
+  function isFillInCorrect(question, text) {
+    const keepCase = !answerIgnoresCase(question);
+    const typed = normalizeAnswer(text, keepCase);
+    return typed !== '' && question.answers.some(function (answer) { return normalizeAnswer(answer, keepCase) === typed; });
+  }
+
+  // `answer`: the ticked option indexes, or the typed text of a fill-in question.
   // All or nothing: every correct option ticked and no wrong one.
-  function isAnswerCorrect(question, selected) {
-    const picked = new Set(selected);
+  function isAnswerCorrect(question, answer) {
+    if (isFillIn(question)) return isFillInCorrect(question, answer);
+    const picked = new Set(Array.isArray(answer) ? answer : []);
     return question.options.every(function (option, index) { return option.correct === picked.has(index); });
+  }
+
+  const SCORING_MODES = ['all', 'partial'];
+
+  /**
+   * Share of the question's points (0..1). 'all': all or nothing. 'partial': a wrong tick still gives 0, but a
+   * missing correct tick only lowers the share (2 of 3 correct ticked -> 2/3). Fill-in questions are always all
+   * or nothing.
+   */
+  function answerScore(question, answer, scoring) {
+    if (isAnswerCorrect(question, answer)) return 1;
+    if (scoring !== 'partial' || isFillIn(question)) return 0;
+    const picked = new Set(Array.isArray(answer) ? answer : []);
+    const correct = correctIndexes(question);
+    if (question.options.some(function (option, index) { return !option.correct && picked.has(index); })) return 0;
+    const hits = correct.filter(function (index) { return picked.has(index); }).length;
+    return correct.length ? hits / correct.length : 0;
+  }
+
+  function roundPoints(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  // 5.3 -> '5,3', 6 -> '6'
+  function formatPoints(value) {
+    return String(roundPoints(Number(value) || 0)).replace('.', ',');
   }
 
   function emptyStat() {
@@ -627,7 +684,7 @@
     return next;
   }
 
-  // filters: { topic, week, type, source, state: 'all' | 'unseen' | 'wrong', ids }
+  // filters: { topic, week, type, format: 'choice' | 'fill', source, state: 'all' | 'unseen' | 'wrong', ids }
   function filterQuestions(questions, filters, stats) {
     const f = filters || {};
     const ids = f.ids ? new Set(f.ids) : null;
@@ -637,6 +694,8 @@
       if (f.topic && topicKey(q) !== f.topic) return false;
       if (f.week && q.week !== Number(f.week)) return false;
       if (f.type && q.type !== f.type) return false;
+      if (f.format === 'fill' && !isFillIn(q)) return false;
+      if (f.format === 'choice' && isFillIn(q)) return false;
       if (f.source && q.source !== f.source) return false;
       if (f.state === 'unseen' && stat && stat.seen) return false;
       if (f.state === 'wrong' && !(stat && stat.seen && stat.last === 0)) return false;
@@ -698,7 +757,8 @@
   /**
    * Picks the questions of one test: a third practical, the rest theory (15 -> 5 + 10), topics taken in turn
    * (always a topic with the fewest questions so far), random inside a topic, no question twice. A type that
-   * runs out is filled from the other one. opts: { count, topics, sources } (null = no restriction).
+   * runs out is filled from the other one. opts: { count, topics, sources } (null = no restriction),
+   * fillIn: false leaves the fill-in questions out.
    */
   function composeTest(questions, opts, rng) {
     const random = rng || Math.random;
@@ -710,6 +770,7 @@
     questions.forEach(function (q) {
       if (topics && !topics.has(topicKey(q))) return;
       if (sources && !sources.has(q.source)) return;
+      if (o.fillIn === false && isFillIn(q)) return;
       const pool = pools[q.type];
       if (!pool) return;
       if (!pool.has(topicKey(q))) pool.set(topicKey(q), []);
@@ -769,26 +830,35 @@
     return points;
   }
 
-  // items: [{ points, ok, type, topic }] -> totals and breakdowns.
+  // items: [{ points, ok, earned, type, topic }] -> totals and breakdowns. `earned` (partial scoring) defaults
+  // to all or nothing; `partial` counts the items with some but not all points.
   function gradeItems(items) {
-    function bucket() { return { points: 0, max: 0, correct: 0, total: 0 }; }
+    function bucket() { return { points: 0, max: 0, correct: 0, partial: 0, total: 0 }; }
     const result = Object.assign(bucket(), { byType: {}, byTopic: {} });
+    const groups = [result];
     items.forEach(function (item) {
-      const groups = [
+      const own = [
         result,
         result.byType[item.type] = result.byType[item.type] || bucket(),
         result.byTopic[item.topic || NO_TOPIC] = result.byTopic[item.topic || NO_TOPIC] || bucket()
       ];
-      groups.forEach(function (group) {
+      const earned = itemEarned(item);
+      own.forEach(function (group) {
+        if (groups.indexOf(group) < 0) groups.push(group);
         group.max += item.points;
         group.total++;
-        if (item.ok) {
-          group.points += item.points;
-          group.correct++;
-        }
+        group.points += earned;
+        if (item.ok) group.correct++;
+        else if (earned > 0) group.partial++;
       });
     });
+    groups.forEach(function (group) { group.points = roundPoints(group.points); });
     return result;
+  }
+
+  function itemEarned(item) {
+    if (typeof item.earned === 'number' && Number.isFinite(item.earned)) return item.earned;
+    return item.ok ? item.points : 0;
   }
 
   // ---------------------------------------------------------------- code exercises
@@ -914,7 +984,15 @@
     NO_TOPIC: NO_TOPIC,
     topicKey: topicKey,
     correctIndexes: correctIndexes,
+    isFillIn: isFillIn,
+    normalizeAnswer: normalizeAnswer,
+    answerIgnoresCase: answerIgnoresCase,
     isAnswerCorrect: isAnswerCorrect,
+    SCORING_MODES: SCORING_MODES,
+    answerScore: answerScore,
+    roundPoints: roundPoints,
+    formatPoints: formatPoints,
+    itemEarned: itemEarned,
     updateQuestionStat: updateQuestionStat,
     filterQuestions: filterQuestions,
     orderPractice: orderPractice,

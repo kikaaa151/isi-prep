@@ -23,7 +23,8 @@ WEEK_MIN, WEEK_MAX = 1, 10
 QUESTION_TYPES = ("theory", "practical")
 QUESTION_SOURCES = ("moodle", "lecture", "teams", "archive", "quizlet", "generated")
 CODE_SOURCE_PREFIXES = ("moodle", "teams", "archive", "lecture")
-QUESTION_KEYS = {"id", "topicId", "week", "type", "source", "text", "code", "options", "explanation", "disputed"}
+QUESTION_KEYS = {"id", "topicId", "week", "type", "source", "text", "code", "options", "answers", "ignoreCase",
+                 "explanation", "disputed"}
 CODE_KEYS = {"id", "title", "week", "file", "source", "task", "explanation", "expectedOutput", "tags", "core"}
 SPEED_LEVEL_KEYS = {"id", "topicId", "icon", "title", "tagline", "flow", "hook", "traps", "cards"}
 SPEED_CARD_KEYS = {"id", "icon", "q", "a", "code", "codeId"}
@@ -621,9 +622,27 @@ def build_question(item, path, label, file_topic, known, rep):
                 rep.warn(path, f"`code` has more than {MAX_QUESTION_CODE_LINES} lines", label)
 
     options = item.get("options")
+    answers = item.get("answers")
     clean = []
-    if not isinstance(options, list):
-        fail("`options` must be an array")
+    clean_answers = None
+    if answers is not None:
+        # A fill-in question: the student types the answer, any of `answers` is accepted.
+        if options is not None:
+            fail("a question has either `options` or `answers`, not both")
+        if not isinstance(answers, list) or not answers:
+            fail("`answers` must be a non-empty array of accepted answers")
+        elif not all(is_text(answer) and "\n" not in answer for answer in answers):
+            fail("every item of `answers` must be a non-empty one-line string")
+        else:
+            clean_answers = [answer.strip() for answer in answers]
+            if len(set(clean_answers)) != len(clean_answers):
+                rep.warn(path, "two accepted answers are the same", label)
+        if "ignoreCase" in item and not isinstance(item["ignoreCase"], bool):
+            fail("`ignoreCase` must be true or false")
+    elif "ignoreCase" in item:
+        rep.warn(path, "`ignoreCase` is meant for fill-in questions only", label)
+    elif not isinstance(options, list):
+        fail("`options` must be an array (or `answers` for a fill-in question)")
     else:
         for number, option in enumerate(options, 1):
             if not isinstance(option, dict) or not is_text(option.get("text")) or not isinstance(option.get("correct"), bool):
@@ -655,7 +674,7 @@ def build_question(item, path, label, file_topic, known, rep):
                 rep.warn(path, "two options have the same text", label)
     if not ok:
         return None
-    return {
+    question = {
         "id": item["id"],
         "topicId": topic_id,
         "week": week,
@@ -667,6 +686,11 @@ def build_question(item, path, label, file_topic, known, rep):
         "explanation": item["explanation"].strip(),
         "disputed": bool(item.get("disputed", False)),
     }
+    if clean_answers is not None:
+        question["answers"] = clean_answers
+        if isinstance(item.get("ignoreCase"), bool):
+            question["ignoreCase"] = item["ignoreCase"]
+    return question
 
 
 def build_questions(content, topics, rep):
@@ -886,6 +910,7 @@ def print_summary(topics, weeks, codes, questions, speed):
     total_theory = sum(1 for q in questions if q["type"] == "theory")
     print(f"{'Total':<{width}}  {sum(1 for t in topics if t['theoryHtml']):<6}  {len(codes):>5}  "
           f"{total_theory:>8}  {len(questions) - total_theory:>11}")
+    print(f"Fill-in questions: {sum(1 for q in questions if 'answers' in q)}")
     missing = [w["id"] for w in weeks if not w["html"]]
     print(f"Weeks: {len(weeks) - len(missing)}/{len(weeks)} summaries" + (f" (missing: {', '.join(missing)})" if missing else ""))
     print(f"Speed: {len(speed['levels'])} levels, {sum(len(level['cards']) for level in speed['levels'])} cards, "

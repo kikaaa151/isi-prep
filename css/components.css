@@ -130,6 +130,14 @@ legend { padding: 0; margin-bottom: 6px; }
 .options-revealed .option-wrong .option-note { color: var(--bad); }
 .options-revealed .option-missed { border: 1.5px dashed var(--ok) !important; }
 .options-revealed .option-missed .option-note { color: var(--ok); }
+.fill-answer { display: grid; gap: 6px; margin: 12px 0; }
+.fill-answer p { margin: 0; }
+.fill-answer .fill-input { font-family: var(--mono); font-size: 15px; }
+.fill-ok, .fill-bad { border: 1px solid; border-radius: 9px; padding: 10px 12px; gap: 8px; }
+.fill-ok { border-color: var(--ok); background: var(--ok-soft); }
+.fill-bad { border-color: var(--bad); background: var(--bad-soft); }
+.fill-ok .option-note { color: var(--ok); }
+.fill-bad .option-note { color: var(--bad); }
 .explanation { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
 .explanation p { white-space: pre-line; }
 .review { margin-bottom: 14px; border-left-width: 5px; }
