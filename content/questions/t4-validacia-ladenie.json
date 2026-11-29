@@ -335,15 +335,13 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň vytvorenie stratifikovanej krížovej validácie s 5 časťami.",
-    "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\npipe_svc.fit(X_train, y_train)\n\n________\nfor train, test in skf.split(X_train, y_train):\n    pipe_svc.fit(X_train[train], y_train[train])\n    scores.append(pipe_svc.score(X_train[test], y_train[test]))",
-    "options": [
-      { "text": "`skf = StratifiedKFold(n_splits=5)`", "correct": true },
-      { "text": "`skf = KFold(n_splits=5)`", "correct": false },
-      { "text": "`skf = StratifiedKFold(n_splits=5).split(X_train)`", "correct": false },
-      { "text": "`skf = cross_val_score(pipe_svc, X_train, y_train, cv=5)`", "correct": false }
+    "text": "Doplň vytvorenie stratifikovanej krížovej validácie s 5 časťami (premenná `skf`). Napíš celý riadok.",
+    "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\npipe_svc.fit(X_train, y_train)\n\n____\nfor train, test in skf.split(X_train, y_train):\n    pipe_svc.fit(X_train[train], y_train[train])\n    scores.append(pipe_svc.score(X_train[test], y_train[test]))",
+    "answers": [
+      "skf = StratifiedKFold(n_splits=5)",
+      "skf = StratifiedKFold(5)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Stratifikácia (zachovanie pomeru tried v každom folde) je `StratifiedKFold`; `KFold` je bez stratifikácie. Cyklus volá `skf.split(...)`, takže `skf` musí byť samotný objekt, nie už výsledok `split`. `cross_val_score` vráti pole skóre a nemá metódu `split`."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `StratifiedKFold` delí dáta tak, aby mal každý fold rovnaký pomer tried; počet častí je `n_splits` (prvý pozičný argument). Samotné delenie robí až `skf.split(X_train, y_train)` v cykle."
   },
   {
     "id": "t4-q37",
@@ -351,15 +349,13 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň inicializáciu mriežkového hľadania nad pipeline (presnosť, 5 foldov, všetky jadrá CPU).",
-    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_range = [0.001, 0.01, 0.1, 1, 10, 100]\nparam_grid = [{'clf__C': param_range, 'clf__kernel': ['linear']},\n              {'clf__C': param_range, 'clf__gamma': param_range,\n               'clf__kernel': ['rbf']}]\n\n________\ngs = gs.fit(X_train, y_train)",
-    "options": [
-      { "text": "`gs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5, n_jobs=-1)`", "correct": true },
-      { "text": "`gs = GridSearchCV(estimator=SVC(), param_grid=param_grid, scoring='accuracy', cv=5, n_jobs=-1)`", "correct": false },
-      { "text": "`gs = GridSearchCV(param_grid, pipe_svc, scoring='accuracy', cv=5, n_jobs=-1)`", "correct": false },
-      { "text": "`gs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=-1, n_jobs=5)`", "correct": false }
+    "text": "Doplň inicializáciu mriežkového hľadania nad pipeline: hodnotí sa presnosťou, 5 foldov, všetky jadrá CPU. Napíš celý riadok s pomenovanými argumentmi v poradí `estimator`, `param_grid`, `scoring`, `cv`, `n_jobs`.",
+    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_range = [0.001, 0.01, 0.1, 1, 10, 100]\nparam_grid = [{'clf__C': param_range, 'clf__kernel': ['linear']},\n              {'clf__C': param_range, 'clf__gamma': param_range,\n               'clf__kernel': ['rbf']}]\n\n____\ngs = gs.fit(X_train, y_train)",
+    "answers": [
+      "gs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5, n_jobs=-1)",
+      "gs = GridSearchCV(pipe_svc, param_grid, scoring='accuracy', cv=5, n_jobs=-1)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Kľúče `clf__C` adresujú krok `clf` v pipeline – s holým `SVC()` by `fit` skončil chybou „Invalid parameter 'clf'“. Prvý pozičný argument je estimátor, nie mriežka. `cv` je počet foldov a `n_jobs=-1` znamená všetky jadrá; ich zámena nedáva zmysel."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Estimátorom je celá pipeline – kľúče `clf__C` adresujú jej krok `clf`. `scoring='accuracy'` je presnosť, `cv` počet foldov a `n_jobs=-1` znamená všetky jadrá CPU."
   },
   {
     "id": "t4-q39",
@@ -653,122 +649,26 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň dva riadky: klasické rozdelenie dát (`test_size=0.20`, `random_state=4`) a natrénovanie pipeline.",
-    "code": "X = np.load('X_data.npy', allow_pickle=True)\ny = np.load('y_data.npy', allow_pickle=True)\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\n________\n________",
-    "options": [
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X_train, y_train)`",
-        "correct": true
-      },
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X_test, y_test)`",
-        "correct": false
-      },
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X, y)`",
-        "correct": false
-      },
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.8, random_state=4)` a `pipe_svc.fit(X_train, y_train)`",
-        "correct": false
-      },
-      {
-        "text": "`X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.2, random_state=4)` a `pipe_svc.fit(X_train, y_train)`",
-        "correct": false
-      }
-    ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Pipeline sa trénuje len na trénovacej časti: `fit` na testovacích alebo na všetkých dátach by znehodnotil hold-out vyhodnotenie. `test_size=0.8` by nechalo na trénovanie iba 20 % dát. `train_test_split` vracia poradie `X_train, X_test, y_train, y_test`."
-  },
-  {
-    "id": "t4-q101",
-    "topicId": "t4-validacia-ladenie",
-    "week": 5,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import triedy na k-násobnú krížovú validáciu. Napíš celý riadok.",
-    "code": "____\n\nkfold = KFold(n_splits=10, shuffle=True, random_state=5)",
+    "text": "Klasické rozdelenie dát s `test_size=0.2` a `random_state=4`. Napíš celý riadok s argumentmi v poradí `X, y, test_size, random_state`.",
+    "code": "X = np.load('X_data.npy', allow_pickle=True)\ny = np.load('y_data.npy', allow_pickle=True)\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\n____\npipe_svc.fit(X_train, y_train)",
     "answers": [
-      "from sklearn.model_selection import KFold"
+      "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)",
+      "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=4)",
+      "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=.2, random_state=4)"
     ],
-    "explanation": "`KFold` je v `sklearn.model_selection`; `n_splits` určuje počet foldov, `shuffle=True` dáta pred rozdelením premieša."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. `train_test_split` vracia poradie `X_train, X_test, y_train, y_test`. `test_size=0.2` nechá 20 % dát na test (hold-out)."
   },
   {
-    "id": "t4-q102",
-    "topicId": "t4-validacia-ladenie",
-    "week": 5,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov metódy, ktorá v cykle vracia indexy trénovacej a testovacej časti každého foldu.",
-    "code": "kfold = KFold(n_splits=10, shuffle=True, random_state=5)\nfor i, (train, test) in enumerate(kfold.____(X)):\n    print(i, len(train), len(test))",
-    "answers": [
-      "split"
-    ],
-    "explanation": "`kfold.split(X)` je generátor dvojíc `(train, test)` – polí indexov. Pri `n_splits=10` prebehne cyklus 10-krát."
-  },
-  {
-    "id": "t4-q103",
-    "topicId": "t4-validacia-ladenie",
-    "week": 5,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Koľko vzoriek bude v testovacej časti (`len(test)`) v každom folde? Napíš číslo.",
-    "code": "X, y = make_regression(1000, random_state=5)\nkfold = KFold(n_splits=10, shuffle=True, random_state=5)\nfor i, (train, test) in enumerate(kfold.split(X)):\n    print(i, len(train), len(test))",
-    "answers": [
-      "100"
-    ],
-    "explanation": "1000 vzoriek / 10 foldov = 100 vzoriek v teste a 900 v trénovaní pri každom folde. Každá vzorka je v teste práve raz."
-  },
-  {
-    "id": "t4-q104",
+    "id": "t4-q51",
     "topicId": "t4-validacia-ladenie",
     "week": 6,
     "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import triedy, ktorá spojí škálovanie a klasifikátor do jedného modelu. Napíš celý riadok.",
-    "code": "____\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])",
+    "source": "quizlet",
+    "text": "Hold-out: doplň riadok, ktorý natrénuje pipeline na trénovacej časti. Napíš celý riadok.",
+    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\n____",
     "answers": [
-      "from sklearn.pipeline import Pipeline"
+      "pipe_svc.fit(X_train, y_train)"
     ],
-    "explanation": "`Pipeline` je v module `sklearn.pipeline`; dostane zoznam krokov `(názov, objekt)`, posledný krok je model."
-  },
-  {
-    "id": "t4-q105",
-    "topicId": "t4-validacia-ladenie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň kľúč v mriežke parametrov, ktorý nastaví parameter `C` kroku `clf` v pipeline.",
-    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_grid = [{'clf__kernel': ['linear'], '____': param_range}]",
-    "answers": [
-      "clf__C",
-      "'clf__C'"
-    ],
-    "explanation": "Parametre krokov pipeline sa v `GridSearchCV` píšu ako `<názov kroku>__<parameter>` s dvoma podčiarkovníkmi – teda `clf__C`, `clf__kernel`, `clf__gamma`."
-  },
-  {
-    "id": "t4-q106",
-    "topicId": "t4-validacia-ladenie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň atribút, ktorý po `fit` obsahuje najlepšiu kombináciu parametrov.",
-    "code": "gs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5, n_jobs=-1)\ngs = gs.fit(X_train, y_train)\nprint('Best parameters: ', gs.____)",
-    "answers": [
-      "best_params_"
-    ],
-    "explanation": "`GridSearchCV` po `fit` ukladá `best_params_` (najlepšie parametre), `best_score_` (ich priemerné CV skóre) a `cv_results_` (všetky výsledky). Atribúty naučené z dát končia podčiarkovníkom."
-  },
-  {
-    "id": "t4-q107",
-    "topicId": "t4-validacia-ladenie",
-    "week": 5,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import triedy na hľadanie najlepších hyperparametrov v mriežke s krížovou validáciou. Napíš celý riadok.",
-    "code": "____\n\ngs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5)",
-    "answers": [
-      "from sklearn.model_selection import GridSearchCV"
-    ],
-    "explanation": "`GridSearchCV` (z `sklearn.model_selection`) vyskúša každú kombináciu z `param_grid` a každú ohodnotí krížovou validáciou (`cv`)."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. Pipeline sa trénuje ako jeden model metódou `fit`, a to len na trénovacej časti – `fit` na testovacích alebo na všetkých dátach by znehodnotil hold-out vyhodnotenie."
   }
 ]

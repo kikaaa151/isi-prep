@@ -68,13 +68,14 @@ Rules that matter:
   CSP 1, CSP 2) from the user's OneDrive archive (`OneDrive\Skola\ISI\Zapocet\Gofile subory`), completed by
   standard Russell & Norvig (AIMA) definitions. The audit of that archive (`POROVNANIE.md`) and the source inventory (`ZDROJE.md`) are local, git-ignored notes.
 - Reference codes must actually run; practical questions state real outputs – verify by running code.
-- Practical questions come **only from Quizlet** (`"source": "quizlet"`, 20 code fill-ins in t2–t5). The generated
-  practical multiple-choice questions were removed at the user's request (lower quality) – do not add new ones
-  unless asked. Exception requested later by the user: the fill-in questions (`"answers"`, see below).
+- Practical questions come **only from Quizlet** (`"source": "quizlet"`, 23 questions in t2–t5) and are all
+  **fill-in** questions (`"answers"`), as on the cards: the student types the missing line or argument. A card
+  with two missing lines is split into two questions. Generated practical questions (multiple choice and, later,
+  fill-in) were removed at the user's request (lower quality) – do not add new ones unless asked.
 - Question ids are unique across all files; 4–6 options with at least one correct and one wrong (Quizlet cards
   are exempt and kept faithful to the cards; contradicting ones carry `"disputed": true`).
-- Fill-in questions (`"answers"` instead of `"options"`) – imports, class/method/parameter names, short outputs
-  taken from the reference codes; practical answers are case-sensitive. The app's Test start screen offers
+- Fill-in questions (`"answers"` instead of `"options"`) – only the Quizlet code cards; the text says exactly
+  what to type and `answers` lists the equivalent forms; practical answers are case-sensitive. The app's Test start screen offers
   all-or-nothing or partial scoring (missing correct tick lowers the share, a wrong tick = 0).
 
 ## Course materials (`materials\`, git-ignored)
@@ -89,7 +90,7 @@ year's codes, `quizlet-flashcards.json`). If it is missing and the task needs th
 - Quizlet: https://quizlet.com/990572431/isi-flash-cards/ (81 exam flashcards), plus
   https://quizlet.com/1127209113/isi-skuska-2024/ (subset of the 81) and
   https://quizlet.com/1086474347/isi-zapocet-202526/ (56 cards for weeks 2–5: code fill-ins, theory fill-ins and multiple choice; all 55 non-empty cards are
-  questions with `"source": "quizlet"` in t2–t5, the fill-ins converted to multiple choice).
+  questions with `"source": "quizlet"` in t2–t5, the code fill-ins are fill-in questions, the theory fill-ins are converted to multiple choice).
   https://quizlet.com/1129875213/isi-oprava/ (76 cards) repeats the 81 with a few variants: new ones are `qz-82`–`qz-87`;
   where its key differs from the 81-card set (13 cards), the `qz-NN` question follows this set and the explanation says so.
 - Algorithm visualisation recommended by the teacher: https://qiao.github.io/PathFinding.js/visual/

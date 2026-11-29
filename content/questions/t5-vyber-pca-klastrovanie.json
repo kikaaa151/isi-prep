@@ -636,27 +636,26 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň telo cyklu metódy lakťa: pre každé i vytvor a natrénuj K-means s i klastrami.",
-    "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    ________\n    ________\n    distortions.append(km.inertia_)",
-    "options": [
-      {
-        "text": "`km = KMeans(n_clusters=i)` a `km.fit(data)`",
-        "correct": true
-      },
-      {
-        "text": "`km = KMeans(n_clusters=10)` a `km.fit(data)`",
-        "correct": false
-      },
-      {
-        "text": "`km = KMeans(n_clusters=i)` a `km.predict(data)`",
-        "correct": false
-      },
-      {
-        "text": "`km = KMeans(k=i)` a `km.fit(data)`",
-        "correct": false
-      }
+    "text": "Metóda lakťa: doplň vytvorenie K-means s `i` klastrami (premenná `km`). Napíš celý riadok.",
+    "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    ____\n    km.fit(data)\n    distortions.append(km.inertia_)",
+    "answers": [
+      "km = KMeans(n_clusters=i)",
+      "km = KMeans(i)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Metóda lakťa porovnáva skreslenie (`inertia_` = súčet štvorcov vzdialeností k najbližšiemu centroidu) pre rôzny počet klastrov – preto `n_clusters=i`, nie pevných 10. `inertia_` existuje až po `fit`; `predict` na nenatrénovanom modeli zlyhá. Počet klastrov sa zadáva parametrom `n_clusters`, parameter `k` neexistuje (`TypeError`)."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. Počet klastrov je parameter `n_clusters` (prvý pozičný argument) a v cykle sa mení podľa `i` od 1 do 10 – pevná hodnota by dala desaťkrát ten istý model."
+  },
+  {
+    "id": "t5-q42",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Metóda lakťa: doplň riadok, ktorý K-means natrénuje na dátach. Napíš celý riadok.",
+    "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    km = KMeans(n_clusters=i)\n    ____\n    distortions.append(km.inertia_)",
+    "answers": [
+      "km.fit(data)"
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. `inertia_` existuje až po `fit`. K-means je učenie bez učiteľa, preto `fit` dostane len dáta, žiadne `y`."
   },
   {
     "id": "t5-q37",
@@ -664,31 +663,13 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
-    "text": "Spusti K-means klastrovanie bez redukcie dimenzií s počtom klastrov 4 – doplň vytvorenie modelu.",
-    "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    km = KMeans(n_clusters=i)\n    km.fit(data)\n    distortions.append(km.inertia_)\n\n________\ny_km = km.fit_predict(data)",
-    "options": [
-      {
-        "text": "`km = KMeans(n_clusters=4)`",
-        "correct": true
-      },
-      {
-        "text": "`km = KMeans(4)`",
-        "correct": true
-      },
-      {
-        "text": "`km = KMeans(k=4)`",
-        "correct": false
-      },
-      {
-        "text": "`km = KMeans(n_components=4)`",
-        "correct": false
-      },
-      {
-        "text": "`km = KMeans(n_clusters=i)`",
-        "correct": false
-      }
+    "text": "Spusti K-means klastrovanie bez redukcie dimenzií s počtom klastrov 4 – doplň vytvorenie modelu (premenná `km`). Napíš celý riadok.",
+    "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    km = KMeans(n_clusters=i)\n    km.fit(data)\n    distortions.append(km.inertia_)\n\n____\ny_km = km.fit_predict(data)",
+    "answers": [
+      "km = KMeans(n_clusters=4)",
+      "km = KMeans(4)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Počet klastrov je parameter `n_clusters`; je to prvý pozičný argument, takže `KMeans(4)` znamená to isté. Parametre `k` a `n_components` `KMeans` nemá (`TypeError`; `n_components` patrí PCA). Po skončení cyklu má `i` hodnotu 10, takže `n_clusters=i` by dalo 10 klastrov."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Počet klastrov je parameter `n_clusters`; je to prvý pozičný argument, takže `KMeans(4)` znamená to isté. Po skončení cyklu má `i` hodnotu 10, takže `n_clusters=i` by dalo 10 klastrov."
   },
   {
     "id": "t5-q38",
@@ -797,83 +778,5 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Pri klastrovaní nepoznáme skutočné triedy, preto sa kvalita meria skreslením (`inertia_`) a počet klastrov sa odhaduje podľa „lakťa“ krivky. Je to len odhad – lakeť nemusí byť zreteľný; na počet ani veľkosť klastrov metóda nič nepredpisuje."
-  },
-  {
-    "id": "t5-q101",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import triedy na analýzu hlavných komponentov. Napíš celý riadok.",
-    "code": "____\n\npca = PCA(n_components=3)\npca.fit(data)",
-    "answers": [
-      "from sklearn.decomposition import PCA"
-    ],
-    "explanation": "PCA je v module `sklearn.decomposition`; `n_components` určuje, na koľko rozmerov sa dáta zredukujú."
-  },
-  {
-    "id": "t5-q102",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import algoritmu K-means. Napíš celý riadok.",
-    "code": "____\n\nkm = KMeans(n_clusters=3, random_state=5)",
-    "answers": [
-      "from sklearn.cluster import KMeans"
-    ],
-    "explanation": "Klastrovacie algoritmy (`KMeans`, `DBSCAN`) sú v module `sklearn.cluster`."
-  },
-  {
-    "id": "t5-q103",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň metódu, ktorá K-means naučí a hneď vráti číslo klastra každej vzorky.",
-    "code": "km = KMeans(n_clusters=3, random_state=5)\ny_km = km.____(data_reduced)",
-    "answers": [
-      "fit_predict"
-    ],
-    "explanation": "`fit_predict` = `fit` + `predict`: nájde centrá klastrov a vráti pole s indexom klastra (0, 1, 2) pre každý riadok."
-  },
-  {
-    "id": "t5-q104",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov parametra, ktorý určuje hranicu rozptylu – príznaky s menším rozptylom sa odstránia.",
-    "code": "selector = VarianceThreshold(____=0.05)\nnew_selection = selector.fit_transform(data)",
-    "answers": [
-      "threshold"
-    ],
-    "explanation": "`VarianceThreshold(threshold=0.05)` zahodí príznaky s rozptylom pod 0,05. Je to filtračná metóda – nepotrebuje model ani cieľ `y`."
-  },
-  {
-    "id": "t5-q105",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov parametra, ktorý určuje počet vybraných najlepších príznakov.",
-    "code": "kbest = SelectKBest(f_classif, ____=5).fit(X, y)\nX_selected = kbest.transform(X)",
-    "answers": [
-      "k"
-    ],
-    "explanation": "`SelectKBest(f_classif, k=5)` ohodnotí každý príznak zvlášť (ANOVA F-test) a ponechá 5 najlepších."
-  },
-  {
-    "id": "t5-q106",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň atribút PCA s podielom rozptylu, ktorý zachytáva každý komponent.",
-    "code": "pca = PCA(n_components=3)\npca.fit(data)\nprint('Explained variance ratio:', pca.____)",
-    "answers": [
-      "explained_variance_ratio_"
-    ],
-    "explanation": "`explained_variance_ratio_` je pole podielov rozptylu po komponentoch (zostupne); ich `np.cumsum` ukáže, koľko komponentov treba napr. na 80 % rozptylu."
   }
 ]

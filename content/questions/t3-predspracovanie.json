@@ -315,16 +315,12 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň riadok, ktorý nahradí chýbajúce hodnoty veku priemerným vekom.",
-    "code": "ages = titanic_reduced.iloc[:, 1]\nages = np.array(ages)\nmean_age = np.mean(ages[~np.isnan(ages)])\n________\ntitanic_reduced[\"age\"] = ages",
-    "options": [
-      { "text": "`ages[np.isnan(ages)] = mean_age`", "correct": true },
-      { "text": "`ages[ages == np.nan] = mean_age`", "correct": false },
-      { "text": "`ages = mean_age`", "correct": false },
-      { "text": "`ages[~np.isnan(ages)] = mean_age`", "correct": false },
-      { "text": "`ages[np.isnan(ages)] = np.mean(ages)`", "correct": false }
+    "text": "Doplň riadok, ktorý nahradí chýbajúce hodnoty veku priemerným vekom. Napíš celý riadok.",
+    "code": "ages = titanic_reduced.iloc[:, 1]\nages = np.array(ages)\nmean_age = np.mean(ages[~np.isnan(ages)])\n____\ntitanic_reduced[\"age\"] = ages",
+    "answers": [
+      "ages[np.isnan(ages)] = mean_age"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `np.isnan(ages)` je boolovská maska chýbajúcich hodnôt a priradenie cez masku prepíše iba ich. `nan` sa nerovná ničomu, ani sebe, takže `ages == np.nan` nevyberie nič. `~np.isnan` by prepísal známe veky. `np.mean(ages)` so zahrnutými `nan` vráti `nan`. `ages = mean_age` nahradí celé pole jedným číslom."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `np.isnan(ages)` je maska `True` tam, kde vek chýba; priradenie cez masku zapíše priemer len na tieto miesta. Porovnanie `ages == np.nan` nefunguje (`NaN` sa nerovná ničomu, ani sebe) a `~np.isnan(ages)` by prepísalo známe veky."
   },
   {
     "id": "t3-q35",
@@ -332,15 +328,12 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň vytvorenie imputera, ktorý doplní chýbajúce hodnoty mediánom stĺpca.",
-    "code": "iris_X = datasets.load_iris().data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n________\niris_X_prime = imputer.fit_transform(iris_X)",
-    "options": [
-      { "text": "`imputer = SimpleImputer(strategy='median')`", "correct": true },
-      { "text": "`imputer = SimpleImputer()`", "correct": false },
-      { "text": "`imputer = SimpleImputer(median=True)`", "correct": false },
-      { "text": "`imputer = SimpleImputer(missing_values='median')`", "correct": false }
+    "text": "Doplň vytvorenie imputera, ktorý doplní chýbajúce hodnoty mediánom stĺpca (premenná `imputer`). Napíš celý riadok.",
+    "code": "iris_X = datasets.load_iris().data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n____\niris_X_prime = imputer.fit_transform(iris_X)",
+    "answers": [
+      "imputer = SimpleImputer(strategy='median')"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Spôsob doplnenia určuje `strategy`: `'mean'` (predvolený – preto `SimpleImputer()` doplní priemer), `'median'`, `'most_frequent'`, `'constant'`. `missing_values` hovorí, čo sa považuje za chýbajúcu hodnotu (predvolene `np.nan`). Parameter `median` neexistuje (`TypeError`)."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Spôsob doplnenia určuje parameter `strategy`; predvolená hodnota je `'mean'`, medián je `'median'`."
   },
   {
     "id": "t3-q36",
@@ -348,15 +341,12 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň inicializáciu kódovača, ktorý zo stĺpca `pclass` (hodnoty 0–2) vytvorí tri stĺpce 0/1.",
-    "code": "________\npclass_reshaped = np.array(titanic_reduced[\"pclass\"]).reshape(-1, 1)\none_hot_encoder = ohe.fit(pclass_reshaped)\nohe_coded = ohe.transform(pclass_reshaped).toarray()",
-    "options": [
-      { "text": "`ohe = OneHotEncoder()`", "correct": true },
-      { "text": "`ohe = LabelEncoder()`", "correct": false },
-      { "text": "`ohe = OneHotEncoder(titanic_reduced[\"pclass\"])`", "correct": false },
-      { "text": "`ohe = StandardScaler()`", "correct": false }
+    "text": "Doplň inicializáciu kódovača, ktorý zo stĺpca `pclass` (hodnoty 0–2) vytvorí tri stĺpce 0/1 (premenná `ohe`). Napíš celý riadok.",
+    "code": "____\npclass_reshaped = np.array(titanic_reduced[\"pclass\"]).reshape(-1, 1)\none_hot_encoder = ohe.fit(pclass_reshaped)\nohe_coded = ohe.transform(pclass_reshaped).toarray()",
+    "answers": [
+      "ohe = OneHotEncoder()"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. One-hot kódovanie robí `OneHotEncoder` – pre každú triedu jeden stĺpec 0/1. `LabelEncoder` iba prečísluje triedy na 0, 1, 2 (to sa robí v kroku predtým). Dáta sa konštruktoru nedávajú, prichádzajú až vo `fit`; navyše musia byť 2D, preto `reshape(-1, 1)` (pri 1D poli `fit` hlási chybu)."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Jeden stĺpec 0/1 na každú kategóriu vyrába `OneHotEncoder`. Vytvára sa bez dát – tie dostane až `fit` a `transform`. `LabelEncoder` by kategórie iba očísloval."
   },
   {
     "id": "t3-q37",
@@ -472,31 +462,26 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň dva riadky, ktoré pripravia konverziu pohlavia male/female na 0/1.",
-    "code": "titanic_data = pd.read_csv('data/titanic.txt')\ntitanic_y = np.array(titanic_data.survived)\ntitanic_reduced = titanic_data.drop(columns=[\n    \"row.names\", \"survived\", \"name\", \"embarked\", \"home.dest\", \"room\", \"ticket\", \"boat\"])\n\nages = titanic_reduced.iloc[:, 1]\nages = np.array(ages)\nmean_age = np.mean(ages[~np.isnan(ages)])\nages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\n________\n________\n\ntitanic_reduced[\"sex\"] = enc.transform(titanic_reduced[\"sex\"])",
-    "options": [
-      {
-        "text": "`enc = LabelEncoder()` a `enc.fit(titanic_reduced[\"sex\"])`",
-        "correct": true
-      },
-      {
-        "text": "`enc = LabelEncoder()` a `enc.fit(titanic_reduced)`",
-        "correct": false
-      },
-      {
-        "text": "`enc = LabelEncoder` a `enc.fit(titanic_reduced[\"sex\"])`",
-        "correct": false
-      },
-      {
-        "text": "`enc = LabelEncoder()` a `enc.transform(titanic_reduced[\"sex\"])`",
-        "correct": false
-      },
-      {
-        "text": "`enc = SimpleImputer()` a `enc.fit(titanic_reduced[\"sex\"])`",
-        "correct": false
-      }
+    "text": "Príprava konverzie pohlavia male/female na 0/1: doplň vytvorenie kódovača (premenná `enc`). Napíš celý riadok.",
+    "code": "ages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\n____\nenc.fit(titanic_reduced[\"sex\"])\n\ntitanic_reduced[\"sex\"] = enc.transform(titanic_reduced[\"sex\"])",
+    "answers": [
+      "enc = LabelEncoder()"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Kódovač treba vytvoriť (so zátvorkami – bez nich je `enc` trieda, nie objekt) a metódou `fit` ho naučiť hodnoty **jedného stĺpca** `sex`; celú tabuľku `LabelEncoder` nespracuje. `transform` pred `fit` zlyhá, lebo kódovač ešte nepozná žiadne hodnoty. `SimpleImputer` dopĺňa chýbajúce hodnoty, nekóduje."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. Kódovač treba vytvoriť so zátvorkami – bez nich je `enc` trieda, nie objekt. `LabelEncoder` očísluje kategórie podľa abecedy: `female` → 0, `male` → 1."
+  },
+  {
+    "id": "t3-q43",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "text": "Príprava konverzie pohlavia male/female na 0/1: doplň riadok, ktorý kódovač naučí hodnoty stĺpca `sex`. Napíš celý riadok.",
+    "code": "ages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\nenc = LabelEncoder()\n____\n\ntitanic_reduced[\"sex\"] = enc.transform(titanic_reduced[\"sex\"])",
+    "answers": [
+      "enc.fit(titanic_reduced[\"sex\"])",
+      "enc.fit(titanic_reduced.sex)"
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. `fit` naučí kódovač hodnoty **jedného stĺpca** `sex`; celú tabuľku `LabelEncoder` nespracuje. `transform` pred `fit` zlyhá, lebo kódovač ešte nepozná žiadne hodnoty."
   },
   {
     "id": "t3-q42",
@@ -504,110 +489,12 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
-    "text": "Vytvor imputer, ktorý doplní chýbajúce hodnoty priemerom stĺpca.",
-    "code": "iris = datasets.load_iris()\niris_X = iris.data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n________\niris_X_prime = imputer.fit_transform(iris_X)",
-    "options": [
-      {
-        "text": "`imputer = SimpleImputer()`",
-        "correct": true
-      },
-      {
-        "text": "`imputer = SimpleImputer(strategy='mean')`",
-        "correct": true
-      },
-      {
-        "text": "`imputer = SimpleImputer(strategy='median')`",
-        "correct": false
-      },
-      {
-        "text": "`imputer = SimpleImputer(strategy='average')`",
-        "correct": false
-      },
-      {
-        "text": "`imputer = Imputer()`",
-        "correct": false
-      }
-    ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Kartička uvádza `imputer = SimpleImputer()`; predvolená stratégia je `'mean'`, takže zápis so `strategy='mean'` je to isté. `'median'` dopĺňa medián, hodnotu `'average'` scikit-learn nepozná (`InvalidParameterError`) a trieda sa volá `SimpleImputer`, nie `Imputer`."
-  },
-  {
-    "id": "t3-q101",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import triedy na doplnenie chýbajúcich hodnôt. Napíš celý riadok.",
-    "code": "____\n\nimpute = SimpleImputer()\niris_X_prime = impute.fit_transform(iris_X)",
+    "text": "Vytvor imputer, ktorý doplní chýbajúce hodnoty priemerom stĺpca (premenná `imputer`). Napíš celý riadok.",
+    "code": "iris = datasets.load_iris()\niris_X = iris.data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n____\niris_X_prime = imputer.fit_transform(iris_X)",
     "answers": [
-      "from sklearn.impute import SimpleImputer"
+      "imputer = SimpleImputer()",
+      "imputer = SimpleImputer(strategy='mean')"
     ],
-    "explanation": "`SimpleImputer` je v module `sklearn.impute`; predvolene nahradí `nan` priemerom stĺpca."
-  },
-  {
-    "id": "t3-q102",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň stratégiu, ktorá nahradí chýbajúce hodnoty mediánom stĺpca (bez úvodzoviek).",
-    "code": "impute = SimpleImputer(strategy='____')\niris_X_median = impute.fit_transform(iris_X)",
-    "answers": [
-      "median",
-      "'median'"
-    ],
-    "explanation": "`SimpleImputer(strategy='median')` dopĺňa medián; predvolená stratégia je `'mean'` (priemer). Ďalšie sú `'most_frequent'` a `'constant'`."
-  },
-  {
-    "id": "t3-q103",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov metódy, ktorá imputer naučí (spočíta priemery) a hneď dáta transformuje.",
-    "code": "impute = SimpleImputer()\niris_X_prime = impute.____(iris_X)",
-    "answers": [
-      "fit_transform"
-    ],
-    "explanation": "`fit_transform` = `fit` + `transform` v jednom kroku. Na testovacie dáta sa volá už len `transform`, aby sa použili hodnoty naučené z trénovacích dát."
-  },
-  {
-    "id": "t3-q104",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov modulu, z ktorého sa importuje `LabelEncoder`.",
-    "code": "from sklearn.____ import LabelEncoder",
-    "answers": [
-      "preprocessing",
-      "sklearn.preprocessing"
-    ],
-    "explanation": "Kódovanie kategórií (`LabelEncoder`, `OneHotEncoder`) aj škálovanie (`StandardScaler`, `MinMaxScaler`) sú v `sklearn.preprocessing`."
-  },
-  {
-    "id": "t3-q105",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň funkciu pandas, ktorá načíta dáta Titanicu zo súboru.",
-    "code": "import pandas as pd\n\ntitanic_data = pd.____('data/titanic.txt')",
-    "answers": [
-      "read_csv"
-    ],
-    "explanation": "`pd.read_csv` načíta textový súbor s hodnotami oddelenými čiarkou do tabuľky `DataFrame`."
-  },
-  {
-    "id": "t3-q106",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov atribútu, v ktorom má naučený `LabelEncoder` zoznam kategórií (napr. `['female' 'male']`).",
-    "code": "enc = LabelEncoder()\nenc.fit(titanic_reduced[\"sex\"])\nprint(\"Categorical classes:\", enc.____)",
-    "answers": [
-      "classes_"
-    ],
-    "explanation": "Po `fit` má `LabelEncoder` v `classes_` zoradené kategórie; ich poradie určuje kód – `female` → 0, `male` → 1."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička uvádza `imputer = SimpleImputer()`; predvolená stratégia je `'mean'`, takže zápis so `strategy='mean'` je to isté."
   }
 ]

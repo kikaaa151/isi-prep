@@ -148,14 +148,14 @@ Instead of `options` a question may have `answers` – the student types the ans
 
 ```json
 {
-  "id": "t4-q40",
+  "id": "t4-q36",
   "topicId": "t4-validacia-ladenie",
-  "week": 5,
+  "week": 6,
   "type": "practical",
-  "source": "moodle",
-  "text": "Doplň import triedy na k-násobnú krížovú validáciu. Napíš celý riadok.",
-  "code": "____\n\nkfold = KFold(n_splits=10, shuffle=True, random_state=5)",
-  "answers": ["from sklearn.model_selection import KFold"],
+  "source": "quizlet",
+  "text": "Doplň vytvorenie stratifikovanej krížovej validácie s 5 časťami (premenná `skf`). Napíš celý riadok.",
+  "code": "____\nfor train, test in skf.split(X_train, y_train):\n    pipe_svc.fit(X_train[train], y_train[train])",
+  "answers": ["skf = StratifiedKFold(n_splits=5)", "skf = StratifiedKFold(5)"],
   "explanation": "..."
 }
 ```
@@ -166,9 +166,13 @@ Instead of `options` a question may have `answers` – the student types the ans
   around brackets, commas and operators (`KFold( n_splits = 5 )` = `KFold(n_splits=5)`); the spaces between
   words count (`import numpy as np`). Practical answers are **case-sensitive** (Python names), theory answers not;
   `"ignoreCase": true | false` overrides it (e.g. the name of a heuristic asked in a practical question).
-- Mark the gap in `code` with `____`; the text must say exactly what to type (a whole import line, a name, a
-  number). List the reasonable equivalent forms (`exp` and `math.exp`, both import styles of `pyplot`).
-- Answers must match the reference codes; outputs must be verified by running the code.
+- Fill-in questions are the **Quizlet code cards** (`"source": "quizlet"`, `"type": "practical"`); every practical
+  question is a fill-in. Do not generate new ones unless asked.
+- Mark the gap in `code` with `____` (exactly one per question); the text must say exactly what to type (a whole
+  line, one argument, the variable name to use, the order of arguments). A card with two missing lines is split
+  into two questions, each showing the other line.
+- List the reasonable equivalent forms (`KMeans(n_clusters=4)` and `KMeans(4)`, `0.25` and `.25`).
+- Answers must match the cards and the reference codes.
 - Fill-in questions are always all or nothing, also with partial scoring of the test.
 
 ## `speed.json`
