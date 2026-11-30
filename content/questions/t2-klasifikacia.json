@@ -12,11 +12,11 @@
         "correct": true
       },
       {
-        "text": "Je to najjednoduchšia neurónová sieť a lineárny klasifikátor.",
+        "text": "Prah sa dá presunúť do váh ako bias (`w0 = −θ`, `x0 = 1`).",
         "correct": true
       },
       {
-        "text": "Učí sa s učiteľom – pri trénovaní potrebuje označenia tried.",
+        "text": "Váhy sa upravujú pravidlom `Δw = η · (y − ŷ) · x`.",
         "correct": true
       },
       {
@@ -28,7 +28,7 @@
         "correct": false
       }
     ],
-    "explanation": "Perceptrón je najjednoduchšia neurónová sieť, lineárny klasifikátor a metóda učenia s učiteľom; vstupy vynásobí váhami, sčíta a porovná s prahom. Jadrové funkcie a maximalizácia marginu sú vlastnosti SVM – perceptrón nelineárne dáta (XOR) oddeliť nedokáže."
+    "explanation": "Perceptrón vstupy vynásobí váhami, sčíta a porovná s prahom θ; prah sa dá zahrnúť medzi váhy ako bias `w0 = −θ` s konštantným vstupom `x0 = 1`. Pri chybe sa váhy posunú o `Δw = η · (y − ŷ) · x` (pri správnej predikcii je `y − ŷ = 0` a nič sa nemení). Jadrové funkcie a maximalizácia marginu sú vlastnosti SVM – perceptrón nelineárne dáta (XOR) oddeliť nedokáže."
   },
   {
     "id": "t2-q02",
@@ -221,23 +221,19 @@
         "correct": true
       },
       {
-        "text": "Nedokážu pracovať so zmiešanými numerickými a kategorickými atribútmi.",
-        "correct": false
-      },
-      {
-        "text": "Nevyžadujú normalizáciu ani štandardizáciu vlastností.",
-        "correct": true
-      },
-      {
         "text": "Sú náchylné na pretrénovanie.",
         "correct": true
+      },
+      {
+        "text": "Pretrénovanie sa nedá obmedziť – `max_depth` ani orezávanie nepomáhajú.",
+        "correct": false
       },
       {
         "text": "Ich rozhodovacia hranica je vždy jedna šikmá priamka.",
         "correct": false
       }
     ],
-    "explanation": "Pozitíva stromov: interpretovateľnosť a vizualizácia, dobre zvládajú zmiešané numerické a kategorické atribúty, nepotrebujú škálovanie. Negatíva: náchylnosť na pretrénovanie a citlivosť na malé zmeny v dátach. Hranice stromu sú rovnobežné s osami („schodíky“), lebo každá otázka sa týka jednej vlastnosti."
+    "explanation": "Pozitíva stromov: interpretovateľnosť a vizualizácia. Negatíva: náchylnosť na pretrénovanie a citlivosť na malé zmeny v dátach. Pretrénovanie sa obmedzuje orezávaním (pruning) – napr. `max_depth`, `min_samples_leaf`. Hranice stromu sú rovnobežné s osami („schodíky“), lebo každá otázka sa týka jednej vlastnosti."
   },
   {
     "id": "t2-q09",
@@ -298,37 +294,6 @@
     "explanation": "Entropia meria nečistotu uzla: 0 pre čistý uzol, najvyššia pri rovnomernom zastúpení tried. Informačný zisk je tým väčší, čím je entropia potomkov nižšia. Entropia a Gini sú kritériá pre klasifikáciu; pri regresii sa používa redukcia rozptylu."
   },
   {
-    "id": "t2-q12",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "theory",
-    "source": "teams",
-    "text": "Ktoré z uvedených sú hyperparametre, teda hodnoty, ktoré nastavujeme pred učením?",
-    "options": [
-      {
-        "text": "Pravidlá v uzloch natrénovaného stromu",
-        "correct": false
-      },
-      {
-        "text": "`max_depth` rozhodovacieho stromu",
-        "correct": true
-      },
-      {
-        "text": "Váhy naučené modelom SVM",
-        "correct": false
-      },
-      {
-        "text": "`n_neighbors` pri k-NN",
-        "correct": true
-      },
-      {
-        "text": "`C` a `kernel` pri SVM",
-        "correct": true
-      }
-    ],
-    "explanation": "Parametre si model naučí sám z dát počas `fit()` – pravidlá v uzloch stromu, váhy SVM. Hyperparametre nastavujeme my pred učením a riadia zložitosť modelu: `max_depth`, `C`, `kernel`, `n_neighbors`."
-  },
-  {
     "id": "t2-q13",
     "topicId": "t2-klasifikacia",
     "week": 2,
@@ -385,37 +350,6 @@
       }
     ],
     "explanation": "Trénovacia: model sa učí (nastavuje parametre). Validačná: výber modelu a hyperparametrov. Testovacia: jediný raz na konci. Ak by sme model vyberali alebo učili podľa testu, test by sa stal súčasťou učenia (únik informácie) a jeho výsledok by bol príliš optimistický."
-  },
-  {
-    "id": "t2-q15",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "theory",
-    "source": "teams",
-    "text": "99 % pacientov má negatívny test. Čo platí o modeli, ktorý vždy predikuje „negatívny“?",
-    "options": [
-      {
-        "text": "Dosiahne accuracy 99 %.",
-        "correct": true
-      },
-      {
-        "text": "Je pretrénovaný, lebo má vysokú accuracy.",
-        "correct": false
-      },
-      {
-        "text": "Ukazuje, že pri nevyvážených triedach samotná accuracy nestačí.",
-        "correct": true
-      },
-      {
-        "text": "Nájde 99 % chorých pacientov.",
-        "correct": false
-      },
-      {
-        "text": "Nenájde ani jedného chorého – recall je 0.",
-        "correct": true
-      }
-    ],
-    "explanation": "Accuracy = podiel správnych predikcií = 99 %, lebo 99 % pacientov je naozaj negatívnych. Recall = TP / (TP + FN) = 0, pretože model neoznačil žiadneho pozitívneho. Preto treba pri nevyvážených triedach sledovať aj precision a recall. S pretrénovaním to nesúvisí – model sa nič nenaučil."
   },
   {
     "id": "t2-q17",
@@ -523,7 +457,7 @@
         "correct": false
       },
       {
-        "text": "Je určený na klasifikačné aj regresné úlohy.",
+        "text": "Malé k vedie k pretrénovaniu, veľké k k podtrénovaniu.",
         "correct": true
       },
       {
@@ -531,7 +465,7 @@
         "correct": true
       }
     ],
-    "explanation": "KNN je instance-based learning: „trénovanie“ je uloženie dát, práca sa robí až pri predikcii (hľadanie k najbližších susedov a hlasovanie). Preto je náročný na pamäť – uchováva celý dataset – a „nenapovedá prečo“. Použiť sa dá na klasifikáciu aj regresiu."
+    "explanation": "KNN je instance-based learning: „trénovanie“ je uloženie dát, práca sa robí až pri predikcii (hľadanie k najbližších susedov a hlasovanie). Preto je náročný na pamäť – uchováva celý dataset – a „nenapovedá prečo“. Pri k = 1 rozhoduje jediný sused a model kopíruje aj šum (pretrénovanie); veľké k hranicu vyhladí až príliš (podtrénovanie)."
   },
   {
     "id": "t2-q26",
@@ -659,31 +593,12 @@
     "week": 2,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň vytvorenie modelu SVM s lineárnym jadrom.",
-    "code": "faces = fetch_olivetti_faces()\n\n________\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25, random_state=0)\n\nsvc.fit(X_train, y_train)\npreds = svc.predict(X_test)",
-    "options": [
-      {
-        "text": "`svc = SVC(kernel='linear')`",
-        "correct": true
-      },
-      {
-        "text": "`svc = SVC(kernel='rbf')`",
-        "correct": false
-      },
-      {
-        "text": "`svc = SVC(linear=True)`",
-        "correct": false
-      },
-      {
-        "text": "`svc = SVC()`",
-        "correct": false
-      },
-      {
-        "text": "`SVC(kernel='linear')`",
-        "correct": false
-      }
+    "text": "Doplň vytvorenie modelu SVM s lineárnym jadrom (premenná `svc`). Napíš celý riadok.",
+    "code": "faces = fetch_olivetti_faces()\n\n____\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25, random_state=0)\n\nsvc.fit(X_train, y_train)\npreds = svc.predict(X_test)",
+    "answers": [
+      "svc = SVC(kernel='linear')"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Jadro sa volí parametrom `kernel`; lineárne je `'linear'`. Predvolené jadro `SVC()` je `'rbf'`, takže `SVC()` aj `kernel='rbf'` dajú nelineárny model. Parameter `linear` neexistuje (`TypeError`). Bez priradenia do premennej `svc` by ďalší riadok `svc.fit` skončil `NameError`."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Jadro sa volí parametrom `kernel`; lineárne je `'linear'`. Predvolené `SVC()` má jadro `'rbf'`, teda nelineárny model. Model treba priradiť do premennej `svc`, lebo ďalšie riadky volajú `svc.fit` a `svc.predict`."
   },
   {
     "id": "t2-q37",
@@ -691,27 +606,13 @@
     "week": 2,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň argument tak, aby testovacia množina mala 25 % dát.",
-    "code": "X_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, ________)",
-    "options": [
-      {
-        "text": "`test_size=0.25`",
-        "correct": true
-      },
-      {
-        "text": "`train_size=0.25`",
-        "correct": false
-      },
-      {
-        "text": "`test_size=25`",
-        "correct": false
-      },
-      {
-        "text": "`random_state=0.25`",
-        "correct": false
-      }
+    "text": "Doplň argument tak, aby testovacia množina mala 25 % dát. Napíš ho v tvare `názov=hodnota`.",
+    "code": "X_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, ____)",
+    "answers": [
+      "test_size=0.25",
+      "test_size=.25"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `test_size` ako desatinné číslo je podiel testovacej množiny. Celé číslo `25` znamená presne 25 vzoriek, nie 25 %. `train_size=0.25` by dalo 25 % na trénovanie a 75 % na test. `random_state` iba fixuje náhodné zamiešanie."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `test_size` je podiel dát, ktorý pôjde do testovacej množiny; desatinné číslo `0.25` znamená 25 %. Celé číslo (`test_size=25`) by znamenalo 25 vzoriek. `train_size=0.25` by nechalo 25 % na trénovanie."
   },
   {
     "id": "t2-q38",
@@ -719,27 +620,13 @@
     "week": 3,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň vytvorenie grafu s rozmermi 7 × 5 palcov, do ktorého sa potom kreslí cez `ax`.",
-    "code": "bins = probs_df.groupby('0').was_correct.agg(['mean', 'count'])\n\n________\nbins['mean'].plot(kind='bar', ax=ax)\nax.set_title(\"Accuracy at 0 class probability\")",
-    "options": [
-      {
-        "text": "`f, ax = plt.subplots(figsize=(7, 5))`",
-        "correct": true
-      },
-      {
-        "text": "`ax = plt.subplots(7, 5)`",
-        "correct": false
-      },
-      {
-        "text": "`f, ax = plt.figure(figsize=(7, 5))`",
-        "correct": false
-      },
-      {
-        "text": "`f, ax = plt.subplots(size=(7, 5))`",
-        "correct": false
-      }
+    "text": "Doplň vytvorenie grafu s rozmermi 7 × 5 palcov, do ktorého sa potom kreslí cez `ax`. Napíš celý riadok.",
+    "code": "bins = probs_df.groupby('0').was_correct.agg(['mean', 'count'])\n\n____\nbins['mean'].plot(kind='bar', ax=ax)\nax.set_title(\"Accuracy at 0 class probability\")",
+    "answers": [
+      "f, ax = plt.subplots(figsize=(7, 5))",
+      "fig, ax = plt.subplots(figsize=(7, 5))"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `plt.subplots` vracia dvojicu (figure, osi) a veľkosť sa zadáva cez `figsize`. `plt.subplots(7, 5)` vytvorí mriežku 7 × 5 grafov a `ax` by bola celá dvojica. `plt.figure` vracia iba figure, takže rozbalenie do dvoch premenných zlyhá. Parameter `size` neexistuje."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `plt.subplots` vracia dvojicu (obrázok, osi), preto sa rozbaľuje do dvoch premenných `f, ax`. Veľkosť sa zadáva parametrom `figsize` ako dvojica (šírka, výška) v palcoch. `plt.subplots(7, 5)` by vytvorilo mriežku 7 × 5 grafov."
   },
   {
     "id": "t2-q39",
@@ -747,27 +634,13 @@
     "week": 3,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň vytvorenie regresného modelu SVM s polynomiálnym jadrom.",
-    "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=33)\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_test = scaler.transform(X_test)\n\n________\nclf_svr_poly.fit(X_train, y_train)\nprint(clf_svr_poly.score(X_train, y_train))",
-    "options": [
-      {
-        "text": "`clf_svr_poly = svm.SVR(kernel='poly')`",
-        "correct": true
-      },
-      {
-        "text": "`clf_svr_poly = svm.SVC(kernel='poly')`",
-        "correct": false
-      },
-      {
-        "text": "`clf_svr_poly = svm.SVR(kernel='polynomial')`",
-        "correct": false
-      },
-      {
-        "text": "`clf_svr_poly = svm.SVR(degree='poly')`",
-        "correct": false
-      }
+    "text": "Doplň vytvorenie regresného modelu SVM s polynomiálnym jadrom (premenná `clf_svr_poly`). Napíš celý riadok.",
+    "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=33)\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_test = scaler.transform(X_test)\n\n____\nclf_svr_poly.fit(X_train, y_train)\nprint(clf_svr_poly.score(X_train, y_train))",
+    "answers": [
+      "clf_svr_poly = svm.SVR(kernel='poly')",
+      "clf_svr_poly = SVR(kernel='poly')"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Regresia = `SVR`, klasifikácia = `SVC` (cena domu je spojitá). Polynomiálne jadro sa volá `'poly'` (predvolený stupeň `degree=3`); `'polynomial'` scikit-learn odmietne chybou. `degree` je číslo – stupeň polynómu, nie typ jadra."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Regresný variant SVM je `SVR` (klasifikačný je `SVC`). Polynomiálne jadro má hodnotu `'poly'`. Kartička uznáva zápis cez modul (`svm.SVR`, po `from sklearn import svm`) aj priamo `SVR`."
   },
   {
     "id": "t2-q40",
@@ -856,7 +729,7 @@
         "correct": false
       }
     ],
-    "explanation": "Kernelizácia premietne dáta do viacrozmerného priestoru, kde sú lineárne oddeliteľné – SVM s RBF jadrom XOR rozdelí. Strom aj KNN vytvárajú nelineárne hranice (schodíky, resp. hlasovanie susedov). Perceptrón aj lineárne SVM hľadajú jednu priamku, takže na XOR dosiahnu len okolo 50 % (náhodné hádanie)."
+    "explanation": "Kernelizácia premietne dáta do viacrozmerného priestoru, kde sú lineárne oddeliteľné – SVM s RBF jadrom XOR rozdelí. Strom aj KNN vytvárajú nelineárne hranice (schodíky, resp. hlasovanie susedov). Perceptrón aj lineárne SVM hľadajú jednu priamku, takže XOR správne nerozdelia (na dátach XOR z prednášky dosiahnu asi 0,5–0,7 oproti ≈ 0,99 pri RBF)."
   },
   {
     "id": "t2-q43",
@@ -891,31 +764,12 @@
     "week": 2,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň parameter tak, aby SVM používal lineárne jadro.",
-    "code": "faces = fetch_olivetti_faces()\n\nmodel = SVC(________)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)",
-    "options": [
-      {
-        "text": "`kernel='linear'`",
-        "correct": true
-      },
-      {
-        "text": "`kernel='rbf'`",
-        "correct": false
-      },
-      {
-        "text": "`kernel=linear`",
-        "correct": false
-      },
-      {
-        "text": "`type='linear'`",
-        "correct": false
-      },
-      {
-        "text": "`C='linear'`",
-        "correct": false
-      }
+    "text": "Doplň parameter tak, aby SVM používal lineárne jadro. Napíš ho v tvare `názov='hodnota'`.",
+    "code": "faces = fetch_olivetti_faces()\n\nmodel = SVC(____)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)",
+    "answers": [
+      "kernel='linear'"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Jadro sa volí parametrom `kernel` a jeho hodnota je reťazec: `'linear'`. `'rbf'` je iné (nelineárne) jadro. Bez úvodzoviek by Python hľadal premennú `linear` (`NameError`). Parameter `type` v `SVC` neexistuje a `C` je číslo – sila regularizácie, nie jadro."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Jadro sa volí parametrom `kernel` a jeho hodnota je reťazec: `'linear'`. Bez úvodzoviek by Python hľadal premennú `linear` (`NameError`)."
   },
   {
     "id": "t2-q45",
@@ -923,31 +777,12 @@
     "week": 2,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň parameter tak, aby SVM používal RBF jadro.",
-    "code": "faces = fetch_olivetti_faces()\n\nmodel = SVC(________)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)",
-    "options": [
-      {
-        "text": "`kernel='rbf'`",
-        "correct": true
-      },
-      {
-        "text": "`kernel='linear'`",
-        "correct": false
-      },
-      {
-        "text": "`kernel='poly'`",
-        "correct": false
-      },
-      {
-        "text": "`kernel='gaussian'`",
-        "correct": false
-      },
-      {
-        "text": "`gamma='rbf'`",
-        "correct": false
-      }
+    "text": "Doplň parameter tak, aby SVM používal RBF jadro. Napíš ho v tvare `názov='hodnota'`.",
+    "code": "faces = fetch_olivetti_faces()\n\nmodel = SVC(____)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\nmodel.fit(X_train, y_train)\npreds = model.predict(X_test)",
+    "answers": [
+      "kernel='rbf'"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. RBF jadro sa zapíše `kernel='rbf'` (je to aj predvolená hodnota `SVC()`). `'linear'` a `'poly'` sú iné jadrá. Hodnotu `'gaussian'` scikit-learn nepozná (`InvalidParameterError`). `gamma` je číselný parameter RBF jadra, nie názov jadra."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). RBF jadro sa zapíše `kernel='rbf'` (je to aj predvolená hodnota `SVC()`). `gamma` je číselný parameter RBF jadra, nie názov jadra."
   },
   {
     "id": "t2-q46",
@@ -955,31 +790,12 @@
     "week": 2,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň volanie metódy, ktorá natrénuje model na trénovacích dátach.",
-    "code": "faces = fetch_olivetti_faces()\n\nsvc = SVC(kernel='linear')\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\n________\n\npreds = svc.predict(X_test)",
-    "options": [
-      {
-        "text": "`svc.fit(X_train, y_train)`",
-        "correct": true
-      },
-      {
-        "text": "`svc.fit(X_test, y_test)`",
-        "correct": false
-      },
-      {
-        "text": "`svc.fit(X_train)`",
-        "correct": false
-      },
-      {
-        "text": "`svc.predict(X_train, y_train)`",
-        "correct": false
-      },
-      {
-        "text": "`svc.train(X_train, y_train)`",
-        "correct": false
-      }
+    "text": "Doplň volanie metódy, ktorá natrénuje model na trénovacích dátach. Napíš celý riadok.",
+    "code": "faces = fetch_olivetti_faces()\n\nsvc = SVC(kernel='linear')\n\nX_train, X_test, y_train, y_test = train_test_split(\n    faces.data, faces.target, test_size=0.25)\n\n____\n\npreds = svc.predict(X_test)",
+    "answers": [
+      "svc.fit(X_train, y_train)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Trénuje sa metódou `fit`, ktorá dostane príznaky aj správne odpovede trénovacej množiny. Učenie na testovacích dátach by znehodnotilo vyhodnotenie. Klasifikátor potrebuje aj `y` – bez neho `fit` zlyhá. `predict` netrénuje (a berie len `X`), metóda `train` neexistuje."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Trénuje sa metódou `fit`, ktorá dostane príznaky aj správne odpovede **trénovacej** množiny. Učenie na testovacích dátach by znehodnotilo vyhodnotenie; `predict` netrénuje a berie len `X`."
   },
   {
     "id": "t2-q47",
@@ -987,31 +803,12 @@
     "week": 2,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň volanie metódy, ktorá z natrénovaného modelu získa predikcie pre testovaciu množinu.",
-    "code": "X, y = datasets.make_classification(n_samples=1000, n_features=3, n_redundant=0)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\n\ndtc = DecisionTreeClassifier()\ndtc.fit(X_train, y_train)\ny_predict = ________",
-    "options": [
-      {
-        "text": "`dtc.predict(X_test)`",
-        "correct": true
-      },
-      {
-        "text": "`dtc.predict(X_test, y_test)`",
-        "correct": false
-      },
-      {
-        "text": "`dtc.predict(X_train)`",
-        "correct": false
-      },
-      {
-        "text": "`dtc.fit(X_test)`",
-        "correct": false
-      },
-      {
-        "text": "`dtc.score(X_test, y_test)`",
-        "correct": false
-      }
+    "text": "Doplň volanie metódy, ktorá z natrénovaného modelu získa predikcie pre testovaciu množinu (len časť za `=`).",
+    "code": "X, y = datasets.make_classification(n_samples=1000, n_features=3, n_redundant=0)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\n\ndtc = DecisionTreeClassifier()\ndtc.fit(X_train, y_train)\ny_predict = ____",
+    "answers": [
+      "dtc.predict(X_test)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `predict` dostane **len** príznaky – správne odpovede model pri predikcii vidieť nesmie (`y_test` ako druhý argument volanie zhodí chybou). `predict(X_train)` by predikoval trénovacie, nie testovacie vzorky. `fit` trénuje a `score` vráti jedno číslo (presnosť), nie predikcie."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `predict` dostane **len** príznaky testovacej množiny – správne odpovede model pri predikcii vidieť nesmie. `fit` trénuje a `score` vráti jedno číslo (presnosť), nie predikcie."
   },
   {
     "id": "t2-q48",
@@ -1289,31 +1086,13 @@
     "week": 3,
     "type": "practical",
     "source": "quizlet",
-    "text": "Rozdeľ dáta na trénovaciu (75 %) a testovaciu (25 %) množinu s `random_state=7`.",
-    "code": "X, y = datasets.make_classification(1000, random_state=500)\n\n________\n\nrf = RandomForestClassifier(random_state=100)\nrf.fit(X_train, y_train)\ny_predict = rf.predict(X_test)\n\nprint(\"Accuracy:\\t\", accuracy_score(y_test, y_predict))",
-    "options": [
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=7)`",
-        "correct": true
-      },
-      {
-        "text": "`X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.25, random_state=7)`",
-        "correct": false
-      },
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.75, random_state=7)`",
-        "correct": false
-      },
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=25, random_state=7)`",
-        "correct": false
-      },
-      {
-        "text": "`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=500)`",
-        "correct": false
-      }
+    "text": "Rozdeľ dáta na trénovaciu (75 %) a testovaciu (25 %) množinu s `random_state=7`. Napíš celý riadok s argumentmi v poradí `X, y, test_size, random_state`.",
+    "code": "X, y = datasets.make_classification(1000, random_state=500)\n\n____\n\nrf = RandomForestClassifier(random_state=100)\nrf.fit(X_train, y_train)\ny_predict = rf.predict(X_test)\n\nprint(\"Accuracy:\\t\", accuracy_score(y_test, y_predict))",
+    "answers": [
+      "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=7)",
+      "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=.25, random_state=7)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. `train_test_split` vracia poradie `X_train, X_test, y_train, y_test` – pri inom poradí premenných by sa do `y_train` dostali testovacie príznaky. `test_size=0.25` je podiel testu; `0.75` by pomer otočilo a celé číslo `25` znamená 25 vzoriek, nie 25 %. `random_state=500` patrí generovaniu dát, zadanie chce 7."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `train_test_split` vracia poradie `X_train, X_test, y_train, y_test` – pri inom poradí premenných by sa do `y_train` dostali testovacie príznaky. `test_size=0.25` je podiel testu. `random_state=500` patrí generovaniu dát, zadanie chce 7."
   },
   {
     "id": "t2-q59",
@@ -1321,31 +1100,12 @@
     "week": 3,
     "type": "practical",
     "source": "quizlet",
-    "text": "Doplň inicializáciu klasifikátora Random Forest s `random_state=100`.",
-    "code": "X, y = datasets.make_classification(1000, random_state=500)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=7)\n\n________\nrf.fit(X_train, y_train)\ny_predict = rf.predict(X_test)\n\nprint(\"Accuracy:\\t\", accuracy_score(y_test, y_predict))",
-    "options": [
-      {
-        "text": "`rf = RandomForestClassifier(random_state=100)`",
-        "correct": true
-      },
-      {
-        "text": "`rf = RandomForestClassifier(100)`",
-        "correct": false
-      },
-      {
-        "text": "`rf = RandomForestRegressor(random_state=100)`",
-        "correct": false
-      },
-      {
-        "text": "`rf = RandomForest(random_state=100)`",
-        "correct": false
-      },
-      {
-        "text": "`RandomForestClassifier(random_state=100)`",
-        "correct": false
-      }
+    "text": "Doplň inicializáciu klasifikátora Random Forest s `random_state=100` (premenná `rf`). Napíš celý riadok.",
+    "code": "X, y = datasets.make_classification(1000, random_state=500)\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=7)\n\n____\nrf.fit(X_train, y_train)\ny_predict = rf.predict(X_test)\n\nprint(\"Accuracy:\\t\", accuracy_score(y_test, y_predict))",
+    "answers": [
+      "rf = RandomForestClassifier(random_state=100)"
     ],
-    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu); nesprávne možnosti sú doplnené. Prvý pozičný argument lesa je `n_estimators`, takže `RandomForestClassifier(100)` nastaví počet stromov, nie `random_state`. `RandomForestRegressor` je model pre regresiu, trieda `RandomForest` neexistuje. Bez priradenia do `rf` by `rf.fit` skončil `NameError`."
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). `random_state` treba zadať menom: prvý pozičný argument lesa je `n_estimators`, takže `RandomForestClassifier(100)` by nastavilo počet stromov. `RandomForestRegressor` je model pre regresiu."
   },
   {
     "id": "t2-q60",
@@ -1539,85 +1299,5 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Vzdialenosť sa meria v priestore príznakov, napr. euklidovská alebo Manhattan. K hovorí len to, koľko najbližších susedov sa berie do úvahy."
-  },
-  {
-    "id": "t2-q101",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import triedy pre klasifikátor SVM. Napíš celý riadok.",
-    "code": "____\n\nsvc = SVC(kernel='linear')\nsvc.fit(X_train, y_train)",
-    "answers": [
-      "from sklearn.svm import SVC"
-    ],
-    "explanation": "Klasifikátor podporných vektorov je trieda `SVC` v module `sklearn.svm` (regresná verzia je `SVR`)."
-  },
-  {
-    "id": "t2-q102",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import rozhodovacieho stromu. Napíš celý riadok.",
-    "code": "____\n\ndtc = DecisionTreeClassifier()\ndtc.fit(X_train, y_train)",
-    "answers": [
-      "from sklearn.tree import DecisionTreeClassifier"
-    ],
-    "explanation": "Rozhodovací strom na klasifikáciu je `DecisionTreeClassifier` z modulu `sklearn.tree`."
-  },
-  {
-    "id": "t2-q103",
-    "topicId": "t2-klasifikacia",
-    "week": 3,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov modulu, z ktorého sa importuje náhodný les.",
-    "code": "from sklearn.____ import RandomForestClassifier",
-    "answers": [
-      "ensemble",
-      "sklearn.ensemble"
-    ],
-    "explanation": "Náhodný les je súbor (ensemble) stromov, preto je v module `sklearn.ensemble`: `from sklearn.ensemble import RandomForestClassifier`."
-  },
-  {
-    "id": "t2-q104",
-    "topicId": "t2-klasifikacia",
-    "week": 3,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň názov metódy, ktorá vráti predpovedané triedy pre testovacie dáta.",
-    "code": "rf = RandomForestClassifier()\nrf.fit(X_train, y_train)\ny_predict = rf.____(X_test)",
-    "answers": [
-      "predict"
-    ],
-    "explanation": "Po `fit` (učenie) sa triedy nových vzoriek získajú metódou `predict`. Výsledok sa potom porovná so skutočnými `y_test`, napr. cez `accuracy_score`."
-  },
-  {
-    "id": "t2-q105",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň hodnotu parametra `kernel` pre lineárne SVM (bez úvodzoviek).",
-    "code": "svc = SVC(kernel='____')",
-    "answers": [
-      "linear",
-      "'linear'"
-    ],
-    "explanation": "Lineárne SVM sa vytvorí ako `SVC(kernel='linear')`. Ďalšie jadrá z cvičení sú `'rbf'` (predvolené) a `'poly'`."
-  },
-  {
-    "id": "t2-q106",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "practical",
-    "source": "moodle",
-    "text": "Doplň import funkcie na výpočet presnosti klasifikácie. Napíš celý riadok.",
-    "code": "____\n\nprint(\"Accuracy:\", accuracy_score(y_test, y_predict))",
-    "answers": [
-      "from sklearn.metrics import accuracy_score"
-    ],
-    "explanation": "Metriky sú v module `sklearn.metrics`; presnosť = podiel správne klasifikovaných vzoriek počíta `accuracy_score(y_true, y_pred)`."
   }
 ]

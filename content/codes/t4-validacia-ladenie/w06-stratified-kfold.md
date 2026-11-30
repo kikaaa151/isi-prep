@@ -16,7 +16,7 @@
     - `scores.append(score)` – uložíme,
     - `ho_score = pipe_svc.score(X_test, y_test)` – ten istý model ešte vyskúšame na odloženom teste, len na porovnanie,
     - `np.bincount(y_train[train])` – koľko vzoriek má každá trieda; vo všetkých kolách takmer rovnako – to je tá stratifikácia.
-7. `np.mean(scores)` a `np.std(scores)` – priemer a rozptyl piatich skóre: `0.658 +/- ...`. Priemer je spoľahlivejší odhad než jedno číslo z hold-outu.
+7. `np.mean(scores)` a `np.std(scores)` – priemer a smerodajná odchýlka piatich skóre: `0.658 +/- ...`. Priemer je spoľahlivejší odhad než jedno číslo z hold-outu.
 
 ### Ako si to zapamätať
 

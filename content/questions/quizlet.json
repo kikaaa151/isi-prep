@@ -864,33 +864,6 @@
     "explanation": "Label encoding priradí kategóriám čísla 0, 1, 2…, čím im vnúti poradie a vzdialenosti, ktoré pri nominálnych kategóriách neexistujú (červená < zelená < modrá). One-hot kódovanie tento falošný vzťah nevytvára."
   },
   {
-    "id": "qz-33",
-    "topicId": "t3-predspracovanie",
-    "week": null,
-    "type": "theory",
-    "source": "quizlet",
-    "text": "Aký je hlavný účel škálovania dát v strojovom učení?",
-    "options": [
-      {
-        "text": "Zníženie časovej zložitosti algoritmov",
-        "correct": false
-      },
-      {
-        "text": "Zabezpečenie, aby boli rôzne vlastnosti na podobnej škále",
-        "correct": true
-      },
-      {
-        "text": "Prevod všetkých vlastností na binárne hodnoty",
-        "correct": false
-      },
-      {
-        "text": "Identifikácia a odstránenie odľahlých hodnôt",
-        "correct": false
-      }
-    ],
-    "explanation": "Škálovanie dostane príznaky na podobnú škálu, aby príznak s veľkými hodnotami nedominoval. Časovú zložitosť neznižuje, na binárne hodnoty nič neprevádza a odľahlé hodnoty neodstraňuje. (Tá istá otázka sa v kartičkách opakuje.)"
-  },
-  {
     "id": "qz-34",
     "topicId": "t3-predspracovanie",
     "week": null,
@@ -1514,60 +1487,6 @@
       }
     ],
     "explanation": "Pažravé vyhľadávanie ide priamo za heuristikou, takže riešenie obvykle nájde rýchlejšie než UCS, ktoré rovnomerne rozširuje všetky lacné cesty. Optimálne nie je ani s konzistentnou heuristikou – tá zaručuje optimalitu A*."
-  },
-  {
-    "id": "qz-57",
-    "topicId": "t6-vyhladavanie",
-    "week": null,
-    "type": "theory",
-    "source": "quizlet",
-    "text": "Ktoré z týchto algoritmov využívajú heuristickú informáciu pri hľadaní cesty v grafovej štruktúre?",
-    "options": [
-      {
-        "text": "Vyhľadávanie do šírky (BFS algoritmus)",
-        "correct": false
-      },
-      {
-        "text": "Vyhľadávanie s uniformnými váhami (UCS algoritmus)",
-        "correct": false
-      },
-      {
-        "text": "A* vyhľadávanie",
-        "correct": true
-      },
-      {
-        "text": "Hladový algoritmus (greedy algoritmus)",
-        "correct": true
-      }
-    ],
-    "explanation": "Heuristiku h(n) používajú informované algoritmy: A* (f = g + h) a pažravé vyhľadávanie (iba h). BFS a UCS sú neinformované. (Tá istá otázka sa v kartičkách opakuje.)"
-  },
-  {
-    "id": "qz-58",
-    "topicId": "t8-lokalne-vyhladavanie",
-    "week": null,
-    "type": "theory",
-    "source": "quizlet",
-    "text": "Ktoré z týchto algoritmov sa používajú pri identifikačných problémoch s ohraničeniami?",
-    "options": [
-      {
-        "text": "Hill Climbing",
-        "correct": true
-      },
-      {
-        "text": "Genetický algoritmus",
-        "correct": true
-      },
-      {
-        "text": "A* vyhľadávanie",
-        "correct": false
-      },
-      {
-        "text": "Simulované žíhanie",
-        "correct": true
-      }
-    ],
-    "explanation": "Hill climbing, genetický algoritmus a simulované žíhanie sú lokálne vyhľadávania nad úplnými priradeniami – vhodné pre identifikačné problémy s ohraničeniami. A* hľadá cestu. (Tá istá otázka sa v kartičkách opakuje.)"
   },
   {
     "id": "qz-59",
@@ -2324,7 +2243,7 @@
         "correct": false
       }
     ],
-    "explanation": "Normalizácia prevedie vlastnosti na rovnaký rozsah (typicky [0, 1]), aby sa dali porovnávať a žiadna nedominovala len preto, že má väčšie čísla. Hodnoty ostávajú spojité, nie binárne, a odľahlé hodnoty normalizácia nehľadá. Kartička zo sady „ISI – oprava“ na Quizlete – variant kartičky `qz-33` s inými možnosťami."
+    "explanation": "Normalizácia prevedie vlastnosti na rovnaký rozsah (typicky [0, 1]), aby sa dali porovnávať a žiadna nedominovala len preto, že má väčšie čísla. Hodnoty ostávajú spojité, nie binárne, a odľahlé hodnoty normalizácia nehľadá. Kartička zo sady „ISI – oprava“ na Quizlete – variant kartičky `qz-19` s inými možnosťami."
   },
   {
     "id": "qz-87",

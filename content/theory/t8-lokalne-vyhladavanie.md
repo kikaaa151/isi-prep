@@ -298,7 +298,7 @@ Príklad `(0, 0, 0, 0)`: `h1 = 6`, `h2 = 2`, skutočný najmenší počet ťahov
 - **Pažravý (greedy) algoritmus** sa v každom kroku rozhoduje podľa **lokálne najlepšej** voľby; je často rýchlejší než algoritmy pracujúce s celým stavovým priestorom, ale nenájde vždy globálne optimum. Greedy best-first search zanedbáva skutočnú cenu zo štartu do aktuálneho stavu (`g`) a riadi sa iba heuristikou `h`.
 - Hill climbing je pažravé lokálne vyhľadávanie; simulované žíhanie pažravé **nie je** (prijíma aj horšie ťahy). A* a UCS počítajú s cenou `g`, takže sa medzi greedy algoritmy neradia.
 
-> **Na teste:** v starších testových otázkach sa pri heuristických algoritmoch uznáva „sú rýchlejšie v porovnaní s analytickými riešeniami“ a „sú kompletné, no nie optimálne“. Presnejšie: úplnosť závisí od konkrétneho algoritmu (hill climbing úplný nie je).
+> **Na teste:** kartička o heuristických algoritmoch má podľa novšej sady „ISI – oprava“ správnu len možnosť „rýchlejšie v porovnaní s analytickými riešeniami“; podrobnosti sú v téme Vyhľadávanie (Heuristické algoritmy všeobecne). „Kompletné, no nie optimálne“ všeobecne neplatí – napr. hill climbing úplný nie je.
 
 ## Na čo sa ktorý algoritmus hodí
 
