@@ -36,6 +36,8 @@ MAX_QUESTION_CODE_LINES = 25
 MAX_SPEED_CODE_LINES = 8
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 SUMMARY_HEADING = re.compile(r"^##\s+r[ýy]chle\s+zhrnutie\s*$", re.IGNORECASE)
+# Optional `## Ťahák: …` section of a theory file: the per-algorithm cheat sheet shown on the page "Algoritmy".
+CHEAT_HEADING = re.compile(r"^##\s+ťahák:\s", re.IGNORECASE)
 BANNED_OPTIONS = re.compile(r"^(všetky|vsetky|žiadna|ziadna|žiadne|ziadne)\s+(z\s+)?(uveden|vyššie|vyssie)", re.IGNORECASE)
 
 
@@ -285,6 +287,9 @@ def build_theory(content, topics, rep):
         topic["theoryHtml"] = body
         topic["toc"] = [h for h in headings if h["level"] in (2, 3)]
         topic["sections"] = split_sections(body, topic["title"])
+        cheat = extract_section(text, CHEAT_HEADING)
+        if cheat:
+            topic["cheatHtml"] = decorate_html(render_markdown(cheat))[0]
         summary = extract_section(text, SUMMARY_HEADING)
         if not summary:
             rep.warn(path, "section `## Rýchle zhrnutie` is missing or empty")

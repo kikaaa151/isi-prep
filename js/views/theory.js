@@ -77,7 +77,9 @@
           h('label', { for: 'theory-search' }, 'Hľadať v celej teórii'),
           input),
         results),
-      h('div', { class: 'actions' }, ui.link('Ťahák – rýchle zhrnutie všetkých tém', '#/teoria/tahak', 'primary')),
+      h('div', { class: 'actions' },
+        ui.link('Algoritmy – každý na pár riadkov', '#/teoria/algoritmy', 'primary'),
+        ui.link('Ťahák – rýchle zhrnutie všetkých tém', '#/teoria/tahak', 'primary')),
       h('ol', { class: 'topic-list' }, data.topics.map(function (topic) {
         const counts = topicCounts(topic);
         const read = !!store.state.theoryRead[topic.id];
@@ -173,9 +175,34 @@
     return null;
   }
 
+  // ---------------------------------------------------------------- algorithms
+
+  // The `## Ťahák: …` sections of the theory files on one page.
+  function renderAlgorithms(ctx) {
+    const topics = ISI.data.topics.filter(function (topic) { return topic.cheatHtml; });
+    ctx.container.appendChild(h('div', { class: 'page cram' },
+      h('header', { class: 'page-head' },
+        h('p', { class: 'crumbs no-print' }, h('a', { href: '#/teoria' }, 'Teória'), ' / Algoritmy'),
+        h('h1', null, 'Algoritmy v skratke'),
+        h('p', { class: 'lead no-print' },
+          'Každý algoritmus na pár riadkov: čo robí, akú heuristiku používa, čo zaručuje a ako ho spoznáš v kóde.'),
+        h('div', { class: 'actions no-print' },
+          ui.button('Vytlačiť', function () { window.print(); }, 'primary'),
+          ui.link('Precvičiť úlohy zo zápočtu', '#/otazky?source=zapocet', 'default'))),
+      topics.length ? topics.map(function (topic) {
+        return h('section', { class: 'card theory' },
+          h('h2', null, h('span', { class: 'topic-number' }, topic.short), ' ',
+            h('a', { href: '#/teoria/' + topic.id }, topic.title)),
+          ui.article(topic.cheatHtml));
+      }) : ui.emptyState('Ťaháky k algoritmom zatiaľ nie sú', null, ui.link('Späť na teóriu', '#/teoria', 'primary'))));
+    ui.rememberStudy('/teoria/algoritmy', 'Algoritmy v skratke');
+    return null;
+  }
+
   ISI.views.theory = function (ctx) {
     const first = ctx.parts[0];
     if (!first) return renderIndex(ctx);
+    if (first === 'algoritmy') return renderAlgorithms(ctx);
     if (first === 'tahak') return renderCram(ctx);
     const topic = ISI.data.topicById[first];
     if (!topic) {
