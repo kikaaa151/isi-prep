@@ -14,6 +14,7 @@
     { id: 'test', label: 'Test', view: 'test' },
     { id: 'otazky', label: 'Otázky', view: 'practice' },
     { id: 'teoria', label: 'Teória', view: 'theory' },
+    { id: 'algoritmy', label: 'Algoritmy', view: 'algorithms' },
     { id: 'kody', label: 'Kódy', view: 'codes' },
     { id: 'tyzdne', label: 'Týždne', view: 'weeks' },
     { id: 'nastavenia', label: 'Nastavenia', view: 'settings' }

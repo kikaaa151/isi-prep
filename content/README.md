@@ -28,7 +28,7 @@ One Markdown file per topic: the summarised theory a student must know for the t
 - End with a `## Rýchle zhrnutie` section: 8–15 one-line bullets to re-read right before the test.
 - Optional `## Ťahák: algoritmy v skratke` section (t6–t8): one `###` per algorithm with 5–6 bullets (what it
   does, the frontier / heuristic, guarantees, how to recognise it in the exercise code). The app collects these
-  sections on the page "Algoritmy" (`#/teoria/algoritmy`).
+  sections on the page "Algoritmy" (menu item, `#/algoritmy`).
 
 ## `weeks/wNN.md` (`w01` … `w10`)
 

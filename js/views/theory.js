@@ -78,7 +78,7 @@
           input),
         results),
       h('div', { class: 'actions' },
-        ui.link('Algoritmy – každý na pár riadkov', '#/teoria/algoritmy', 'primary'),
+        ui.link('Algoritmy – každý na pár riadkov', '#/algoritmy', 'primary'),
         ui.link('Ťahák – rýchle zhrnutie všetkých tém', '#/teoria/tahak', 'primary')),
       h('ol', { class: 'topic-list' }, data.topics.map(function (topic) {
         const counts = topicCounts(topic);
@@ -195,9 +195,12 @@
             h('a', { href: '#/teoria/' + topic.id }, topic.title)),
           ui.article(topic.cheatHtml));
       }) : ui.emptyState('Ťaháky k algoritmom zatiaľ nie sú', null, ui.link('Späť na teóriu', '#/teoria', 'primary'))));
-    ui.rememberStudy('/teoria/algoritmy', 'Algoritmy v skratke');
+    ui.rememberStudy('/algoritmy', 'Algoritmy v skratke');
     return null;
   }
+
+  // The menu item "Algoritmy" (#/algoritmy); #/teoria/algoritmy shows the same page.
+  ISI.views.algorithms = renderAlgorithms;
 
   ISI.views.theory = function (ctx) {
     const first = ctx.parts[0];

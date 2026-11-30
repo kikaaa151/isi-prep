@@ -55,7 +55,7 @@
         h('div', { class: 'continue-foot' },
           h('a', { href: '#/speed' }, 'Speed mód – len fakty na zápočet', ui.icon('speed')),
           h('a', { href: '#/teoria/tahak' }, 'Ťahák ku všetkým témam', ui.icon('theory')),
-          h('a', { href: '#/teoria/algoritmy' }, 'Algoritmy v skratke', ui.icon('theory')),
+          h('a', { href: '#/algoritmy' }, 'Algoritmy v skratke', ui.icon('algorithms')),
           weak.length ? h('a', { href: '#/otazky?set=weak' }, 'Precvičiť slabé miesta (' + weak.length + ')', ui.icon('arrow')) : null)));
   }
 
