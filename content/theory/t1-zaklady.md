@@ -143,9 +143,9 @@ Matica zámen pre dve triedy (m = počet vzoriek, **m = TP + FN + FP + TN**):
 
 - **Accuracy** (presnosť klasifikácie) = (TP + TN) / m – podiel správnych predikcií.
 - **Chyba** = (FP + FN) / m = 1 − accuracy.
-- **Precision** = TP / (TP + FP) – koľko z označených pozitívnych je naozaj pozitívnych.
-- **Recall** = TP / (TP + FN) – koľko zo skutočne pozitívnych sme našli.
 - V kóde: `metrics.accuracy_score(y_true, y_pred)` alebo ručne `(y_test == y_pred).mean()`.
+- Pozor na poradie: tabuľka vyššie (ako na prednáške) začína pozitívnou triedou, `confusion_matrix` v scikit-learn začína triedou 0 a vypíše `[[TN, FP], [FN, TP]]`.
+- Precision, recall, F1 a ROC sú v téme [Validácia a ladenie](#/teoria/t4-validacia-ladenie).
 
 ## Dáta
 
@@ -277,7 +277,7 @@ Dataset číslic: `digits = datasets.load_digits()` → `digits.data.shape == (1
 - `LogisticRegression` je klasifikátor – „regression" je len názov.
 - Postup: načítanie → rozdelenie → `fit` → `predict` → vyhodnotenie na train aj test.
 - `train_test_split(X, y, test_size=0.25, random_state=33)` → `X_train, X_test, y_train, y_test`; Iris: 112 / 38.
-- Accuracy = (TP + TN) / m, m = TP + FN + FP + TN; precision = TP / (TP + FP); recall = TP / (TP + FN).
+- Accuracy = (TP + TN) / m, m = TP + FN + FP + TN; chyba = 1 − accuracy.
 - Kroky spracovania dát: čistenie, integrácia, výber, transformácia, dolovanie, ohodnotenie, reprezentácia.
 - Typy dát: nominálne (bez poradia), ordinálne (s poradím), numerické, špeciálne (obraz, zvuk, čas. rad, video).
 - Vlastnosti dát: veľký objem a dimenzionalita, riedke dáta (veľa núl), šum, outliers.

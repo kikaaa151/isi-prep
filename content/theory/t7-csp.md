@@ -1,6 +1,6 @@
 # Problémy s ohraničeniami (CSP): backtracking, MRV, LCV, forward checking
 
-Podklad: cvičenie z 9. týždňa (Sudoku – `core/board.py`, `core/solver.py`), prednášky J. Gazdu z roku 2020 „CSP 1“ a „CSP 2“ (z archívu videí 2020; z roku 2026 sú k dispozícii len prednášky k týždňom 7–8 o vyhľadávaní) a štandardné definície z Russell & Norvig (AIMA).
+Podklad: cvičenie z 9. týždňa (Sudoku – `core/board.py`, `core/solver.py`), prednášky J. Gazdu z roku 2020 „CSP 1“ a „CSP 2“ (z archívu videí 2020; z roku 2026 sú k dispozícii len prednášky k týždňom 7–9 o vyhľadávaní) a štandardné definície z Russell & Norvig (AIMA).
 
 ## Čo je CSP
 
@@ -151,6 +151,8 @@ Backtracking necháva dve voľby otvorené: **ktorú premennú** priradiť ako �
 | V kóde | `select_unassigned_mrv()` → `((r, c), domain)` | `sort_values_lcv(r, c, domain)` → zoradená doména |
 | Bez heuristiky | `find_empty()` – prvá prázdna bunka | hodnoty vzostupne 1..9 |
 
+Pomôcka na zapamätanie: pri **premennej** buď prísny – ber najobmedzenejšiu (MRV), pri **hodnote** buď veľkorysý – ber tú, ktorá ostatným najmenej obmedzí (LCV).
+
 - MRV v kóde: prejde všetky prázdne bunky, pre každú zavolá `get_domain` a zapamätá si tú s najkratšou doménou. Porovnanie je ostré (`len(domain) < len(best_domain)`), takže pri zhode vyhrá **prvá** nájdená bunka (po riadkoch). Ak je doska plná, vráti `(None, None)`.
 - Ak MRV nájde bunku s **prázdnou doménou**, vyberie ju hneď – cyklus cez hodnoty neprebehne a vetva okamžite zlyhá.
 - Pri zhode v MRV sa v teórii používa *degree heuristic* – premenná zapojená do najväčšieho počtu ohraničení s nepriradenými premennými.
@@ -282,7 +284,7 @@ def min_conflicts(csp, max_steps):
 - V každej iterácii vyberie **ľubovoľnú (náhodnú) premennú, ktorá je v konflikte**, a zmení jej hodnotu na tú z domény, ktorá porušuje **najmenej** ohraničení (zhody náhodne).
 - Je to **algoritmus lokálneho vyhľadávania** (iteratívne zlepšovanie), určený na **identifikačné problémy s ohraničeniami**.
 - Nie je úplný – môže uviaznuť na planine alebo v lokálnom minime; nepamätá si strom ani navštívené stavy.
-- Je veľmi efektívny aj pre **obrovské** priestory: problém milióna dám vyrieši priemerne asi za 50 krokov.
+- Je veľmi efektívny aj pre **obrovské** priestory: problém milióna dám vyrieši priemerne asi za 50 krokov. Slajd prednášky (CSP 2): N-dám vyrieši v **takmer konštantnom čase** pre ľubovoľné n (napr. n = 10 000 000).
 - Príklad (4 dámy, `queens = (1, 3, 0, 3)`, konflikt stĺpcov 1 a 3): pre dámu v stĺpci 3 sú počty konfliktov v riadkoch 0..3 `[1, 3, 0, 1]` → presunie sa do riadku 2 → `(1, 3, 0, 2)`, riešenie.
 
 > **Pozor:** min-conflicts **nevyberá** premennú s najväčším počtom konfliktov (vyberá ľubovoľnú konfliktnú), **nezačína** zo stavu s minimálnym počtom konfliktov (štart je náhodný) a neplatí, že je vhodný len pre malé priestory.
@@ -290,8 +292,7 @@ def min_conflicts(csp, max_steps):
 > Prednáška 2020 pripúšťa pri výbere premennej aj variant „premenná s najväčším počtom konfliktov“. Testové karty (Quizlet) však tvrdenie „vyberá premennú s najviac konfliktmi“ hodnotia ako **nesprávne** – na teste odpovedaj podľa nich: ľubovoľná (náhodná) konfliktná premenná.
 
 - Formulácia pre 4 dámy z prednášky: stavy = 4 dámy v 4 stĺpcoch (`4^4 = 256` stavov), akcia = posuň dámu v jej stĺpci, cieľ = žiadne útoky, evaluačná funkcia `h(n)` = počet útokov (konfliktov).
-- Lokálne vyhľadávanie rieši N-dám takmer v konštantnom čase aj pre `n = 10 000 000`.
-- Výnimka: problémy blízko **kritického pomeru** `R = počet ohraničení / počet premenných`. Pri malom R je problém ľahký (málo ohraničení), pri veľkom tiež (rýchlo vidno nesplniteľnosť); v úzkom pásme okolo kritického R čas výpočtu prudko vyskočí.
+- Výnimka z tejto rýchlosti (takmer konštantný čas, pozri vyššie): problémy blízko **kritického pomeru** `R = počet ohraničení / počet premenných`. Pri malom R je problém ľahký (málo ohraničení), pri veľkom tiež (rýchlo vidno nesplniteľnosť); v úzkom pásme okolo kritického R čas výpočtu prudko vyskočí.
 
 ## Typické chytáky
 

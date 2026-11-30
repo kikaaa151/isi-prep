@@ -443,5 +443,196 @@
       { "text": "Stavový priestor má 4 stavy – dve polohy krát čisté/špinavé.", "correct": false }
     ],
     "explanation": "Poloha vysávača (2) × konfigurácia špiny na dvoch miestach (2 · 2 = 4) = 8 stavov. Reflexný agent je racionálny, len keď vnem nesie všetko potrebné – vo vysávačovom svete áno, v Pacmanovi nie. S penalizáciou za pohyb je zbytočné presúvanie po vyčistení oboch miest stratou úžitku, takže ten istý agent racionálny už nie je."
+  },
+  {
+    "id": "t6-q50",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Ktoré tvrdenia o víťazstve Deep Blue nad Kasparovom (1997) sú podľa prednášky pravdivé?",
+    "options": [
+      { "text": "Bol to prielom v prehľadávaní, nie v učení.", "correct": true },
+      { "text": "Deep Blue analyzoval asi 200 miliónov pozícií za sekundu.", "correct": true },
+      { "text": "Používal min-max s alfa-beta orezávaním.", "correct": true },
+      { "text": "Deep Blue sa naučil hrať z partií šampiónov pomocou hlbokých neurónových sietí.", "correct": false },
+      { "text": "Rozhodoval pomocou Monte Carlo Tree Search a self-play.", "correct": false }
+    ],
+    "explanation": "Prednáška zdôrazňuje, že Deep Blue nebol prielom v učení, ale v prehľadávaní: tá istá schéma zásobníka a expanzie (min-max s alfa-beta orezávaním), len s obrovským výpočtovým výkonom – 200 miliónov pozícií za sekundu. Hlboké siete trénované na partiách šampiónov, MCTS a self-play patria k AlphaGo (DeepMind, 2015)."
+  },
+  {
+    "id": "t6-q51",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Prečo je podľa prednášky robot v kuchyni ťažší problém než jazykový model, ktorý napíše esej?",
+    "options": [
+      { "text": "Moravcov paradox: čo je pre človeka triviálne (chytiť pohár, prejsť izbou), je pre stroj ťažké.", "correct": true },
+      { "text": "Dáta o manipulácii s predmetmi sa nedajú stiahnuť z webu – treba ich vyrobiť robotom v reálnom čase.", "correct": true },
+      { "text": "Svet je čiastočne pozorovateľný – senzor šumí a stav treba odhadovať, nie čítať.", "correct": true },
+      { "text": "Pri robotovi chyba stojí len jeden zlý token, takže sa dá ľahko opraviť.", "correct": false },
+      { "text": "Šach bol pre stroje vyriešený až po tom, čo zvládli chytiť pohár.", "correct": false }
+    ],
+    "explanation": "Slajd uvádza šesť dôvodov: Moravcov paradox, dáta sa nedajú stiahnuť, čiastočná pozorovateľnosť, dlhý horizont (plánovanie), bezpečnosť a reálny čas, priepasť simulácia – realita. Pri fyzickej AI chyba nestojí token, ale nehodu. Moravcov paradox hovorí práve opak poslednej možnosti: šach bol vyriešený skôr než bežné ľudské pohybové zručnosti."
+  },
+  {
+    "id": "t6-q52",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Ktoré priradenia algoritmu k reálnemu použitiu uvádza prednáška?",
+    "options": [
+      { "text": "Smerovacie protokoly OSPF a IS-IS – Dijkstrov algoritmus, teda UCS.", "correct": true },
+      { "text": "Model checking (najkratší protipríklad k vlastnosti systému) – BFS.", "correct": true },
+      { "text": "Riešiče Rubikovej kocky a plánovače PDDL – IDA*, potomok iteratívneho hĺbenia, kvôli pamäti.", "correct": true },
+      { "text": "Smerovanie v sieťach – DFS, lebo spotrebuje najmenej pamäte.", "correct": false },
+      { "text": "Rozvrhovanie úloh robotov bez kolízií – BFS nad mapou.", "correct": false }
+    ],
+    "explanation": "OSPF a IS-IS počítajú najkratšie cesty Dijkstrom, čo je UCS. Model checking potrebuje najkratší protipríklad, preto BFS. IDA* (iteratívne hĺbenie s heuristikou) šetrí pamäť, preto ho používajú plánovače PDDL a riešiče Rubikovej kocky. Rozvrhovanie úloh robotov prednáška priraďuje k CSP a propagácii ohraničení; DFS nenachádza najkratšie cesty."
+  },
+  {
+    "id": "t6-q53",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Autonómne vozidlo prevedie obraz z kamery cez sémantickú segmentáciu na mriežku voľných a obsadených buniek. Ktoré tvrdenia o takej abstrakcii sú pravdivé?",
+    "options": [
+      { "text": "Do stavu patrí len to, čo mení rozhodnutie; čokoľvek navyše znásobuje stavový priestor.", "correct": true },
+      { "text": "Abstrakcia môže zlyhať, keď sa stratí podstatná informácia, napr. brzdové svetlá alebo gesto policajta.", "correct": true },
+      { "text": "Čím viac detailov (textúra, farba, tiene) stav obsahuje, tým je plánovanie vždy lepšie.", "correct": false },
+      { "text": "Úroveň abstrakcie zvolí vyhľadávací algoritmus sám počas behu.", "correct": false }
+    ],
+    "explanation": "Formuláciu cieľa aj problému (úroveň abstrakcie) robí návrhár, nie algoritmus. Pre otázku „kade prejsť“ stačí trieda objektu a geometria, textúra a farba sa zahodia. Zlyhá to, keď sa v triedach stratí niečo rozhodujúce – igelitka aj kameň sú „prekážka“, brzdové svetlá či gesto policajta zmiznú. Pravidlo: navyše znásobuje priestor, chýbajúce ho robí nesprávnym."
+  },
+  {
+    "id": "t6-q54",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Jedna operácia trvá 1 µs. Ktoré tvrdenia platia podľa tabuľky zložitosti z prednášky?",
+    "options": [
+      { "text": "Algoritmus s `n²` operáciami pri n = 1000 trvá asi 1 s.", "correct": true },
+      { "text": "Algoritmus s `2^n` operáciami pri n = 40 trvá asi 12,7 dňa.", "correct": true },
+      { "text": "Merge sort patrí do linearitmickej triedy `O(n · log n)`.", "correct": true },
+      { "text": "Bubble sort patrí do linearitmickej triedy `O(n · log n)`.", "correct": false },
+      { "text": "Binárne vyhľadávanie v utriedenom poli je lineárne `O(n)`.", "correct": false }
+    ],
+    "explanation": "1000² = 10^6 operácií po 1 µs = 1 s. 2^40 ≈ 1,1 · 10^12 µs ≈ 12,7 dňa. Merge sort a heap sort sú `O(n · log n)`, bubble sort je polynomiálny `O(n²)` a binárne vyhľadávanie logaritmické `O(log n)`. Zložitosť opisuje rast, nie absolútny čas – preto je exponenciálne prehľadávanie stromu `O(b^d)` taký problém."
+  },
+  {
+    "id": "t6-q55",
+    "topicId": "t6-vyhladavanie",
+    "week": 9,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Ktoré tvrdenia o IDA* (iterative deepening A*) sú pravdivé?",
+    "options": [
+      { "text": "Úzkym miestom A* je skôr pamäť než čas – drží všetky vygenerované uzly.", "correct": true },
+      { "text": "IDA* robí iteratívne hĺbenie, kde limitom nie je hĺbka, ale hodnota `f`.", "correct": true },
+      { "text": "Posledná iterácia IDA* expanduje tie isté uzly ako A*; predošlé iterácie sú réžia navyše.", "correct": true },
+      { "text": "IDA* začína s prahom 0 a v každej iterácii ho zvýši o 1.", "correct": false },
+      { "text": "IDA* si drží v pamäti všetky vygenerované uzly rovnako ako A*.", "correct": false }
+    ],
+    "explanation": "Prednáška 2026: A* drží všetky vygenerované uzly, preto vznikli IDA*, RBFS a SMA* (pamäť) a weighted A* (čas). IDA* začína s prahom h(štart) – pri prípustnej h je to dolná hranica ceny riešenia – a ďalší prah je najmenšie f spomedzi orezaných uzlov, nie +1. IDA* drží len aktuálnu cestu (pamäť ako DFS), za to opakuje prácu: každá iterácia začína od koreňa a až posledná expanduje tie isté uzly ako A*. RBFS a SMA* prednášajúci v roku 2026 vynechal (netreba)."
+  },
+  {
+    "id": "t6-q56",
+    "topicId": "t6-vyhladavanie",
+    "week": 9,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Weighted A* zámerne nadhodnotí heuristiku faktorom `w` (`f = g + w · h`). Čo platí?",
+    "options": [
+      { "text": "Nájdené riešenie je najviac `w`-krát drahšie než optimum: `C ≤ w · C*`.", "correct": true },
+      { "text": "Pri `w = 1` je to obyčajný A*, s rastúcim `w` sa správanie blíži ku greedy.", "correct": true },
+      { "text": "Vymieňa optimalitu za rýchlosť – riešenie nájde rádovo rýchlejšie.", "correct": true },
+      { "text": "Pri každom `w` zostáva optimálny, lebo `g` sa nemení.", "correct": false },
+      { "text": "Je to slepý odhad bez akejkoľvek záruky kvality riešenia.", "correct": false }
+    ],
+    "explanation": "Nadhodnotená heuristika nie je prípustná, takže optimalita sa stráca, ale strata je ohraničená: C ≤ w · C* (ohraničene suboptimálne hľadanie). Zložka h v súčte prevládne nad g, preto sa s rastúcim w algoritmus blíži ku greedy; w = 1 je obyčajný A*. Anytime plánovače (ARA*) začnú s vysokým w a postupne ho znižujú."
+  },
+  {
+    "id": "t6-q57",
+    "topicId": "t6-vyhladavanie",
+    "week": 9,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Triedenie palaciniek ako vyhľadávací problém: akcia obráti vrchných `k` palaciniek a jej cena je počet prehodených palaciniek. Čo platí?",
+    "options": [
+      { "text": "BFS nenájde optimum, lebo ceny akcií nie sú jednotkové.", "correct": true },
+      { "text": "Ku každej hrane existuje opačná, preto má strom hľadania veľa cyklov a je nekonečný.", "correct": true },
+      { "text": "Pre 4 palacinky má stavový priestor 24 stavov.", "correct": true },
+      { "text": "Hľadáme riešenie s najmenším počtom ťahov, nie s najmenším počtom prehodených palaciniek.", "correct": false },
+      { "text": "Stavový priestor je neorientovaný strom bez cyklov.", "correct": false }
+    ],
+    "explanation": "Stav je poradie palaciniek, takže stavov je n! (pre n = 4 je to 24, pre n = 10 už 3 628 800). Ceny hrán sú 2, 3 alebo 4, preto najmenej ťahov nemusí znamenať najlacnejšie riešenie – BFS optimum nezaručí, treba UCS alebo A*. To isté obrátenie stav vráti späť, takže graf je plný cyklov a strom hľadania je bez evidencie stavov nekonečný."
+  },
+  {
+    "id": "t6-q58",
+    "topicId": "t6-vyhladavanie",
+    "week": 9,
+    "type": "theory",
+    "source": "lecture",
+    "text": "A* s prípustnou, ale nekonzistentnou heuristikou pri GRAPH-SEARCH vráti suboptimálnu cestu. Ktoré tvrdenia sú pravdivé?",
+    "options": [
+      { "text": "Prípustnosť hovorí o vzťahu odhadu k cieľu, nie o vzťahu medzi uzlom a jeho priamym nasledovníkom.", "correct": true },
+      { "text": "Pomôže vyžadovať konzistentnú heuristiku – pri prvej expanzii je potom `g` už optimálne.", "correct": true },
+      { "text": "Pomôže povoliť znovuotvorenie uzla, ak sa k uzavretému stavu nájde lacnejšia cesta – stojí to však prácu navyše.", "correct": true },
+      { "text": "Chyba je v closed sete – GRAPH-SEARCH je pri A* vždy nesprávny.", "correct": false },
+      { "text": "Stačí testovať cieľ už pri generovaní uzla.", "correct": false }
+    ],
+    "explanation": "Pri nekonzistentnej h sa stav môže uzavrieť s horším g a lacnejšia cesta k nemu sa neskôr zahodí. Prednáška uvádza dve opravy: A – konzistentná heuristika (v praxi, lebo heuristiky z relaxácie sú takmer vždy konzistentné), B – znovuotvorenie uzavretého uzla (funguje vždy, ale stojí prácu). S konzistentnou h je GRAPH-SEARCH optimálny. Test cieľa pri generovaní by optimalitu ešte zhoršil – A* testuje cieľ až pri výbere zo zásobníka."
+  },
+  {
+    "id": "t6-q59",
+    "topicId": "t6-vyhladavanie",
+    "week": 9,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Ktoré tvrdenia o návrhu a kvalite heuristík (podľa prednášky 2026) sú pravdivé?",
+    "options": [
+      { "text": "Dobrá heuristika je informatívna a lacná – tieto dve požiadavky si navzájom odporujú.", "correct": true },
+      { "text": "Ak výpočet heuristiky trvá dlhšie, než koľko ušetrí expanzií, nemá zmysel.", "correct": true },
+      { "text": "Čím bližšie je efektívny vetviaci faktor `b*` k 1, tým lepšia heuristika.", "correct": true },
+      { "text": "Existuje univerzálna heuristika, ktorá je najlepšia pre všetky problémy.", "correct": false },
+      { "text": "Čím viac obmedzení z problému odstránime, tým silnejšia je heuristika z relaxácie.", "correct": false }
+    ],
+    "explanation": "Heuristika je špecifická pre problém – univerzálna neexistuje. Informatívnejší odhad ušetrí expanzie, ale môže byť drahý; heuristika sa spravidla počíta v konštantnom čase zo stavu. Efektívny vetviaci faktor b* je vetviaci faktor rovnomerného stromu s rovnakým počtom uzlov – na osmičke pri d = 12 je pre Manhattan asi 1,26, bez heuristiky okolo 3. Naopak: čím menej obmedzení odstránime, tým silnejšia heuristika (Manhattan odstráni jedno, misplaced tiles dve), ale tým ťažšie sa relaxovaný problém rieši."
+  },
+  {
+    "id": "t6-q60",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "lecture",
+    "text": "Ktoré tvrdenia o typoch agentov (podľa Russell & Norvig) sú pravdivé?",
+    "options": [
+      { "text": "Termostat, ktorý zapne kúrenie pod nastavenou teplotou, je jednoduchý reflexný agent.", "correct": true },
+      { "text": "Učiaci sa agent je nadstavba nad ktorýmkoľvek typom; má výkonný prvok, kritiku, učiaci prvok a generátor problémov.", "correct": true },
+      { "text": "Úžitkový agent vie porovnať, ktorá z ciest do cieľa je lepšia, napr. podľa času, mýta a premávky.", "correct": true },
+      { "text": "Kritika (critic) v učiacom sa agentovi navrhuje nové prieskumné akcie.", "correct": false },
+      { "text": "Jednoduchý reflexný agent si pamätá históriu vnemov, preto zvládne čiastočne pozorovateľné prostredie.", "correct": false }
+    ],
+    "explanation": "Jednoduchý reflexný agent reaguje len na aktuálny vnem pravidlami „ak – tak“ a nemá pamäť; čiastočne pozorovateľné prostredie zvládne až reflexný agent s modelom. Úžitkový agent priraďuje stavom mieru užitočnosti, takže porovná aj rôzne cesty do cieľa. Učiaci sa agent: výkonný prvok koná, kritika hodnotí, ako dobre koná, učiaci prvok podľa nej zlepšuje výkonný prvok a nové prieskumné akcie navrhuje generátor problémov – nie kritika."
+  },
+  {
+    "id": "t6-q61",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "theory",
+    "source": "generated",
+    "text": "Ktoré tvrdenia o racionalite agenta sú pravdivé?",
+    "options": [
+      { "text": "Racionalita je vlastnosť správania – racionálny môže byť agent ktoréhokoľvek typu.", "correct": true },
+      { "text": "Ohraničená racionalita (Herbert Simon) znamená konať „dosť dobre“ v rámci obmedzeného času a výpočtového výkonu.", "correct": true },
+      { "text": "Racionálny agent musí vopred poznať skutočné dôsledky svojich akcií vrátane budúcnosti.", "correct": false },
+      { "text": "Racionálny agent je šiesty typ agenta vedľa reflexného, s modelom, cieľového, úžitkového a učiaceho sa.", "correct": false },
+      { "text": "Agent, ktorý sa spolieha len na znalosti od návrhára, je autonómny.", "correct": false }
+    ],
+    "explanation": "Typy agentov opisujú, ako je agent postavený; racionalita hovorí, či koná správne – maximalizuje očakávaný výkon podľa toho, čo vie. Poznať skutočné dôsledky vrátane budúcnosti by mohol len vševedúci agent, ktorý neexistuje. Dokonalá racionalita je často nedosiahnuteľná, preto ohraničená racionalita. Autonómny agent sa učí z vlastnej skúsenosti; ten, čo sa spolieha len na návrhára, je neautonómny (AIMA, kap. 2)."
   }
 ]

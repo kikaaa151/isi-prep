@@ -87,7 +87,8 @@ year's codes, `quizlet-flashcards.json`). If it is missing and the task needs th
   themselves – never type their credentials). The lecture PDFs are password-protected; ask the user for the
   password, do not try to bypass it.
 - Teams: `General.zip` of the ISI team (codes of exercises 1–9, some `_sol` solutions, books).
-- Quizlet: https://quizlet.com/990572431/isi-flash-cards/ (81 exam flashcards), plus
+- Quizlet: https://quizlet.com/990572431/isi-flash-cards/ (81 exam flashcards = `qz-01`–`qz-81`; the three repeated
+  cards `qz-33`, `qz-57`, `qz-58` were removed as duplicates of `qz-19`, `qz-25`, `qz-27`), plus
   https://quizlet.com/1127209113/isi-skuska-2024/ (subset of the 81) and
   https://quizlet.com/1086474347/isi-zapocet-202526/ (56 cards for weeks 2–5: code fill-ins, theory fill-ins and multiple choice; all 55 non-empty cards are
   questions with `"source": "quizlet"` in t2–t5, the code fill-ins are fill-in questions, the theory fill-ins are converted to multiple choice).

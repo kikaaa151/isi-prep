@@ -230,58 +230,10 @@ Všetky majú v scikit-learn rovnaké rozhranie: `model.fit(X_train, y_train)` �
 
 ## Hodnotenie modelov
 
-- **Generalizácia** = schopnosť modelu robiť správne predikcie na nevidených dátach. Hodnotiť model na dátach, na
-  ktorých sa učil, je ako dať študentovi na skúške tie isté otázky – výsledok je **príliš optimistický**.
-- **Trénovacia / testovacia množina** (napr. 75 % / 25 %): z trénovacej sa model učí, testovacia je len na finálne
-  vyhodnotenie. Dáta sa pred rozdelením **zamiešajú**; pri nevyvážených triedach sa delí **stratifikovane**
-  (`stratify=y` – zachová pomer tried).
-- **Zlaté pravidlo**: testovacia množina sa nesmie použiť pri učení ani pri ladení modelu, inak nastáva **únik
-  informácie (data leakage)** a odhad je skreslený.
+Celé hodnotenie modelov – generalizácia, trénovacia / validačná / testovacia množina, matica zámen a metriky, podtrénovanie a pretrénovanie, parametre vs. hyperparametre – je na jednom mieste v téme [Validácia a ladenie](#/teoria/t4-validacia-ladenie).
 
-| Množina | Na čo slúži | Otázka |
-|---|---|---|
-| **trénovacia** (napr. 60 %) | model sa učí – nastavuje parametre | „Čo sa model naučil?" |
-| **validačná** (20 %) | výber najlepšieho modelu a nastavení (hyperparametrov) | „Ktorý model zvoliť?" |
-| **testovacia** (20 %) | použije sa **raz, na konci** – nezávislý odhad kvality | „Ako dobre bude fungovať?" |
-
-Ak model vyberáme podľa výsledku na teste, test sa stáva súčasťou učenia a jeho výsledok je príliš optimistický.
-
-### Matica zámen a metriky
-
-| | predikcia 0 | predikcia 1 |
-|---|---|---|
-| **skutočná 0** | TN (správne) | FP (falošný poplach) |
-| **skutočná 1** | FN (prehliadnuté) | TP (správne) |
-
-- **Accuracy** = (TP + TN) / všetky – podiel správnych predikcií.
-- **Precision** = TP / (TP + FP) – koľko z označených pozitívnych je naozaj pozitívnych.
-- **Recall** = TP / (TP + FN) – koľko zo skutočne pozitívnych sme našli.
-
-> Pozor na accuracy pri nevyvážených triedach: ak má 99 % pacientov negatívny test, model „vždy negatívny" dosiahne
-> 99 % accuracy a pritom nenájde ani jedného chorého (recall = 0).
-
-## Underfitting a overfitting
-
-| | Underfitting (podtrénovanie) | Dobrý model | Overfitting (pretrénovanie) |
-|---|---|---|---|
-| Model | príliš jednoduchý | tak akurát | príliš zložitý |
-| Čo zachytí | ani trend | trend áno, šum nie | **naučí sa aj šum** |
-| Chyba | vysoká všade | nízka všade | train výborný, test slabý |
-| Príklad | train 63 %, test 61 % | train 91 %, test 88 % | train 100 %, test 71 % |
-
-- Nerozhoduje len výška presnosti, ale aj **rozdiel medzi train a test** (veľký rozdiel = overfitting).
-- Čo zvyšuje zložitosť: väčšie `max_depth` stromu, väčšie `C` a `gamma` pri SVM, **menšie** `k` pri KNN.
-
-### Parametre vs. hyperparametre
-
-| | Parametre | Hyperparametre |
-|---|---|---|
-| Kto ich nastaví | model sám z dát počas `fit()` | my, **pred učením** |
-| Príklad | pravidlá v uzloch stromu, váhy SVM | `max_depth`, `C`, `kernel`, `n_neighbors` |
-| Úloha | to, čo sa model naučil | riadia zložitosť modelu |
-
-Ladenie hyperparametrov bez použitia testovacích dát: `train_test_split` (validačná časť), krížová validácia,
-vnorená krížová validácia.
+- Pre klasifikátory z tejto témy si zapamätaj, čo ich robí zložitejšími a náchylnejšími na pretrénovanie: väčšie `max_depth` stromu, väčšie `C` a `gamma` pri SVM, **menšie** `k` pri KNN.
+- Parametre (pravidlá v uzloch stromu, váhy SVM) sa model naučí vo `fit()`; hyperparametre (`max_depth`, `C`, `kernel`, `n_neighbors`) nastavujeme my pred učením.
 
 ## Regresia so SVR (cvičenie 3)
 
@@ -331,7 +283,6 @@ X_test = scaler.transform(X_test)         # na teste iba transform!
 - KNN = lenivý, instance-based; malé k → overfitting, veľké k → underfitting; všetky premenné rovnako dôležité; trpí kliatbou dimenzionality.
 - Kliatba dimenzionality: N_features >> N_samples, rastú vzdialenosti, pamäť, výpočet; klasifikátory sa pretrénujú.
 - XGBoost = boosting (stromy postupne opravujú chyby), Random Forest = bagging; No free lunch: žiadny model nie je najlepší vždy.
-- Overfitting: train výborný, test slabý; underfitting: chyba vysoká všade.
-- Parametre sa učia vo `fit()`, hyperparametre nastavujeme pred učením.
-- Test sa nesmie použiť na učenie ani ladenie (data leakage); škálovač `fit` iba na tréningu.
+- Parametre sa učia vo `fit()`, hyperparametre nastavujeme pred učením; hodnotenie modelov je v téme Validácia a ladenie.
+- Škálovač sa učí (`fit`) iba na tréningu, na teste len `transform`.
 - Regresor: `score` = R²; `r2_score`, `mean_absolute_error`; `predict_proba` lesa = podiel hlasov stromov.

@@ -32,14 +32,28 @@ y_pred = pipe_lr.predict(X_test)
 | Validačná presnosť | nízka | výrazne nižšia než trénovacia |
 | Rozdiel trénovacia – validačná | malý | **veľký** |
 | Čo pomôže | pridať atribúty, zložitejší model, slabšia regularizácia | viac dát, znížiť komplexitu modelu, odobrať atribúty, silnejšia regularizácia |
+| Príklad (train / test) | 63 % / 61 % | 100 % / 71 % (dobrý model napr. 91 % / 88 %) |
+
+- Nerozhoduje len výška presnosti, ale aj **rozdiel medzi train a test**.
+- Čo zvyšuje zložitosť modelu: väčšie `max_depth` stromu, väčšie `C` a `gamma` pri SVM, **menšie** `k` pri KNN.
 
 Cieľom je **kompromis medzi odchýlkou a rozptylom** – na to treba vhodnú evaluáciu modelu.
 
 ## Hold-out metóda
 
+**Generalizácia** = schopnosť modelu robiť správne predikcie na nevidených dátach. Hodnotiť model na dátach, na ktorých sa učil, je ako dať študentovi na skúške tie isté otázky ako na precvičovaní – výsledok je **príliš optimistický**.
+
 - Dáta sa raz rozdelia na **train** a **test**; model sa natrénuje na train a vyhodnotí na test.
 - Zaužívaný, ale metodologicky nie úplne správny prístup: ak tie isté testovacie dáta opakovane používame na výber modelu (ladenie parametrov), **stávajú sa nepriamo súčasťou trénovania** → hrozí pretrénovanie a odhad výkonnosti je optimistický.
 - Riešenie: pridať **validačné** dáta – **train / validation / test**. Na train sa trénuje, na validation sa vyberá nastavenie, test ostáva na jediné záverečné overenie.
+- **Zlaté pravidlo**: testovacia množina sa nesmie použiť pri učení ani pri ladení modelu, inak nastáva **únik informácie (data leakage)** a odhad je skreslený.
+
+| Množina | Na čo slúži | Otázka |
+|---|---|---|
+| **trénovacia** (napr. 60 %) | model sa učí – nastavuje parametre | „Čo sa model naučil?“ |
+| **validačná** (20 %) | výber najlepšieho modelu a nastavení (hyperparametrov) | „Ktorý model zvoliť?“ |
+| **testovacia** (20 %) | použije sa **raz, na konci** – nezávislý odhad kvality | „Ako dobre bude fungovať?“ |
+
 - Nevýhoda: výsledok je **citlivý na to, ako sa dáta rozdelia** – iné rozdelenie dá iné číslo.
 
 ## Krížová validácia (cross-validation)

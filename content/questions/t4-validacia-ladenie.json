@@ -70,29 +70,14 @@
     "source": "moodle",
     "text": "Ktoré tvrdenia o k-násobnej krížovej validácii (k-fold) sú pravdivé?",
     "options": [
-      { "text": "Dáta sa rozdelia na k častí (foldov) bez opakovania vzoriek.", "correct": true },
-      { "text": "V každom kole sa trénuje na k − 1 foldoch a vyhodnocuje na zvyšnom.", "correct": true },
-      { "text": "Každá vzorka je vo vyhodnocovacej časti práve raz.", "correct": true },
-      { "text": "Výsledný odhad výkonnosti je priemer skóre zo všetkých kôl.", "correct": true },
-      { "text": "Model sa trénuje iba raz, na všetkých foldoch naraz.", "correct": false }
-    ],
-    "explanation": "K-fold je krížová validácia bez vrátenia: dáta sa rozdelia na k foldov, model sa trénuje k-krát – vždy na k − 1 foldoch – a hodnotí na zvyšnom, takže každá vzorka sa na testovanie použije práve raz. Odhad je priemer k skóre (zvyčajne aj so smerodajnou odchýlkou). Jediné trénovanie zodpovedá hold-out metóde, nie k-foldu."
-  },
-  {
-    "id": "t4-q07",
-    "topicId": "t4-validacia-ladenie",
-    "week": 5,
-    "type": "theory",
-    "source": "lecture",
-    "text": "Čo platí o voľbe hodnoty k pri k-fold krížovej validácii?",
-    "options": [
-      { "text": "Tradičná hodnota je k = 10.", "correct": true },
-      { "text": "Pri veľkých dátových sadách sa používa k = 5.", "correct": true },
-      { "text": "Pri väčšom k sa v každom kole trénuje na väčšej časti dát.", "correct": true },
-      { "text": "Väčšie k skracuje čas validácie.", "correct": false },
+      { "text": "Foldy sa neprekrývajú – dáta sa delia bez vrátenia.", "correct": true },
+      { "text": "Výsledok sa uvádza ako priemer ± smerodajná odchýlka skóre z k kôl.", "correct": true },
+      { "text": "Pri 1000 vzorkách a `n_splits=10` sa v každom kole trénuje na 900 a testuje na 100 vzorkách.", "correct": true },
+      { "text": "Bez `shuffle=True` tvorí `KFold` foldy zo súvislých blokov vzoriek v pôvodnom poradí.", "correct": true },
+      { "text": "`KFold.split(X)` vracia priamo časti dát, nie indexy.", "correct": false },
       { "text": "Počet vzoriek musí byť deliteľný hodnotou k.", "correct": false }
     ],
-    "explanation": "Podľa prednášky: tradične k = 10, pri veľkých sadách k = 5; väčšie k znamená viac dát na trénovanie (výhoda pri menších datasetoch), ale dlhšie trvanie, lebo sa trénuje viac modelov. Deliteľnosť nie je podmienkou – foldy sa jednoducho líšia veľkosťou o jednu vzorku."
+    "explanation": "K-fold delí dáta bez vrátenia na k neprekrývajúcich sa foldov; výsledok je priemer k skóre spolu so smerodajnou odchýlkou (v kóde z cvičenia `np.mean(scores)` ± `np.std(scores)`). Pri 1000 vzorkách a 10 foldoch je v teste vždy 1/10 = 100 vzoriek. Bez `shuffle=True` berie `KFold` vzorky v poradí, takže pri zoradených dátach by foldy neboli reprezentatívne. `split` vracia polia **indexov** `train`, `test` – dáta sa vyberú až cez `X[train]`. Deliteľnosť nie je podmienkou – foldy sa líšia veľkosťou najviac o jednu vzorku."
   },
   {
     "id": "t4-q08",
@@ -132,13 +117,13 @@
     "source": "lecture",
     "text": "Ktoré tvrdenia o bootstrap validácii sú pravdivé?",
     "options": [
-      { "text": "Vzorky sa z pôvodnej množiny odoberajú náhodne s vrátením.", "correct": true },
+      { "text": "Niektoré záznamy sa v bootstrap vzorke opakujú a iné v nej chýbajú.", "correct": true },
       { "text": "Každá bootstrap vzorka má rovnakú veľkosť ako pôvodná množina.", "correct": true },
       { "text": "Model sa testuje na záznamoch, ktoré sa do bootstrap vzorky nedostali (out-of-bag dáta).", "correct": true },
       { "text": "Postup sa opakuje veľakrát (zvyčajne 1000-krát alebo viac).", "correct": true },
-      { "text": "Ten istý záznam sa v jednej bootstrap vzorke nemôže vyskytnúť viackrát.", "correct": false }
+      { "text": "Model sa testuje na tých istých záznamoch, na ktorých sa trénoval.", "correct": false }
     ],
-    "explanation": "Bootstrap je prevzorkovacia technika s vrátením: tú istú „loptičku“ môžeme vytiahnuť viackrát (A, B, A), takže sa niektoré záznamy vo vzorke opakujú a iné v nej chýbajú. Na vzorke rovnakej veľkosti ako pôvodná množina sa trénuje, na chýbajúcich (out-of-bag) záznamoch sa testuje a celé sa to veľakrát opakuje, aby sa odhadla variácia výkonu. Bez vrátenia vzorkuje k-fold."
+    "explanation": "Bootstrap je prevzorkovacia technika s vrátením: tú istú „loptičku“ môžeme vytiahnuť viackrát (A, B, A), takže sa niektoré záznamy vo vzorke opakujú a iné v nej chýbajú. Na vzorke rovnakej veľkosti ako pôvodná množina sa trénuje, na chýbajúcich (out-of-bag) záznamoch sa testuje – nie na trénovacích – a celé sa to veľakrát opakuje, aby sa odhadla variácia výkonu."
   },
   {
     "id": "t4-q13",

@@ -12,11 +12,11 @@
         "correct": true
       },
       {
-        "text": "Je to najjednoduchšia neurónová sieť a lineárny klasifikátor.",
+        "text": "Prah sa dá presunúť do váh ako bias (`w0 = −θ`, `x0 = 1`).",
         "correct": true
       },
       {
-        "text": "Učí sa s učiteľom – pri trénovaní potrebuje označenia tried.",
+        "text": "Váhy sa upravujú pravidlom `Δw = η · (y − ŷ) · x`.",
         "correct": true
       },
       {
@@ -28,7 +28,7 @@
         "correct": false
       }
     ],
-    "explanation": "Perceptrón je najjednoduchšia neurónová sieť, lineárny klasifikátor a metóda učenia s učiteľom; vstupy vynásobí váhami, sčíta a porovná s prahom. Jadrové funkcie a maximalizácia marginu sú vlastnosti SVM – perceptrón nelineárne dáta (XOR) oddeliť nedokáže."
+    "explanation": "Perceptrón vstupy vynásobí váhami, sčíta a porovná s prahom θ; prah sa dá zahrnúť medzi váhy ako bias `w0 = −θ` s konštantným vstupom `x0 = 1`. Pri chybe sa váhy posunú o `Δw = η · (y − ŷ) · x` (pri správnej predikcii je `y − ŷ = 0` a nič sa nemení). Jadrové funkcie a maximalizácia marginu sú vlastnosti SVM – perceptrón nelineárne dáta (XOR) oddeliť nedokáže."
   },
   {
     "id": "t2-q02",
@@ -221,23 +221,19 @@
         "correct": true
       },
       {
-        "text": "Nedokážu pracovať so zmiešanými numerickými a kategorickými atribútmi.",
-        "correct": false
-      },
-      {
-        "text": "Nevyžadujú normalizáciu ani štandardizáciu vlastností.",
-        "correct": true
-      },
-      {
         "text": "Sú náchylné na pretrénovanie.",
         "correct": true
+      },
+      {
+        "text": "Pretrénovanie sa nedá obmedziť – `max_depth` ani orezávanie nepomáhajú.",
+        "correct": false
       },
       {
         "text": "Ich rozhodovacia hranica je vždy jedna šikmá priamka.",
         "correct": false
       }
     ],
-    "explanation": "Pozitíva stromov: interpretovateľnosť a vizualizácia, dobre zvládajú zmiešané numerické a kategorické atribúty, nepotrebujú škálovanie. Negatíva: náchylnosť na pretrénovanie a citlivosť na malé zmeny v dátach. Hranice stromu sú rovnobežné s osami („schodíky“), lebo každá otázka sa týka jednej vlastnosti."
+    "explanation": "Pozitíva stromov: interpretovateľnosť a vizualizácia. Negatíva: náchylnosť na pretrénovanie a citlivosť na malé zmeny v dátach. Pretrénovanie sa obmedzuje orezávaním (pruning) – napr. `max_depth`, `min_samples_leaf`. Hranice stromu sú rovnobežné s osami („schodíky“), lebo každá otázka sa týka jednej vlastnosti."
   },
   {
     "id": "t2-q09",
@@ -298,37 +294,6 @@
     "explanation": "Entropia meria nečistotu uzla: 0 pre čistý uzol, najvyššia pri rovnomernom zastúpení tried. Informačný zisk je tým väčší, čím je entropia potomkov nižšia. Entropia a Gini sú kritériá pre klasifikáciu; pri regresii sa používa redukcia rozptylu."
   },
   {
-    "id": "t2-q12",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "theory",
-    "source": "teams",
-    "text": "Ktoré z uvedených sú hyperparametre, teda hodnoty, ktoré nastavujeme pred učením?",
-    "options": [
-      {
-        "text": "Pravidlá v uzloch natrénovaného stromu",
-        "correct": false
-      },
-      {
-        "text": "`max_depth` rozhodovacieho stromu",
-        "correct": true
-      },
-      {
-        "text": "Váhy naučené modelom SVM",
-        "correct": false
-      },
-      {
-        "text": "`n_neighbors` pri k-NN",
-        "correct": true
-      },
-      {
-        "text": "`C` a `kernel` pri SVM",
-        "correct": true
-      }
-    ],
-    "explanation": "Parametre si model naučí sám z dát počas `fit()` – pravidlá v uzloch stromu, váhy SVM. Hyperparametre nastavujeme my pred učením a riadia zložitosť modelu: `max_depth`, `C`, `kernel`, `n_neighbors`."
-  },
-  {
     "id": "t2-q13",
     "topicId": "t2-klasifikacia",
     "week": 2,
@@ -385,37 +350,6 @@
       }
     ],
     "explanation": "Trénovacia: model sa učí (nastavuje parametre). Validačná: výber modelu a hyperparametrov. Testovacia: jediný raz na konci. Ak by sme model vyberali alebo učili podľa testu, test by sa stal súčasťou učenia (únik informácie) a jeho výsledok by bol príliš optimistický."
-  },
-  {
-    "id": "t2-q15",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "theory",
-    "source": "teams",
-    "text": "99 % pacientov má negatívny test. Čo platí o modeli, ktorý vždy predikuje „negatívny“?",
-    "options": [
-      {
-        "text": "Dosiahne accuracy 99 %.",
-        "correct": true
-      },
-      {
-        "text": "Je pretrénovaný, lebo má vysokú accuracy.",
-        "correct": false
-      },
-      {
-        "text": "Ukazuje, že pri nevyvážených triedach samotná accuracy nestačí.",
-        "correct": true
-      },
-      {
-        "text": "Nájde 99 % chorých pacientov.",
-        "correct": false
-      },
-      {
-        "text": "Nenájde ani jedného chorého – recall je 0.",
-        "correct": true
-      }
-    ],
-    "explanation": "Accuracy = podiel správnych predikcií = 99 %, lebo 99 % pacientov je naozaj negatívnych. Recall = TP / (TP + FN) = 0, pretože model neoznačil žiadneho pozitívneho. Preto treba pri nevyvážených triedach sledovať aj precision a recall. S pretrénovaním to nesúvisí – model sa nič nenaučil."
   },
   {
     "id": "t2-q17",
@@ -523,7 +457,7 @@
         "correct": false
       },
       {
-        "text": "Je určený na klasifikačné aj regresné úlohy.",
+        "text": "Malé k vedie k pretrénovaniu, veľké k k podtrénovaniu.",
         "correct": true
       },
       {
@@ -531,7 +465,7 @@
         "correct": true
       }
     ],
-    "explanation": "KNN je instance-based learning: „trénovanie“ je uloženie dát, práca sa robí až pri predikcii (hľadanie k najbližších susedov a hlasovanie). Preto je náročný na pamäť – uchováva celý dataset – a „nenapovedá prečo“. Použiť sa dá na klasifikáciu aj regresiu."
+    "explanation": "KNN je instance-based learning: „trénovanie“ je uloženie dát, práca sa robí až pri predikcii (hľadanie k najbližších susedov a hlasovanie). Preto je náročný na pamäť – uchováva celý dataset – a „nenapovedá prečo“. Pri k = 1 rozhoduje jediný sused a model kopíruje aj šum (pretrénovanie); veľké k hranicu vyhladí až príliš (podtrénovanie)."
   },
   {
     "id": "t2-q26",
@@ -795,7 +729,7 @@
         "correct": false
       }
     ],
-    "explanation": "Kernelizácia premietne dáta do viacrozmerného priestoru, kde sú lineárne oddeliteľné – SVM s RBF jadrom XOR rozdelí. Strom aj KNN vytvárajú nelineárne hranice (schodíky, resp. hlasovanie susedov). Perceptrón aj lineárne SVM hľadajú jednu priamku, takže na XOR dosiahnu len okolo 50 % (náhodné hádanie)."
+    "explanation": "Kernelizácia premietne dáta do viacrozmerného priestoru, kde sú lineárne oddeliteľné – SVM s RBF jadrom XOR rozdelí. Strom aj KNN vytvárajú nelineárne hranice (schodíky, resp. hlasovanie susedov). Perceptrón aj lineárne SVM hľadajú jednu priamku, takže XOR správne nerozdelia (na dátach XOR z prednášky dosiahnu asi 0,5–0,7 oproti ≈ 0,99 pri RBF)."
   },
   {
     "id": "t2-q43",
