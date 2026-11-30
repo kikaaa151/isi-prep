@@ -109,3 +109,31 @@
 .walkthrough { border-left: 3px solid var(--accent); }
 .walkthrough .prose { font-size: 1.03rem; }
 .walkthrough .prose h3 { margin-top: 1.3em; }
+
+/* ---------- dropdown questions and the dropdown mode of the code exercises ---------- */
+
+.code-cloze .line:has(.gap) { padding-top: 3px; padding-bottom: 3px; }
+.gap { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; white-space: nowrap; }
+.gap-number {
+  display: inline-grid; place-items: center; flex: none; min-width: 1.55em; height: 1.55em; padding: 0 4px;
+  border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 700 0.72rem/1 var(--font);
+}
+.code .gap-select, .fill .gap-select {
+  font: inherit; min-height: 30px; padding: 2px 8px; border-radius: 6px; border: 1.5px solid var(--accent);
+  background-color: var(--surface); color: var(--text); max-width: min(72ch, 76vw); text-overflow: ellipsis;
+}
+.gap-value { border-radius: 4px; padding: 1px 6px; font-weight: 700; }
+.gap-ok .gap-value { background: var(--ok-soft); color: var(--ok); outline: 1px solid var(--ok); }
+.gap-bad .gap-value { color: var(--bad); text-decoration-color: var(--bad); }
+.gap-fix { border-radius: 4px; padding: 1px 6px; font-weight: 700; background: var(--ok-soft); color: var(--ok); outline: 1px dashed var(--ok); }
+.gap-summary { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; }
+.gap-line { display: flex; align-items: baseline; gap: 9px; border: 1px solid; border-radius: 9px; padding: 8px 12px; overflow-wrap: anywhere; }
+.gap-line .gap-number { align-self: center; }
+.gap-line-ok { border-color: var(--ok); background: var(--ok-soft); }
+.gap-line-bad { border-color: var(--bad); background: var(--bad-soft); }
+.gap-line-ok .option-note { color: var(--ok); }
+.gap-line-bad .option-note { color: var(--bad); }
+.fill .line-blank .gap-select { flex: 0 1 auto; min-width: 0; margin-left: -9px; }
+.is-right .gap-select { border-color: var(--ok); background-color: var(--ok-soft); }
+.is-wrong .gap-select { border-color: var(--bad); background-color: var(--bad-soft); }
+.is-revealed .gap-select { border-style: dashed; color: var(--muted); }

@@ -8,6 +8,7 @@
   const L = window.ISILogic;
   const store = window.ISIStore;
   const WARN_SECONDS = 300;
+  const CONFIG_PROFILE = 2;
 
   // ---------------------------------------------------------------- engine
 
@@ -27,11 +28,14 @@
       return kept.length ? kept : all.slice();
     }
     return {
+      profile: CONFIG_PROFILE,
       count: clamp(saved.count, 1, 60, L.TEST_DEFAULTS.count),
-      minutes: clamp(saved.minutes, 1, 180, L.TEST_DEFAULTS.minutes),
+      // Settings stored before the real test was known to take 40 minutes start from the new default.
+      minutes: clamp(saved.profile === CONFIG_PROFILE ? saved.minutes : undefined, 1, 180, L.TEST_DEFAULTS.minutes),
       topics: subset(saved.topics, topicKeys),
       sources: subset(saved.sources, sources),
-      scoring: L.SCORING_MODES.indexOf(saved.scoring) >= 0 ? saved.scoring : 'all',
+      // Students report partial points on the real test, so that is the default (also for settings stored earlier).
+      scoring: saved.profile === CONFIG_PROFILE && L.SCORING_MODES.indexOf(saved.scoring) >= 0 ? saved.scoring : 'partial',
       fillIn: saved.fillIn !== false
     };
   }
@@ -42,13 +46,18 @@
     return L.isFillIn(question) ? item.text || '' : item.sel;
   }
 
+  // The composition follows the reported shares of practical questions and of the semester parts.
+  function compose(config, rng) {
+    return L.composeTest(ISI.data.questions, Object.assign({}, config, { parts: ui.partMap() }), rng);
+  }
+
   function clamp(value, min, max, fallback) {
     const n = Math.round(Number(value));
     return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
   }
 
   function start(config) {
-    const picked = L.composeTest(ISI.data.questions, config);
+    const picked = compose(config);
     if (!picked.length) return false;
     const points = L.distributePoints(picked.map(function (q) { return q.type; }), L.TEST_DEFAULTS.points);
     const now = Date.now();
@@ -63,9 +72,14 @@
         current: 0,
         warned: false,
         items: picked.map(function (q, index) {
+          // A dropdown question keeps the option order and the chosen option (-1 = none) of every gap.
+          const cloze = L.isCloze(q);
           return {
             q: q.id, type: q.type, topic: q.topicId || null, points: points[index],
-            order: L.shuffle(q.options.map(function (_, k) { return k; })), sel: [], text: '', hash: L.questionHash(q)
+            order: cloze
+              ? q.gaps.map(function (gap) { return L.shuffle(gap.options.map(function (_, k) { return k; })); })
+              : L.shuffle(q.options.map(function (_, k) { return k; })),
+            sel: cloze ? q.gaps.map(function () { return -1; }) : [], text: '', hash: L.questionHash(q)
           };
         })
       };
@@ -127,6 +141,7 @@
     const config = loadConfig();
     const topicKeys = ui.questionTopicKeys();
     const sources = allSources();
+    const parts = ui.semesterParts();
     const summary = h('p', { class: 'note', 'aria-live': 'polite' });
     const scoringRule = h('li');
     const startButton = ui.button('Spustiť test', function () {
@@ -134,38 +149,43 @@
     }, 'primary btn-large');
 
     function update() {
-      const picked = L.composeTest(ISI.data.questions, config, L.mulberry32(1));
-      const practical = picked.filter(function (q) { return q.type === 'practical'; }).length;
-      const fills = picked.filter(L.isFillIn).length;
+      // The test is drawn anew every time, so the summary shows the range over a few sample draws.
+      const samples = [];
+      for (let seed = 1; seed <= 12; seed++) samples.push(compose(config, L.mulberry32(seed)));
+      const picked = samples[0];
+      function range(count) {
+        const values = samples.map(count);
+        const min = Math.min.apply(null, values);
+        const max = Math.max.apply(null, values);
+        return min === max ? String(min) : min + '–' + max;
+      }
       scoringRule.textContent = '';
       scoringRule.appendChild(config.scoring === 'partial'
-        ? h('span', null, h('strong', null, 'Čiastočné body:'), ' za každú označenú správnu možnosť dostaneš pomernú časť bodov ' +
+        ? h('span', null, h('strong', null, 'Čiastočné body (ako na zápočte):'), ' za každú označenú správnu možnosť dostaneš pomernú časť bodov ' +
           '(2 z 3 správnych = 2/3 bodov). Ak však označíš čo i len jednu nesprávnu, je to 0 bodov za otázku.')
-        : h('span', null, h('strong', null, 'Všetko alebo nič:'), ' jedna nesprávne označená alebo jedna chýbajúca správna možnosť znamená 0 bodov za otázku.'));
+        : h('span', null, h('strong', null, 'Všetko alebo nič (prísnejšie než zápočet):'),
+          ' jedna nesprávne označená alebo jedna chýbajúca správna možnosť znamená 0 bodov za otázku.'));
       startButton.disabled = !picked.length;
       if (!picked.length) {
         summary.textContent = 'Pre tento výber nie sú žiadne otázky.';
         summary.className = 'note note-warn';
         return;
       }
-      const points = L.distributePoints(picked.map(function (q) { return q.type; }), L.TEST_DEFAULTS.points);
-      const pointsOf = function (type) {
-        const values = points.filter(function (_, index) { return picked[index].type === type; });
-        if (!values.length) return '';
-        const min = Math.min.apply(null, values);
-        const max = Math.max.apply(null, values);
-        return ' (po ' + (min === max ? min : min + '–' + max) + ' b)';
-      };
+      const lastPart = parts[parts.length - 1];
+      const inLastPart = function (q) { return ui.partOf(q.topicId) === lastPart.part; };
+      const bothParts = parts.length > 1 && picked.some(inLastPart) && !picked.every(inLastPart);
       summary.className = 'note' + (picked.length < config.count ? ' note-warn' : '');
       summary.textContent = (picked.length < config.count ? 'K dispozícii je len ' + ui.plural(picked.length, 'otázka', 'otázky', 'otázok') + ' – test bude kratší. ' : '') +
-        'Zloženie: ' + (picked.length - practical) + ' teoretických' + pointsOf('theory') + ' + ' + practical + ' praktických' + pointsOf('practical') +
-        (fills ? ' (z toho dopisovacích: ' + fills + ')' : '') +
-        ', spolu ' + L.TEST_DEFAULTS.points + ' bodov, ' + config.minutes + ' min.';
+        'Otázky sa losujú pri každom teste nanovo: praktických ' +
+        range(function (test) { return test.filter(function (q) { return q.type === 'practical'; }).length; }) +
+        ', teoretických ' + range(function (test) { return test.filter(function (q) { return q.type === 'theory'; }).length; }) +
+        (bothParts ? '; z ' + lastPart.part + '. časti semestra ' + range(function (test) { return test.filter(inLastPart).length; }) : '') +
+        '. Spolu ' + L.TEST_DEFAULTS.points + ' bodov, ' + config.minutes + ' min.';
     }
 
     function scoringGroup() {
       return h('fieldset', { class: 'checks' }, h('legend', null, 'Bodovanie otázok s viacerými možnosťami'),
-        L.SCORING_MODES.map(function (mode) {
+        ['partial', 'all'].map(function (mode) {
           const input = h('input', {
             type: 'radio', name: 'test-scoring', value: mode, checked: config.scoring === mode,
             onchange: function () {
@@ -174,13 +194,13 @@
             }
           });
           return h('label', { class: 'check' }, input, h('span', null, SCORING_LABELS[mode] + (mode === 'partial'
-            ? ' – chýbajúca správna znižuje body, nesprávna = 0'
-            : ' – musí sedieť presne')));
+            ? ' – ako na zápočte: chýbajúca správna znižuje body, nesprávna = 0'
+            : ' – prísnejšie: musí sedieť presne')));
         }));
     }
 
     function fillInToggle() {
-      const total = countOf(L.isFillIn);
+      const total = countOf(function (q) { return L.isFillIn(q) && !q.practiceOnly; });
       if (!total) return null;
       const input = h('input', {
         type: 'checkbox', checked: config.fillIn,
@@ -222,6 +242,48 @@
       return ISI.data.questions.filter(predicate).length;
     }
 
+    function topicLabel(key) {
+      const id = key === L.NO_TOPIC ? null : key;
+      return ui.topicShort(id) + ' · ' + ui.topicTitle(id) + ' (' + countOf(function (q) { return L.topicKey(q) === key; }) + ')';
+    }
+
+    // The topics under one heading per semester part; the heading ticks or unticks the whole part.
+    function topicGroup() {
+      const boxes = {};
+      function box(key) {
+        const input = h('input', {
+          type: 'checkbox', checked: config.topics.indexOf(key) >= 0,
+          onchange: function () {
+            config.topics = topicKeys.filter(function (k) { return k === key ? input.checked : config.topics.indexOf(k) >= 0; });
+            update();
+          }
+        });
+        boxes[key] = input;
+        return h('label', { class: 'check' }, input, h('span', null, topicLabel(key)));
+      }
+      const grouped = new Set();
+      const groups = parts.length > 1 ? parts.map(function (part) {
+        const keys = part.topics.map(function (t) { return t.id; });
+        keys.forEach(function (key) { grouped.add(key); });
+        return h('div', { class: 'check-part' },
+          h('div', { class: 'check-part-head' },
+            ui.partHeading(part, 'h3'),
+            ui.button('Len táto časť', function () {
+              config.topics = keys.slice();
+              topicKeys.forEach(function (key) { boxes[key].checked = config.topics.indexOf(key) >= 0; });
+              update();
+            }, 'ghost btn-small')),
+          keys.map(box));
+      }) : [];
+      return h('fieldset', { class: 'checks' }, h('legend', null, 'Témy'), groups,
+        topicKeys.filter(function (key) { return !grouped.has(key); }).map(box),
+        parts.length > 1 ? h('div', null, ui.button('Celý semester', function () {
+          config.topics = topicKeys.slice();
+          topicKeys.forEach(function (key) { boxes[key].checked = true; });
+          update();
+        }, 'ghost btn-small')) : null);
+    }
+
     update();
     ctx.container.appendChild(h('div', { class: 'page' },
       h('header', { class: 'page-head' },
@@ -231,23 +293,22 @@
         h('section', { class: 'card' },
           h('h2', null, 'Pravidlá'),
           h('ul', { class: 'rules' },
-            h('li', null, h('strong', null, '15 otázok, 45 minút, 100 bodov.')),
-            h('li', null, 'Pri každej otázke môže byť správna ', h('strong', null, 'jedna alebo viac'), ' možností – preto sú to vždy zaškrtávacie políčka.'),
+            h('li', null, h('strong', null, '15 otázok, 40 minút, 100 bodov.'), ' Na zápočet treba ', h('strong', null, 'viac než 50 bodov'), '.'),
+            h('li', null, 'Asi ', h('strong', null, '70 % otázok je praktických'), ' a asi 65 % je z 2. časti semestra – tak, ako to hlásili študenti zo zápočtu.'),
+            h('li', null, 'Pri výberovej otázke môže byť správna ', h('strong', null, 'jedna alebo viac'), ' možností – preto sú to vždy zaškrtávacie políčka.'),
             scoringRule,
-            h('li', null, h('strong', null, 'Dopisovacie otázky'), ' (ak sú zapnuté): odpoveď napíšeš do políčka – buď je správna celá, alebo je to 0 bodov.'),
+            h('li', null, h('strong', null, 'Dropdown otázky:'), ' do kódu sa nepíše – do každej medzery vyberieš možnosť z rozbaľovacieho zoznamu.'),
+            h('li', null, h('strong', null, 'Dopisovacie otázky'), ' (ak sú zapnuté): píšeš len číslo alebo písmená, ktoré si vypočítal – buď je odpoveď správna celá, alebo je to 0 bodov.'),
             h('li', null, 'Test je ', h('strong', null, 'sekvenčný'), ' – po kliknutí na „Ďalšia otázka“ sa už nedá vrátiť.'),
             h('li', null, 'Praktické otázky (kód) majú vyššiu váhu než teoretické (4 : 3).'),
             h('li', null, 'Vyhodnotenie a vysvetlenia uvidíš až po odovzdaní. Po uplynutí času sa test odovzdá sám.')),
-          h('p', { class: 'muted' }, 'Klávesy: 1–6 označia možnosť, Enter potvrdí otázku.')),
+          h('p', { class: 'muted' }, 'Klávesy: 1–8 označia možnosť, Enter potvrdí otázku.')),
         h('section', { class: 'card' },
           h('h2', null, 'Nastavenie'),
           h('div', { class: 'field-row' },
             numberField('Počet otázok', 'count', 1, 60),
             numberField('Čas (minúty)', 'minutes', 1, 180)),
-          checkGroup('Témy', 'topics', topicKeys, function (key) {
-            return ui.topicShort(key === L.NO_TOPIC ? null : key) + ' · ' + ui.topicTitle(key === L.NO_TOPIC ? null : key) +
-              ' (' + countOf(function (q) { return L.topicKey(q) === key; }) + ')';
-          }),
+          topicGroup(),
           checkGroup('Zdroje otázok', 'sources', sources, function (source) {
             return ui.SOURCE_LABELS[source] + ' (' + countOf(function (q) { return q.source === source; }) + ')';
           }),
@@ -270,7 +331,8 @@
         h('tbody', null, attempts.map(function (a) {
           return h('tr', null,
             h('td', null, ui.formatDate(a.finishedAt)),
-            h('td', { class: 'num' }, h('strong', null, L.formatPoints(a.points) + ' / ' + a.max)),
+            h('td', { class: 'num' }, h('strong', null, L.formatPoints(a.points) + ' / ' + a.max), ' ',
+              L.isPass(a.points, a.max) ? ui.badge('✓', 'ok', 'Viac než polovica bodov – zápočet') : ui.badge('✗', 'bad', 'Menej než treba na zápočet')),
             h('td', { class: 'num' }, a.correct + ' / ' + a.items.length),
             h('td', { class: 'num' }, ui.formatDuration(a.usedSec)),
             h('td', null, h('a', { href: '#/test/vysledok/' + a.id }, 'Výsledok')));
@@ -318,8 +380,21 @@
     });
 
     const fill = L.isFillIn(question);
+    const drop = L.isCloze(question);
+    const cloze = drop ? {
+      order: item.order,
+      selected: item.sel,
+      onSelect: function (gap, choice) {
+        store.update(function (state) {
+          const current = state.activeTest && state.activeTest.items[index];
+          if (current && Array.isArray(current.sel)) current.sel[gap] = choice;
+        });
+      }
+    } : null;
     let answerArea = null;
-    if (question && fill) {
+    if (drop) {
+      answerArea = null;
+    } else if (question && fill) {
       answerArea = ui.fillInput(question, {
         value: item.text || '',
         onInput: function (text) {
@@ -348,8 +423,9 @@
     const card = h('article', { class: 'card question', 'aria-labelledby': 'test-position' },
       h('div', { class: 'question-head' },
         h('span', { class: 'question-points' }, ui.plural(item.points, 'bod', 'body', 'bodov')),
-        h('span', { class: 'muted' }, fill ? 'Dopíš odpoveď.' : 'Označ všetky správne možnosti (jedna alebo viac).')),
-      question ? ui.questionBody(question) : h('p', { class: 'note note-warn' }, 'Táto otázka už nie je v obsahu – pokračuj ďalej.'),
+        h('span', { class: 'muted' }, fill ? 'Dopíš odpoveď.' : drop ? 'Vyber možnosť do každej medzery v kóde.'
+          : 'Označ všetky správne možnosti (jedna alebo viac).')),
+      question ? ui.questionBody(question, cloze) : h('p', { class: 'note note-warn' }, 'Táto otázka už nie je v obsahu – pokračuj ďalej.'),
       answerArea);
 
     ctx.container.appendChild(h('div', { class: 'page page-narrow test-run' },
@@ -423,6 +499,17 @@
       const id = key === L.NO_TOPIC ? null : key;
       return Object.assign({ label: ui.topicShort(id) + ' · ' + ui.topicTitle(id) }, grade.byTopic[key]);
     });
+    const partRows = ui.semesterParts().map(function (part) {
+      const row = { label: part.title + ' (' + part.range + ')', points: 0, max: 0, correct: 0, total: 0 };
+      part.topics.forEach(function (topic) {
+        const own = grade.byTopic[topic.id];
+        if (!own) return;
+        ['points', 'max', 'correct', 'total'].forEach(function (name) { row[name] += own[name]; });
+      });
+      row.points = L.roundPoints(row.points);
+      return row;
+    }).filter(function (row) { return row.total; });
+    const passed = L.isPass(attempt.points, attempt.max);
 
     ctx.container.appendChild(h('div', { class: 'page' },
       h('header', { class: 'page-head' },
@@ -433,6 +520,9 @@
         h('div', { class: 'result-score' },
           h('span', { class: 'result-points' }, L.formatPoints(attempt.points)),
           h('span', { class: 'result-max' }, '/ ' + attempt.max + ' bodov')),
+        h('p', { class: 'verdict verdict-' + (passed ? 'ok' : 'bad') }, passed
+          ? 'Zápočet by si mal – je to viac než polovica bodov.'
+          : 'Na zápočet by to nestačilo – treba viac než ' + L.formatPoints(attempt.max * L.TEST_DEFAULTS.passShare) + ' bodov.'),
         h('dl', { class: 'stats' },
           h('div', null, h('dt', null, 'Úspešnosť'), h('dd', null, ui.percentText(attempt.max ? attempt.points / attempt.max : 0))),
           h('div', null, h('dt', null, 'Správne otázky'), h('dd', null, attempt.correct + ' / ' + attempt.items.length +
@@ -442,7 +532,8 @@
           wrong.length ? ui.link('Precvičiť chybné (' + wrong.length + ')', '#/otazky?attempt=' + attempt.id, 'primary') : null,
           ui.link('Nový test', '#/test', wrong.length ? 'default' : 'primary'))),
       h('div', { class: 'grid grid-wide' },
-        h('section', { class: 'card' }, breakdownTable('Podľa typu otázky', typeRows)),
+        h('section', { class: 'card' }, breakdownTable('Podľa typu otázky', typeRows),
+          partRows.length > 1 ? breakdownTable('Podľa časti semestra', partRows) : null),
         h('section', { class: 'card' }, breakdownTable('Podľa témy', topicRows))),
       h('section', null,
         h('h2', null, 'Prehľad otázok'),
@@ -462,13 +553,14 @@
         h('p', { class: 'note note-warn' }, 'Otázka ' + item.q + ' už nie je v obsahu.'));
     }
     const sameOptions = item.order.length === question.options.length;
+    const drop = L.isCloze(question);
     return h('article', { class: 'card question review review-' + (item.ok ? 'ok' : 'bad') },
       head,
       ui.questionBadges(question),
       item.hash !== L.questionHash(question)
         ? h('p', { class: 'note note-warn' }, 'Otázka bola od tohto pokusu upravená – zobrazené vyhodnotenie nemusí sedieť.') : null,
-      ui.questionBody(question),
-      L.isFillIn(question)
+      ui.questionBody(question, drop ? { selected: item.sel, reveal: true } : null),
+      drop ? ui.gapSummary(question, item.sel) : L.isFillIn(question)
         ? ui.fillInput(question, { value: answerOf(question, item), reveal: true })
         : ui.optionList(question, {
           order: sameOptions ? item.order : question.options.map(function (_, k) { return k; }),

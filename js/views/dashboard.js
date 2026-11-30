@@ -41,7 +41,7 @@
       h('div', { class: 'exam-copy' },
         h('p', { class: 'eyebrow' }, ui.icon('test'), 'TEST NANEČISTO'),
         h('h2', null, active ? 'Dokonči rozbehnutý test.' : 'Vyskúšaj si zápočet.'),
-        h('p', { class: 'exam-description' }, '15 otázok. 45 minút. Rovnaké pravidlá ako na teste.'),
+        h('p', { class: 'exam-description' }, '15 otázok. 40 minút. Rovnaké pravidlá ako na zápočte.'),
       h('div', { class: 'actions' },
         active
           ? ui.link(['Pokračovať · ' + L.formatClock(ISI.test.remainingSeconds()), ui.icon('arrow')], '#/test', 'primary btn-large')
@@ -66,22 +66,27 @@
     const last = state.attempts[0];
     return h('dl', { class: 'tiles' },
       tile('Teória', rows.filter(function (r) { return r.read; }).length + ' / ' + withTheory, 'prečítaných tém'),
-      tile('Kódy', rows.reduce(function (sum, r) { return sum + r.mastered; }, 0) + ' / ' + ISI.data.codes.length, 'zvládnutých naspamäť'),
+      tile('Kódy', rows.reduce(function (sum, r) { return sum + r.mastered; }, 0) + ' / ' + ISI.data.codes.length, 'zvládnutých'),
       tile('Otázky', all.seen + ' / ' + all.total, 'videných'),
       tile('Presnosť', ui.percentText(all.accuracy), all.answers ? 'z ' + ui.plural(all.answers, 'odpovede', 'odpovedí', 'odpovedí') : 'zatiaľ bez odpovedí'),
-      tile('Posledný test', last ? L.formatPoints(last.points) + ' / ' + last.max : '–', last ? ui.formatDate(last.finishedAt) : 'zatiaľ žiadny'));
+      tile('Posledný test', last ? L.formatPoints(last.points) + ' / ' + last.max : '–', last
+        ? (L.isPass(last.points, last.max) ? 'zápočet ✓ · ' : 'pod hranicou · ') + ui.formatDate(last.finishedAt) : 'zatiaľ žiadny'));
   }
 
   function renderTopics(rows) {
+    const parts = ui.semesterParts();
     return h('section', { class: 'card topic-overview' },
       h('div', { class: 'section-heading' }, h('h2', null, 'Téma po téme'),
         h('a', { class: 'text-action', href: '#/teoria' }, 'Celá teória', ui.icon('arrow'))),
       h('div', { class: 'topic-columns', 'aria-hidden': 'true' },
         h('span', null, 'UČIVO'), h('span', null, 'TEÓRIA'), h('span', null, 'KÓDY'), h('span', null, 'OTÁZKY'), h('span', null, 'PRESNOSŤ')),
-      h('ol', { class: 'dashboard-topics' }, rows.map(function (row) {
+      h('ol', { class: 'dashboard-topics' }, rows.map(function (row, index) {
           const t = row.topic;
           const q = row.questions;
-          return h('li', { class: 'dashboard-topic' },
+          // A heading row where the next half of the semester starts.
+          const part = parts.length > 1 && (index === 0 || ui.partOf(rows[index - 1].topic.id) !== ui.partOf(t.id))
+            ? parts.find(function (p) { return p.part === ui.partOf(t.id); }) : null;
+          return [part ? h('li', { class: 'dashboard-part' }, ui.partHeading(part, 'h3')) : null, h('li', { class: 'dashboard-topic' },
             h('a', { class: 'dashboard-topic-title', href: '#/teoria/' + t.id },
               h('span', { class: 'topic-number' }, t.short.replace('T', '').padStart(2, '0')),
               h('span', null, t.title)),
@@ -94,7 +99,7 @@
               h('span', null, q.seen + ' / ' + q.total))),
             h('div', { class: 'topic-accuracy', 'aria-label': 'Presnosť: ' + ui.percentText(q.accuracy) },
               h('span', { class: 'mobile-label' }, 'Presnosť'),
-              h('span', { class: accuracyKind(q.accuracy) === 'bad' ? 'verdict-bad' : '' }, ui.percentText(q.accuracy))));
+              h('span', { class: accuracyKind(q.accuracy) === 'bad' ? 'verdict-bad' : '' }, ui.percentText(q.accuracy))))];
         })));
   }
 

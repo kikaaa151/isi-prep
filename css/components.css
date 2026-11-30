@@ -262,3 +262,27 @@ legend { padding: 0; margin-bottom: 6px; }
   .pager { flex-direction: column; }
   .pager a { max-width: none; }
 }
+
+/* ---------- semester parts: part 1 = topics of the first half, part 2 = the second half ---------- */
+
+.part-group { --part: var(--accent); margin: 0 0 26px; }
+.part-group-2 { --part: var(--warn); }
+.part-group:last-child { margin-bottom: 0; }
+.part-heading {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 12px; padding: 0 0 9px;
+  border-bottom: 2px solid var(--part, var(--accent)); font-size: 1rem; font-weight: 650; line-height: 1.3;
+}
+.part-heading.part-2 { --part: var(--warn); }
+.part-number {
+  display: inline-grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 6px;
+  background: var(--part, var(--accent)); color: var(--on-accent); font: 700 0.9em/1 var(--font);
+}
+.part-2 .part-number { color: var(--surface); }
+.part-range { color: var(--muted); font: 500 0.82em var(--mono); }
+.part-group > .card, .part-group > ol > .card { border-left: 3px solid var(--part); }
+.dashboard-part { list-style: none; padding: 20px 0 2px; border-top: 1px solid var(--border); }
+.dashboard-part .part-heading { margin: 0; border-bottom: 0; padding: 0; font-size: 13px; }
+.check-part { margin: 0 0 8px; }
+.check-part-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 2px; }
+.check-part-head .part-heading { margin: 0; border-bottom: 0; padding: 0; font-size: 13px; }
+.speed-levels + .part-heading, .part-group + .part-group { margin-top: 26px; }

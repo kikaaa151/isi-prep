@@ -12,12 +12,12 @@
       theme: 'auto',          // 'auto' | 'light' | 'dark'
       theoryRead: {},         // topicId -> timestamp
       questions: {},          // questionId -> { seen, right, wrong, last, lastAt }
-      codes: {},              // codeId -> { attempts, best, bestClean, mastered, last, lastAt, fillAttempts, fillBest }
+      codes: {},              // codeId -> { mastered, fillAttempts, fillBest, lastAt } + from-memory mode: attempts, best, bestClean, last
       drafts: {},             // codeId -> text typed in the from-memory editor
       codeSet: 'core',        // list of codes: 'core' (typical exercise codes) | 'all'
       attempts: [],           // finished tests, newest first, at most MAX_ATTEMPTS
       activeTest: null,       // the test in progress
-      testConfig: null,       // last used start-screen settings
+      testConfig: null,       // last used start-screen settings (profile marks the generation of the defaults)
       lastStudy: null,        // { route, label, at } for "continue where I left off"
       speed: { known: {}, best: 0, plays: 0 }  // speed mode: cardId -> timestamp, best quiz score, quiz rounds played
     };

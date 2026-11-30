@@ -26,7 +26,15 @@ QUESTION_SOURCES = ("moodle", "lecture", "teams", "archive", "quizlet", "generat
 MAX_OPTIONS = {"zapocet": 8}
 CODE_SOURCE_PREFIXES = ("moodle", "teams", "archive", "lecture")
 QUESTION_KEYS = {"id", "topicId", "week", "type", "source", "text", "code", "options", "answers", "ignoreCase",
-                 "explanation", "disputed"}
+                 "explanation", "disputed", "gaps", "choices", "kind", "practiceOnly"}
+# Task types of the real credit test; the test takes at most two of a kind and the practice can filter by them.
+QUESTION_KINDS = ("strom", "graf", "hlavolam", "algoritmus", "pseudokod", "sudoku", "damy", "kod", "dataset", "vystup",
+                  "metriky")
+# Dropdown questions: `{{1}}`, `{{2}}`... in `code` mark the gaps, each offers at most this many options.
+GAP_MARKER = re.compile(r"\{\{(\d+)\}\}")
+MAX_GAP_OPTIONS = 8
+# The semester halves: part 1 = machine learning (t1-t5), part 2 = search, CSP, local search (t6-t8).
+TOPIC_PARTS = (1, 2)
 CODE_KEYS = {"id", "title", "week", "file", "source", "task", "explanation", "expectedOutput", "tags", "core"}
 SPEED_LEVEL_KEYS = {"id", "topicId", "icon", "title", "tagline", "flow", "hook", "traps", "cards"}
 SPEED_CARD_KEYS = {"id", "icon", "q", "a", "code", "codeId"}
@@ -253,9 +261,14 @@ def load_topics(content, rep):
         if not is_text(item.get("title")):
             rep.error(path, "`title` is required", label)
             ok = False
+        part = item.get("part", TOPIC_PARTS[0])
+        if not is_int(part) or part not in TOPIC_PARTS:
+            rep.error(path, f"`part` must be one of {', '.join(map(str, TOPIC_PARTS))}", label)
+            ok = False
         if ok:
             seen.add(item["id"])
-            topics.append({"id": item["id"], "order": item["order"], "weeks": weeks, "title": item["title"].strip()})
+            topics.append({"id": item["id"], "order": item["order"], "weeks": weeks, "part": part,
+                           "title": item["title"].strip()})
     topics.sort(key=lambda t: t["order"])
     return topics
 
@@ -609,6 +622,10 @@ def build_question(item, path, label, file_topic, known, rep):
         fail("`explanation` is required")
     if "disputed" in item and not isinstance(item["disputed"], bool):
         fail("`disputed` must be true or false")
+    if "practiceOnly" in item and not isinstance(item["practiceOnly"], bool):
+        fail("`practiceOnly` must be true or false")
+    if "kind" in item and item["kind"] not in QUESTION_KINDS:
+        fail(f"`kind` must be one of {', '.join(QUESTION_KINDS)}")
 
     code = item.get("code")
     if code is not None and not isinstance(code, str):
@@ -630,9 +647,63 @@ def build_question(item, path, label, file_topic, known, rep):
 
     options = item.get("options")
     answers = item.get("answers")
+    gaps = item.get("gaps")
     clean = []
     clean_answers = None
-    if answers is not None:
+    clean_gaps = None
+
+    def choice_list(value):
+        return (isinstance(value, list) and 2 <= len(value) <= MAX_GAP_OPTIONS
+                and all(is_text(text) and "\n" not in text for text in value)
+                and len({text.strip() for text in value}) == len(value))
+
+    if gaps is not None:
+        # A dropdown question: every marker {{n}} of `code` is a gap with its own list of options.
+        if options is not None or answers is not None:
+            fail("a dropdown question has `gaps` only, neither `options` nor `answers`")
+        choices = item.get("choices")
+        if choices is not None and not choice_list(choices):
+            fail(f"`choices` must be 2-{MAX_GAP_OPTIONS} different one-line strings")
+            choices = None
+        if not isinstance(gaps, list) or not gaps:
+            fail("`gaps` must be a non-empty array")
+        else:
+            markers = sorted(int(number) for number in GAP_MARKER.findall(code or ""))
+            if markers != list(range(1, len(gaps) + 1)):
+                fail(f"`code` must contain each marker {{{{1}}}}..{{{{{len(gaps)}}}}} exactly once")
+            clean_gaps = []
+            for number, gap in enumerate(gaps, 1):
+                if not isinstance(gap, dict) or set(gap) - {"answer", "options"}:
+                    fail(f"gap {number} must be an object with `answer` and optionally `options`")
+                    continue
+                gap_options = gap.get("options", choices)
+                if not choice_list(gap_options):
+                    fail(f"gap {number} needs `options` (or the question's `choices`): "
+                         f"2-{MAX_GAP_OPTIONS} different one-line strings")
+                    continue
+                gap_options = [text.strip() for text in gap_options]
+                accepted = gap.get("answer")
+                accepted = [accepted] if isinstance(accepted, str) else accepted
+                if not isinstance(accepted, list) or not accepted or not all(is_text(text) for text in accepted):
+                    fail(f"gap {number}: `answer` must be the text of an option (or an array of them)")
+                    continue
+                unknown = [text for text in accepted if text.strip() not in gap_options]
+                if unknown:
+                    fail(f"gap {number}: the answer {unknown[0]!r} is not among its options")
+                    continue
+                correct = sorted({gap_options.index(text.strip()) for text in accepted})
+                if len(correct) == len(gap_options):
+                    fail(f"gap {number}: no option is wrong")
+                    continue
+                clean_gaps.append({"options": gap_options, "correct": correct})
+    elif "choices" in item:
+        rep.warn(path, "`choices` is meant for dropdown questions (`gaps`) only", label)
+    elif code is not None and GAP_MARKER.search(code):
+        rep.warn(path, "`code` contains a gap marker {{n}} but the question has no `gaps`", label)
+
+    if gaps is not None:
+        pass
+    elif answers is not None:
         # A fill-in question: the student types the answer, any of `answers` is accepted.
         if options is not None:
             fail("a question has either `options` or `answers`, not both")
@@ -697,6 +768,12 @@ def build_question(item, path, label, file_topic, known, rep):
         question["answers"] = clean_answers
         if isinstance(item.get("ignoreCase"), bool):
             question["ignoreCase"] = item["ignoreCase"]
+    if clean_gaps is not None:
+        question["gaps"] = clean_gaps
+    if "kind" in item:
+        question["kind"] = item["kind"]
+    if item.get("practiceOnly"):
+        question["practiceOnly"] = True
     return question
 
 
@@ -730,10 +807,38 @@ def build_questions(content, topics, rep):
                 continue
             seen.add(question["id"])
             questions.append(question)
+    check_duplicates(questions, folder, rep)
     for topic in topics:
         if not any(q["topicId"] == topic["id"] for q in questions):
             rep.warn(folder / f"{topic['id']}.json", "no questions yet")
     return questions
+
+
+def check_duplicates(questions, folder, rep):
+    """The same question twice: an error when the text, the code and the right answers agree; a warning when only
+    the text and the code agree (Quizlet keeps its variants of one card, they differ in the options)."""
+    def fold(text):
+        text = unicodedata.normalize("NFD", text or "")
+        return " ".join("".join(ch for ch in text if not unicodedata.combining(ch)).lower().split())
+
+    def answer_key(q):
+        if "gaps" in q:
+            return tuple(tuple(fold(gap["options"][k]) for k in gap["correct"]) for gap in q["gaps"])
+        if "answers" in q:
+            return (fold(q["answers"][0]),)
+        return tuple(sorted(fold(option["text"]) for option in q["options"] if option["correct"]))
+
+    first = {}
+    for q in questions:
+        key = (fold(q["text"]), fold(q["code"]))
+        other = first.setdefault(key, q)
+        if other is q:
+            continue
+        path = folder / (f"{q['topicId']}.json" if not q["id"].startswith("qz-") else "quizlet.json")
+        if answer_key(other) == answer_key(q):
+            rep.error(path, f"duplicate of {other['id']}: the same text, code and correct answers", q["id"])
+        elif not (q["source"] == "quizlet" and other["source"] == "quizlet"):
+            rep.warn(path, f"the same text and code as {other['id']} (with other answers)", q["id"])
 
 
 # ---------------------------------------------------------------- speed mode
@@ -917,7 +1022,9 @@ def print_summary(topics, weeks, codes, questions, speed):
     total_theory = sum(1 for q in questions if q["type"] == "theory")
     print(f"{'Total':<{width}}  {sum(1 for t in topics if t['theoryHtml']):<6}  {len(codes):>5}  "
           f"{total_theory:>8}  {len(questions) - total_theory:>11}")
-    print(f"Fill-in questions: {sum(1 for q in questions if 'answers' in q)}")
+    print(f"Fill-in questions: {sum(1 for q in questions if 'answers' in q)}, "
+          f"dropdown questions: {sum(1 for q in questions if 'gaps' in q)}, "
+          f"practice only: {sum(1 for q in questions if q.get('practiceOnly'))}")
     missing = [w["id"] for w in weeks if not w["html"]]
     print(f"Weeks: {len(weeks) - len(missing)}/{len(weeks)} summaries" + (f" (missing: {', '.join(missing)})" if missing else ""))
     print(f"Speed: {len(speed['levels'])} levels, {sum(len(level['cards']) for level in speed['levels'])} cards, "

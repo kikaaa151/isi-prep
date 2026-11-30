@@ -80,7 +80,8 @@
       h('div', { class: 'actions' },
         ui.link('Algoritmy – každý na pár riadkov', '#/algoritmy', 'primary'),
         ui.link('Ťahák – rýchle zhrnutie všetkých tém', '#/teoria/tahak', 'primary')),
-      h('ol', { class: 'topic-list' }, data.topics.map(function (topic) {
+      ui.byPart(data.topics, function (topic) { return topic.part || 1; }, function (topics) {
+        return h('ol', { class: 'topic-list' }, topics.map(function (topic) {
         const counts = topicCounts(topic);
         const read = !!store.state.theoryRead[topic.id];
         return h('li', { class: 'card topic-card' },
@@ -93,7 +94,8 @@
             h('p', { class: 'topic-links' },
               h('a', { href: '#/kody?topic=' + topic.id }, ui.plural(counts.codes, 'kód', 'kódy', 'kódov')), ' · ',
               h('a', { href: '#/otazky?topic=' + topic.id }, ui.plural(counts.questions, 'otázka', 'otázky', 'otázok')))));
-      }))));
+        }));
+      })));
     if (input.value) search(false);
     return null;
   }

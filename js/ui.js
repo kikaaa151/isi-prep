@@ -10,6 +10,21 @@
     moodle: 'Moodle', lecture: 'Prednáška', teams: 'Teams', archive: 'Archív', quizlet: 'Quizlet', generated: 'Doplnená'
   };
   const TYPE_LABELS = { theory: 'Teoretická', practical: 'Praktická' };
+  const FORM_LABELS = { choice: 'Výberová', fill: 'Dopisovacia', drop: 'Dropdown' };
+  // Task types of the real credit test (`kind` of a question).
+  const KIND_LABELS = {
+    strom: 'Poradie BFS / DFS (strom, graf)',
+    graf: 'Graf: f(n), cena cesty, expanzia',
+    hlavolam: 'Loydov hlavolam: f(n)',
+    algoritmus: 'Spoznaj algoritmus z kódu',
+    pseudokod: 'Doplň pseudokód',
+    sudoku: 'Sudoku',
+    damy: 'N dám: konflikty',
+    kod: 'Doplň kód',
+    dataset: 'Dataset: riadky a stĺpce',
+    vystup: 'Výstup kódu',
+    metriky: 'Metriky z TP, TN, FP, FN'
+  };
 
   // ---------------------------------------------------------------- data access
 
@@ -47,6 +62,69 @@
     const keys = ISI.data.topics.map(function (t) { return t.id; });
     if (ISI.data.questions.some(function (q) { return !q.topicId; })) keys.push(L.NO_TOPIC);
     return keys;
+  }
+
+  // ---------------------------------------------------------------- semester parts
+
+  function partOf(topicId) {
+    const topic = topicId && ISI.data.topicById[topicId];
+    return topic ? topic.part || 1 : 0;
+  }
+
+  // { topicId: part } for the test composition.
+  function partMap() {
+    const map = {};
+    ISI.data.topics.forEach(function (t) { map[t.id] = t.part || 1; });
+    return map;
+  }
+
+  // The halves of the semester that have topics: [{ part, title, range, topics, weeks }].
+  function semesterParts() {
+    const parts = [];
+    ISI.data.topics.forEach(function (topic) {
+      const number = topic.part || 1;
+      let part = parts.find(function (p) { return p.part === number; });
+      if (!part) parts.push(part = { part: number, title: number + '. časť semestra', topics: [], weeks: [] });
+      part.topics.push(topic);
+      topic.weeks.forEach(function (week) { if (part.weeks.indexOf(week) < 0) part.weeks.push(week); });
+    });
+    parts.sort(function (a, b) { return a.part - b.part; });
+    // A week shared by two parts belongs to the earlier one.
+    const taken = new Set();
+    parts.forEach(function (part) {
+      part.weeks = part.weeks.filter(function (week) { return !taken.has(week); }).sort(function (a, b) { return a - b; });
+      part.weeks.forEach(function (week) { taken.add(week); });
+      const first = part.topics[0];
+      const last = part.topics[part.topics.length - 1];
+      part.range = (first === last ? first.short : first.short + '–' + last.short) +
+        (part.weeks.length ? ' · ' + (part.weeks.length === 1 ? part.weeks[0] + '. týždeň'
+          : part.weeks[0] + '.–' + part.weeks[part.weeks.length - 1] + '. týždeň') : '');
+    });
+    return parts;
+  }
+
+  // The part a week belongs to (0 when no topic covers the week).
+  function partOfWeek(week) {
+    const part = semesterParts().find(function (p) { return p.weeks.indexOf(week) >= 0; });
+    return part ? part.part : 0;
+  }
+
+  // The heading that separates the two halves of the semester in a list.
+  function partHeading(part, tag) {
+    return h(tag || 'h2', { class: 'part-heading part-' + part.part },
+      h('span', { class: 'part-number', 'aria-hidden': 'true' }, String(part.part)),
+      h('span', { class: 'part-title' }, part.title),
+      h('span', { class: 'part-range' }, part.range));
+  }
+
+  // Renders `items` under one heading per semester part; partOfItem(item) -> part number.
+  function byPart(items, partOfItem, render, tag) {
+    const parts = semesterParts();
+    if (parts.length < 2) return render(items, null);
+    return parts.map(function (part) {
+      const own = items.filter(function (item) { return partOfItem(item) === part.part; });
+      return own.length ? h('section', { class: 'part-group part-group-' + part.part }, partHeading(part, tag), render(own, part)) : null;
+    });
   }
 
   // ---------------------------------------------------------------- elements
@@ -129,12 +207,16 @@
   }
 
   function questionBadges(question) {
+    const form = L.questionForm(question);
     return h('div', { class: 'badges' },
       badge(topicShort(question.topicId), 'accent', topicTitle(question.topicId)),
       badge(TYPE_LABELS[question.type] || question.type),
-      L.isFillIn(question) ? badge('Dopisovacia', null, 'Odpoveď sa píše') : null,
+      form === 'fill' ? badge(FORM_LABELS.fill, null, 'Odpoveď sa píše') : null,
+      form === 'drop' ? badge(FORM_LABELS.drop, null, 'Odpoveď sa vyberá z rozbaľovacích zoznamov v kóde') : null,
+      question.kind ? badge(KIND_LABELS[question.kind] || question.kind, 'tag', 'Typ úlohy') : null,
       question.week ? badge(question.week + '. týždeň') : null,
       sourceBadge(question.source),
+      question.practiceOnly ? badge('Len precvičovanie', null, 'Táto otázka sa do testu nedostane') : null,
       question.disputed ? badge('Sporná', 'warn', 'Odpoveď z Quizletu je v rozpore s prednáškami') : null);
   }
 
@@ -257,15 +339,21 @@
     });
   }
 
-  // <pre> with one block element per line; opts: { keyLines, numbers }
+  // The HTML of every line: highlighted Python, or the text as written (pictures, pseudocode in words).
+  function codeLines(code, plain) {
+    return plain ? code.split('\n').map(L.escapeHtml) : L.highlightPython(code);
+  }
+
+  // <pre> with one block element per line; opts: { keyLines, numbers, plain }
   function codeBlock(code, opts) {
     const o = opts || {};
     const keys = new Set(o.keyLines || []);
-    const html = L.highlightPython(code).map(function (line, index) {
+    const html = codeLines(code, o.plain).map(function (line, index) {
       return '<span class="line' + (keys.has(index) ? ' line-key' : '') + '">' + line + '\n</span>';
     }).join('');
-    return h('pre', { class: 'code' + (o.numbers ? ' code-numbered' : ''), tabindex: '0', 'data-language': 'Python' },
-      enhanceCodeCalls(h('code', { html: html })));
+    const block = h('code', { html: html });
+    return h('pre', { class: 'code' + (o.numbers ? ' code-numbered' : ''), tabindex: '0', 'data-language': o.plain ? null : 'Python' },
+      o.plain ? block : enhanceCodeCalls(block));
   }
 
   // Highlights the fenced Python blocks of build-time HTML.
@@ -291,10 +379,82 @@
 
   // ---------------------------------------------------------------- questions
 
-  function questionBody(question) {
+  // The markers {{n}} travel through the highlighter as one private-use name token.
+  const GAP_SOURCE = /\{\{(\d+)\}\}/g;
+  const GAP_TOKEN = /\uE000(\d+)\uE001/g;
+  // Task kinds whose `code` is a picture or pseudocode in words, not Python.
+  const PLAIN_KINDS = { strom: true, graf: true, hlavolam: true, pseudokod: true, sudoku: true, damy: true, metriky: true };
+
+  function isPlain(question) {
+    return PLAIN_KINDS[question.kind] === true;
+  }
+
+  // One gap of a dropdown question: a <select> while answering, the evaluated choice afterwards.
+  function gapControl(question, index, o) {
+    const gap = question.gaps[index];
+    const number = h('span', { class: 'gap-number', 'aria-hidden': 'true' }, String(index + 1));
+    if (!gap) return h('span', { class: 'gap' }, number);
+    const chosen = (o.selected || [])[index];
+    const chosenText = gap.options[chosen];
+    if (o.reveal) {
+      const ok = gap.correct.indexOf(chosen) >= 0;
+      return h('span', { class: 'gap gap-' + (ok ? 'ok' : 'bad') }, number,
+        ok ? h('span', { class: 'gap-value' }, chosenText) : [
+          h('s', { class: 'gap-value', title: 'Tvoja voľba' }, chosenText === undefined ? 'nevybrané' : chosenText),
+          h('span', { class: 'gap-fix', title: 'Správne' }, gap.options[gap.correct[0]])]);
+    }
+    const order = (o.order || [])[index] || gap.options.map(function (_, k) { return k; });
+    const select = h('select', {
+      class: 'gap-select', 'aria-label': 'Medzera ' + (index + 1),
+      onchange: function () { if (o.onSelect) o.onSelect(index, select.value === '' ? -1 : Number(select.value)); }
+    }, h('option', { value: '' }, '– vyber –'), order.map(function (k) {
+      return gap.options[k] === undefined ? null : h('option', { value: String(k) }, gap.options[k]);
+    }));
+    select.value = chosenText === undefined ? '' : String(chosen);
+    return h('span', { class: 'gap' }, number, select);
+  }
+
+  /**
+   * The code of a dropdown question with its gaps. opts: { order, selected, onSelect } while answering,
+   * { selected, reveal: true } for the evaluated state; order[gap] = option order, selected[gap] = option index.
+   */
+  function clozeBlock(question, opts) {
+    const o = opts || {};
+    const source = question.code.replace(GAP_SOURCE, function (_, n) { return '\uE000' + n + '\uE001'; });
+    const plain = isPlain(question);
+    const html = codeLines(source, plain).map(function (line) {
+      return '<span class="line">' + line.replace(GAP_TOKEN, '<span data-gap="$1"></span>') + '\n</span>';
+    }).join('');
+    const code = h('code', { html: html });
+    if (!plain) enhanceCodeCalls(code);
+    code.querySelectorAll('[data-gap]').forEach(function (slot) {
+      slot.replaceWith(gapControl(question, Number(slot.getAttribute('data-gap')) - 1, o));
+    });
+    return h('pre', {
+      class: 'code code-cloze' + (plain ? '' : ' code-numbered') + (o.reveal ? ' is-revealed' : ''), 'data-language': plain ? null : 'Python'
+    }, code);
+  }
+
+  // The evaluated gaps as a list under the code (the wrong ones with the right option).
+  function gapSummary(question, selected) {
+    const picked = selected || [];
+    return h('ul', { class: 'gap-summary' }, question.gaps.map(function (gap, index) {
+      const ok = gap.correct.indexOf(picked[index]) >= 0;
+      const chosen = gap.options[picked[index]];
+      return h('li', { class: 'gap-line gap-line-' + (ok ? 'ok' : 'bad') },
+        h('span', { class: 'gap-number', 'aria-hidden': 'true' }, String(index + 1)),
+        h('span', null, 'Medzera ' + (index + 1) + ': ', chosen === undefined ? h('em', null, 'nevybrané') : h('code', null, chosen), ' ',
+          h('span', { class: 'option-note' }, ok ? '✓ správne' : '✗ nesprávne'),
+          ok ? null : [' – správne je ', gap.correct.map(function (k, at) { return [at ? ' alebo ' : null, h('code', null, gap.options[k])]; })]));
+    }));
+  }
+
+  // `cloze`: the state of a dropdown question (see clozeBlock); its code is where the answer goes.
+  function questionBody(question, cloze) {
     return [
       inline('p', question.text, { class: 'question-text' }),
-      question.code ? codeBlock(question.code, { numbers: true }) : null
+      !question.code ? null : L.isCloze(question) ? clozeBlock(question, cloze)
+        : codeBlock(question.code, { numbers: !isPlain(question), plain: isPlain(question) })
     ];
   }
 
@@ -489,9 +649,19 @@
   Object.assign(ISI.ui, {
     SOURCE_LABELS: SOURCE_LABELS,
     TYPE_LABELS: TYPE_LABELS,
+    FORM_LABELS: FORM_LABELS,
+    KIND_LABELS: KIND_LABELS,
     topicTitle: topicTitle,
     topicShort: topicShort,
     questionTopicKeys: questionTopicKeys,
+    partOf: partOf,
+    partOfWeek: partOfWeek,
+    partMap: partMap,
+    semesterParts: semesterParts,
+    partHeading: partHeading,
+    byPart: byPart,
+    clozeBlock: clozeBlock,
+    gapSummary: gapSummary,
     h: h,
     inline: inline,
     button: button,

@@ -76,5 +76,21 @@
       { "text": "`if x / 2 == 0:`", "correct": false }
     ],
     "explanation": "Párne číslo má zvyšok po delení dvoma nulový; `not x % 2` je to isté, lebo `0` je nepravda. Test s < a > sa nesmie pokaziť: `a < b && c > d`."
+  },
+  {
+    "id": "t1-q06",
+    "topicId": "t1-zoznamy",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Funkcia má vrátiť súčet párnych čísel. Vyber, čo patrí do každej medzery.",
+    "code": "def sum_even(numbers):\n    total = 0\n    for x in {{1}}:\n        if x % 2 == {{2}}:\n            total += x\n    return total",
+    "choices": ["0", "1", "2", "x"],
+    "gaps": [
+      { "options": ["numbers", "total", "range(numbers)", "x"], "answer": "numbers" },
+      { "answer": "0" }
+    ],
+    "explanation": "**[1]** Cyklus prechádza prvky zoznamu `numbers`. **[2]** Párne číslo má po delení dvoma zvyšok 0."
   }
 ]

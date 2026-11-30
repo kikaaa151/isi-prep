@@ -1,8 +1,11 @@
 # ISI príprava
 
 Static web app that prepares for the credit test of the course *ISI – Inteligentné systémy v informatike*:
-15 questions, 45 minutes, 100 points, multiple choice with one or more correct options (one wrong or missing
-tick = 0 points for the question), sequential without going back. The UI is Slovak.
+15 questions, 40 minutes, 100 points (more than 50 needed), sequential without going back. About 70 % of the
+questions are practical: code and pseudocode with **dropdowns** in the gaps, numbers or letters to type (path
+cost, `f(n)`, visiting order, rows and columns of a dataset), "which algorithm is this code"; the rest is multiple
+choice with one or more correct options (a missing correct tick lowers the points, one wrong tick = 0 points).
+The UI is Slovak.
 
 No framework, no bundler, no network requests: `index.html` + `css/*.css` + `js/*.js`.
 
@@ -42,16 +45,16 @@ and bump `CACHE`.
 
 | Section | What it does |
 |---|---|
-| Prehľad | Progress per topic (theory read, codes mastered, question accuracy), last tests with a trend, weakest topics and questions, quick actions. |
+| Prehľad | Progress per topic (theory read, codes mastered, question accuracy), last tests with a trend, weakest topics and questions, quick actions. Like every list of topics, weeks and codes it is split into the two parts of the semester: part 1 = T1–T5 (machine learning), part 2 = T6–T8 (search, CSP, local search). |
 | Speed mód | Exam digest for a quick run-through: 8 colour-coded levels (one per topic) with a picture recipe of the exercise, a memory hook, flip cards ("Viem" / "Ešte nie", show all, shuffle) and exam traps; *Mapa knižníc* (one shelf per module with its import line, imports can be blurred for self-testing); *Bleskovka* – 60-second quiz "which module / what does it do" with streaks and a best score. Content from `content/speed.json`. |
-| Test | Simulation of the test: 10 theory + 5 practical questions spread over the topics, points 6 / 8 (weights 3 : 4, sum exactly 100), countdown with a warning at 5:00 and auto-submit, no way back, survives a reload. Scoring of multiple-choice questions is chosen on the start screen: *Všetko alebo nič* (any wrong or missing tick = 0) or *Čiastočné body* (a missing correct tick only lowers the share – 2 of 3 correct = 2/3 of the points – but any wrong tick still gives 0). Fill-in questions can be switched off for the test. Result with breakdowns, full review and "Precvičiť chybné". The last 30 attempts are kept. |
-| Otázky | Practice with immediate feedback; filters topic / week / type / form (multiple choice / fill-in) / source / state; unseen and recently wrong questions come first. Fill-in questions (*dopisovacie*) are the Quizlet code cards, answered by typing the missing line or argument. |
+| Test | Simulation of the test as students reported it: 15 questions, 40 minutes, 100 points, more than 50 to pass. The questions are drawn at random with target shares – about 70 % practical (10 or 11 of 15) and about 65 % from part 2 (9 or 10 of 15) – at most two tasks of one kind and three Quizlet questions; inside a part the topics take turns. Points by weights practical : theory = 4 : 3 (sum exactly 100), countdown with a warning at 5:00 and auto-submit, no way back, survives a reload. Scoring is chosen on the start screen: *Čiastočné body* (the default, as reported from the real test: a missing correct tick only lowers the share, a wrong tick gives 0; a dropdown question gives the share of its right gaps) or the stricter *Všetko alebo nič* (any wrong or missing tick, or any wrong gap = 0). Typed questions can be switched off; the topics can be limited to one part. Result with the pass mark, breakdowns by type, part and topic, full review and "Precvičiť chybné". The last 30 attempts are kept. |
+| Otázky | Practice with immediate feedback; filters part / topic / week / type / form (multiple choice / dropdown / typed) / task kind / source / state; unseen and recently wrong questions come first. *Dropdown* questions have the options right in the gaps of the code; *dopisovacie* ask for a number or letters. The typed Quizlet code lines are kept for practice only – on the real test code is never typed. |
 | Teória | Theory per topic with a table of contents, "prečítané" mark, full-text search (ignores diacritics), printable cram sheet "Ťahák", menu item "Algoritmy" (`#/algoritmy`) with a few lines per algorithm – the `## Ťahák: …` sections of the theory files. |
-| Kódy | Code exercises in three modes: *Čítať* (reference with key lines), *Doplniť* (type the key lines), *Naspamäť* (write the whole code; line diff against the reference, hints, score; mastered at ≥ 90 % without hints). The list shows *Kódy z cvičení* by default – the typical exercise codes (`"core": true`), each with a plain step-by-step walkthrough "Jednoducho vysvetlené"; *Všetky* adds lecture codes, homework and helper parts. |
+| Kódy | Code exercises: *Čítať* (reference with key lines and the walkthrough), *Doplniť* (the key lines are gaps with dropdowns – every gap offers the key lines of the code and the most similar key lines of the same topic, eight options at most; an exercise is mastered when all gaps are right without a revealed line) and the optional *Naspamäť* (write the whole code; line diff, hints, score – it no longer decides about "mastered"). The list shows *Kódy z cvičení* by default – the typical exercise codes (`"core": true`), each with a plain step-by-step walkthrough "Jednoducho vysvetlené"; *Všetky* adds lecture codes, homework and helper parts. |
 | Týždne | Weeks 1–10: summary, the week's code exercises and questions. |
 | Nastavenia | Theme (auto / light / dark), export, import and reset of the progress. |
 
-Keyboard: in Test and Otázky `1`–`6` toggle the options and `Enter` confirms. In the code editor `Tab` /
+Keyboard: in Test and Otázky `1`–`8` toggle the options and `Enter` confirms. In the code editor `Tab` /
 `Shift+Tab` indent, `Enter` keeps the indentation (one level more after `:`), `Ctrl+Enter` checks, `Esc` then
 `Tab` leaves the editor.
 
@@ -70,13 +73,15 @@ Options: `--content <dir>`, `--out <file>`, `--check`, `--lenient` (write the ou
 the invalid items out). Errors name the file and the id and give exit code 1; missing parts (a topic without
 theory, codes or questions, a week without a summary, unmarked key lines, long code, fewer than 4 options) are
 warnings, so the app works with partial content. Quizlet cards (`"source": "quizlet"`) are kept faithful to
-their source: an unusual option count and a card whose options are all correct only warn.
+their source: an unusual option count and a card whose options are all correct only warn. The same question
+twice (text, code and correct answers) is an error; the same text and code with other answers warns, except
+between two Quizlet variants of one card.
 
 ## Code layout
 
 | Path | Content |
 |---|---|
-| `js/logic.js` | Pure logic, shared by the browser (`ISILogic`) and Node: Python tokenizer and highlighter, code normalisation and line diff, scoring, test composition, point distribution, practice scheduling, search. |
+| `js/logic.js` | Pure logic, shared by the browser (`ISILogic`) and Node: Python tokenizer and highlighter, code normalisation and line diff, scoring of the three question forms, test composition (shares of practical questions and of the semester parts), point distribution, dropdown version of a code exercise, practice scheduling, search. |
 | `js/store.js` | Progress in `localStorage` (one versioned key), export / import. |
 | `js/ui.js`, `js/app.js` | DOM helpers and shared components; hash router, navigation, theme, test clock. |
 | `js/views/*.js` | One file per section. |

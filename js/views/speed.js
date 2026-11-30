@@ -68,7 +68,11 @@
             h('small', null, data.libraries.length + ' políc, ' + libraryItems + ' tried a funkcií – každá polica s riadkom importu.')))),
       h('section', null,
         h('h2', { class: 'speed-section-title' }, 'Levely'),
-        h('ol', { class: 'speed-levels' }, data.levels.map(function (level, index) {
+        ui.byPart(data.levels.map(function (level, index) { return { level: level, index: index }; }),
+          function (entry) { return ui.partOf(entry.level.topicId) || 1; }, function (entries) {
+          return h('ol', { class: 'speed-levels' }, entries.map(function (entry) {
+          const level = entry.level;
+          const index = entry.index;
           const known = knownCount(level);
           const done = known === level.cards.length;
           return h('li', null, h('a', {
@@ -82,7 +86,8 @@
             h('span', { class: 'bar-cell' },
               ui.progressBar(known / level.cards.length, 'Zvládnuté kartičky levelu ' + (index + 1), 'ok'),
               h('span', null, known + ' / ' + level.cards.length)))));
-        })))));
+          }));
+        }, 'h3'))));
     return null;
   }
 

@@ -20,7 +20,8 @@
       h('header', { class: 'page-head' },
         h('h1', null, 'Týždne'),
         h('p', { class: 'lead' }, 'Učivo a cvičenia usporiadané podľa týždňov semestra.')),
-      h('ol', { class: 'grid grid-2 week-list' }, ISI.data.weeks.map(function (week) {
+      ui.byPart(ISI.data.weeks, function (week) { return ui.partOfWeek(week.n) || 1; }, function (weeks) {
+        return h('ol', { class: 'grid grid-2 week-list' }, weeks.map(function (week) {
         const content = weekContent(week);
         const mastered = content.codes.filter(function (c) { return (store.state.codes[c.id] || {}).mastered; }).length;
         return h('li', { class: 'card week-card' },
@@ -30,7 +31,8 @@
             week.html ? null : ui.badge('Zhrnutie zatiaľ chýba', 'warn'),
             ui.badge(ui.plural(content.codes.length, 'kód', 'kódy', 'kódov') + (content.codes.length ? ', zvládnuté ' + mastered : '')),
             ui.badge(ui.plural(content.questions.length, 'otázka', 'otázky', 'otázok'))));
-      }))));
+        }));
+      })));
     return null;
   }
 

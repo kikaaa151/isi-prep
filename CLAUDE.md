@@ -5,9 +5,26 @@ Study app for the credit test (zápočtový test) of the TUKE FEI course **ISI �
 
 ## The test the app simulates
 
-100 points, 15 questions, 45 minutes. Multiple choice with **one or more** correct options; one wrong tick or one
-missing correct tick = 0 points for the question. Theoretical and practical (code) questions. Sequential – no going
-back. The goal: know the theory and be able to write the exercise codes from memory.
+100 points, 15 questions, 40 minutes, more than 50 points to pass. Sequential – no going back. What the students
+who sat it reported (November 2026):
+
+- About 70–80 % of the questions are practical ("3 theoretical, everything else code"), most of them from the
+  second part of the semester (search, CSP, local search).
+- **Nothing is typed into code** – code and pseudocode have dropdowns in the gaps (one question had 4 gaps with
+  8 options each: `fit` / `fit_transform` / `fit_predict`…; pseudocode of BFS and of backtracking with steps such as
+  "x ← hodnota", "vráť neúspech"). Typed answers are only numbers or letters that were computed.
+- Task types: the BFS / DFS visiting order of a tree; a graph with edge costs and a straight-line heuristic →
+  `f(n)`, the path cost, the node A* / Greedy / UCS expands next; a long code → which of 8 algorithms it is;
+  a Sudoku (4 × 4, marked cells X and Y) → domains, the value tried first (LCV), how a choice changes the other
+  domains, the next cell without and with a heuristic; Loyd's puzzle → `f(n)` of the successors with `g(n) = 1` and
+  `h` = misplaced tiles; preprocessing of a dataset (`fillna`, `dropna`, `LabelEncoder`, dropped column) → rows and
+  columns at the end; a long code with scalers, transforms and predicts → its output; four models with their
+  TP / TN / FP / FN → the one with the highest accuracy; many questions on how an algorithm walks through a graph.
+- Multiple choice with **one or more** correct options. Scoring as described in the most detailed report: a
+  missing correct tick only lowers the points, one wrong tick = 0 for the question (an earlier, shorter report
+  said "tick all of them or 0" – the app offers both, partial is the default). About 3 questions came from Quizlet.
+
+The goal: understand how every algorithm works and be able to complete and trace the exercise codes.
 
 ## Working with the user
 
@@ -29,7 +46,7 @@ python -m venv ..\.venv
 .\start.ps1                                   # build js\data.js, serve http://127.0.0.1:5173/, open browser
 ..\.venv\Scripts\python tools\build.py        # validate content + rebuild js\data.js
 ..\.venv\Scripts\python tools\build.py --check
-node tools\test-logic.js                      # tests of js\logic.js (60 tests)
+node tools\test-logic.js                      # tests of js\logic.js (68 tests)
 node tools\check-data.js                      # checks the built data.js against the logic
 ```
 
@@ -41,9 +58,15 @@ changed JS files. For UI changes, load the app in a browser and click through th
 
 - Pure static app: `index.html` + `css\*.css` + `js\*.js`, vanilla ES2020, classic `<script>` tags. **No framework,
   bundler, ES modules, CDN or network requests** – it must keep working from `file://`.
-- `js\logic.js` – pure logic (code diff for the from-memory mode, scoring, test composition, point split,
-  practice scheduling), loadable by the browser and by Node. Put new pure logic here and test it in
-  `tools\test-logic.js`.
+- `js\logic.js` – pure logic (scoring of the three question forms, test composition with the shares of practical
+  questions and of the semester parts, point split, the dropdown version of a code exercise, code diff for the
+  optional from-memory mode, practice scheduling), loadable by the browser and by Node. Put new pure logic here
+  and test it in `tools\test-logic.js`.
+- The test (`composeTest`, `TEST_DEFAULTS`): 15 questions, 40 minutes, practical share 0.7 and part 2 share 0.65
+  rounded up or down by chance, at most 2 tasks of a `kind` and 3 Quizlet questions (the shares win over these
+  limits), `practiceOnly` questions never. The two parts of the semester (`part` in `topics.json`: 1 = t1–t5,
+  2 = t6–t8) are also shown as separate groups in every list.
+- Kódy: *Čítať*, *Doplniť* (dropdowns in the key lines – this decides "mastered") and the optional *Naspamäť*.
 - `js\store.js` – progress in `localStorage` under one versioned key `isi-prep:v1`. Changing its shape needs a
   migration, otherwise users lose progress.
 - `js\app.js` (hash router, shell), `js\ui.js` (helpers), `js\views\*.js` (one file per section).
@@ -68,20 +91,33 @@ Rules that matter:
   CSP 1, CSP 2) from the user's OneDrive archive (`OneDrive\Skola\ISI\Zapocet\Gofile subory`), completed by
   standard Russell & Norvig (AIMA) definitions. The audit of that archive (`POROVNANIE.md`) and the source inventory (`ZDROJE.md`) are local, git-ignored notes.
 - Reference codes must actually run; practical questions state real outputs – verify by running code.
-- Practical questions come **only from Quizlet** (`"source": "quizlet"`, 23 questions in t2–t5) and are all
-  **fill-in** questions (`"answers"`), as on the cards: the student types the missing line or argument. A card
-  with two missing lines is split into two questions. Generated practical questions (multiple choice and, later,
-  fill-in) were removed at the user's request (lower quality) – do not add new ones unless asked.
-- The one exception, asked for by a user: the word problems modelled on the real credit test
-  (`"source": "zapocet"`, shown as "Zo zápočtu", 68 practical questions in t6–t8, multiple choice and fill-in:
-  tree BFS/DFS order, `f(n)` on a weighted graph, "which algorithm is this code" with 8 options, pseudocode gaps,
-  Sudoku with a marked cell `Y` – format in `content\README.md`). Their answer keys are computed by code.
-- Question ids are unique across all files; 4–6 options with at least one correct and one wrong (Quizlet cards
-  are exempt and kept faithful to the cards; contradicting ones carry `"disputed": true`; `zapocet` questions
-  may have up to 8 options).
-- Fill-in questions (`"answers"` instead of `"options"`) – the Quizlet code cards and some `zapocet` questions; the text says exactly
-  what to type and `answers` lists the equivalent forms; practical answers are case-sensitive. The app's Test start screen offers
-  all-or-nothing or partial scoring (missing correct tick lowers the share, a wrong tick = 0).
+- Practical questions (183) are of two kinds. **Quizlet code cards** (`"source": "quizlet"`, t2–t5): the 23 typed
+  ones (`"answers"`, the missing line or argument) are `"practiceOnly": true` – code is never typed on the real
+  test – and 14 **dropdown** twins (`"gaps"`, `t2-q101`–`t5-q101`) cover the same cards. **Word problems modelled
+  on the real credit test** (`"source": "zapocet"`, shown as "Zo zápočtu", 146 questions in all topics): the first
+  68 in t6–t8 (tree BFS/DFS order, `f(n)` on a weighted graph, "which algorithm is this code" with 8 options,
+  one-gap pseudocode of BFS / DFS / Greedy / A*, 9 × 9 Sudoku with a marked cell `Y`) and 78 added on top of them –
+  t1–t5: code with dropdowns, rows and columns of a dataset after preprocessing, the output of a code, four models
+  compared by TP / TN / FP / FN; t6–t8: 4 × 4 Sudoku with `X` and `Y` (domains, LCV, forward checking), Loyd's puzzle
+  `f(n)`, N-queens conflicts, BFS / DFS order on a graph with cycles, dropdown pseudocode (UCS, backtracking, hill
+  climbing, annealing, genetic algorithm), dropdown code of the exercises.
+  Format and rules in `content\README.md`. Do not add other generated practical questions unless asked.
+- Every answer key of a practical question is **computed by code**: a dropdown question is run with the right
+  options and with every wrong option in turn (a wrong one must fail or change the result).
+- **Ask about the subject, not about the course**: a question never refers to the lecture, the exercise, a week or
+  a file ("podľa prednášky", "na cvičení", "v notebooku") and never asks which values the exercise happened to
+  use – such questions cannot be on the test. The source belongs to `source` and to the explanation. Lecture
+  anecdotes (Deep Blue, Moravec's paradox, tools such as Jupyter) are not asked at all.
+- **No duplicates**: a question must not ask what another one already asks (the build stops on the same text,
+  code and correct answers). Only the Quizlet variants of one card are kept. Extend the existing `zapocet`
+  questions instead of redoing them – no multi-gap pseudocode of BFS, DFS, Greedy and A*.
+- Every practical question has a `kind` (task type). Question ids are unique across all files; 4–6 options with at
+  least one correct and one wrong (Quizlet cards are exempt and kept faithful to the cards; contradicting ones
+  carry `"disputed": true`; `zapocet` questions may have up to 8 options; a gap has 2–8 options).
+- Typed questions (`"answers"`): the text says exactly what to type and `answers` lists the equivalent forms;
+  practical answers are case-sensitive. The app's Test start screen offers partial scoring (the default, as
+  reported from the real test: a missing correct tick lowers the share, a wrong tick = 0, a dropdown question = the
+  share of its right gaps) or the stricter all-or-nothing.
 
 ## Course materials (`materials\`, git-ignored)
 
@@ -108,7 +144,9 @@ Do not publish course materials or copy textbook PDFs into the project.
 - Solutions of weeks 7, 9, 10 and of all `_task` exercises are **not official** – they were completed along the
   comments in the student versions and the pseudocodes. Least certain: `_fc` (forward checking, Sudoku).
 - The LCV in the teachers' Sudoku code counts neighbours that can *not* take the value (opposite of the
-  textbook) – kept as in class, flagged in the content.
+  textbook) – kept as in class, flagged in the content. The 4 × 4 Sudoku questions ask LCV as the textbook
+  principle and say what the exercise code would do instead; which of the two the real test expects is unknown.
 - The three Boston-dataset codes (`fetch_openml(name="boston")`) fail with pandas 3.x + scikit-learn 1.9
   (workaround `parser="liac-arff"` in the explanation of `w03-boston-features`).
-- Test points (practical 8, theory 6) are an estimate; the real split of the 100 points is unknown.
+- Test points (weights practical : theory = 4 : 3) are an estimate; the real split of the 100 points is unknown.
+  The shares 70 % practical and 65 % from part 2 come from what students remembered, not from the teachers.

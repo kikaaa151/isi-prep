@@ -47,7 +47,10 @@
   function questionHash(question) {
     return hashString(question.text + '\u0001' + (question.code || '') + '\u0001' +
       (question.options || []).map(function (o) { return (o.correct ? '+' : '-') + o.text; }).join('\u0001') +
-      (isFillIn(question) ? '\u0001=' + question.answers.join('\u0001') : ''));
+      (isFillIn(question) ? '\u0001=' + question.answers.join('\u0001') : '') +
+      (isCloze(question) ? '\u0001#' + question.gaps.map(function (gap) {
+        return gap.correct.join(',') + ':' + gap.options.join('\u0002');
+      }).join('\u0001') : ''));
   }
 
   function escapeHtml(text) {
@@ -56,9 +59,13 @@
     });
   }
 
-  // Question texts: HTML-escaped, `backtick` spans become <code>.
+  // Question texts: HTML-escaped, `backtick` spans become <code> and **bold** outside of them <strong>.
   function inlineHtml(text) {
-    return escapeHtml(text == null ? '' : text).replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    return escapeHtml(text == null ? '' : text).split(/(`[^`\n]+`)/).map(function (part) {
+      return part.length > 2 && part[0] === '`' && part[part.length - 1] === '`'
+        ? '<code>' + part.slice(1, -1) + '</code>'
+        : part.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    }).join('');
   }
 
   function formatClock(seconds) {
@@ -608,6 +615,22 @@
     return !!question && Array.isArray(question.answers) && question.answers.length > 0;
   }
 
+  // A dropdown question has `gaps`: the markers {{1}}, {{2}}... of its code, each with its own options.
+  function isCloze(question) {
+    return !!question && Array.isArray(question.gaps) && question.gaps.length > 0;
+  }
+
+  // 'drop' (dropdowns in the code) | 'fill' (typed answer) | 'choice' (checkboxes)
+  function questionForm(question) {
+    return isCloze(question) ? 'drop' : isFillIn(question) ? 'fill' : 'choice';
+  }
+
+  // How many gaps got one of their correct options; `answer` = the chosen option index of every gap.
+  function clozeHits(question, answer) {
+    const picked = Array.isArray(answer) ? answer : [];
+    return question.gaps.filter(function (gap, index) { return gap.correct.indexOf(picked[index]) >= 0; }).length;
+  }
+
   function correctIndexes(question) {
     const result = [];
     (question.options || []).forEach(function (option, index) { if (option.correct) result.push(index); });
@@ -637,9 +660,10 @@
     return typed !== '' && question.answers.some(function (answer) { return normalizeAnswer(answer, keepCase) === typed; });
   }
 
-  // `answer`: the ticked option indexes, or the typed text of a fill-in question.
-  // All or nothing: every correct option ticked and no wrong one.
+  // `answer`: the ticked option indexes, the typed text of a fill-in question, or the option chosen in every
+  // gap of a dropdown question. All or nothing: every correct option ticked and no wrong one.
   function isAnswerCorrect(question, answer) {
+    if (isCloze(question)) return clozeHits(question, answer) === question.gaps.length;
     if (isFillIn(question)) return isFillInCorrect(question, answer);
     const picked = new Set(Array.isArray(answer) ? answer : []);
     return question.options.every(function (option, index) { return option.correct === picked.has(index); });
@@ -649,12 +673,13 @@
 
   /**
    * Share of the question's points (0..1). 'all': all or nothing. 'partial': a wrong tick still gives 0, but a
-   * missing correct tick only lowers the share (2 of 3 correct ticked -> 2/3). Fill-in questions are always all
-   * or nothing.
+   * missing correct tick only lowers the share (2 of 3 correct ticked -> 2/3); a dropdown question gives the
+   * share of its correctly filled gaps. Fill-in questions are always all or nothing.
    */
   function answerScore(question, answer, scoring) {
     if (isAnswerCorrect(question, answer)) return 1;
     if (scoring !== 'partial' || isFillIn(question)) return 0;
+    if (isCloze(question)) return clozeHits(question, answer) / question.gaps.length;
     const picked = new Set(Array.isArray(answer) ? answer : []);
     const correct = correctIndexes(question);
     if (question.options.some(function (option, index) { return !option.correct && picked.has(index); })) return 0;
@@ -684,18 +709,21 @@
     return next;
   }
 
-  // filters: { topic, week, type, format: 'choice' | 'fill', source, state: 'all' | 'unseen' | 'wrong', ids }
+  // filters: { topic, topics (any of them), week, type, format: 'choice' | 'fill' | 'drop', kind, source,
+  //            state: 'all' | 'unseen' | 'wrong', ids }
   function filterQuestions(questions, filters, stats) {
     const f = filters || {};
     const ids = f.ids ? new Set(f.ids) : null;
+    const topics = f.topics ? new Set(f.topics) : null;
     return questions.filter(function (q) {
       const stat = (stats || {})[q.id];
       if (ids && !ids.has(q.id)) return false;
       if (f.topic && topicKey(q) !== f.topic) return false;
+      if (topics && !topics.has(topicKey(q))) return false;
       if (f.week && q.week !== Number(f.week)) return false;
       if (f.type && q.type !== f.type) return false;
-      if (f.format === 'fill' && !isFillIn(q)) return false;
-      if (f.format === 'choice' && isFillIn(q)) return false;
+      if (f.format && questionForm(q) !== f.format) return false;
+      if (f.kind && q.kind !== f.kind) return false;
       if (f.source && q.source !== f.source) return false;
       if (f.state === 'unseen' && stat && stat.seen) return false;
       if (f.state === 'wrong' && !(stat && stat.seen && stat.last === 0)) return false;
@@ -751,14 +779,36 @@
 
   // ---------------------------------------------------------------- test
 
-  const TEST_DEFAULTS = { count: 15, minutes: 45, points: 100 };
+  // The real test, as reported by students: 15 questions, 40 minutes, 100 points, more than half needed to pass;
+  // about 70 % of the questions practical and about 65 % from the second part of the semester.
+  const TEST_DEFAULTS = {
+    count: 15, minutes: 40, points: 100, passShare: 0.5,
+    practicalShare: 0.7, partShares: { 1: 0.35, 2: 0.65 },
+    maxPerKind: 2, maxPerSource: { quizlet: 3 }
+  };
   const POINT_WEIGHTS = { practical: 4, theory: 3 };
 
+  // 10.5 becomes 10 or 11 with the same chance, 9.75 becomes 10 three times out of four.
+  function randomRound(value, random) {
+    const base = Math.floor(value);
+    return base + (random() < value - base ? 1 : 0);
+  }
+
+  // More than half of the points is needed (50 of 100 is not enough).
+  function isPass(points, max) {
+    return max > 0 && points > max * TEST_DEFAULTS.passShare;
+  }
+
   /**
-   * Picks the questions of one test: a third practical, the rest theory (15 -> 5 + 10), topics taken in turn
-   * (always a topic with the fewest questions so far), random inside a topic, no question twice. A type that
-   * runs out is filled from the other one. opts: { count, topics, sources } (null = no restriction),
-   * fillIn: false leaves the fill-in questions out.
+   * Picks the questions of one test at random. The share of practical questions and the share of each semester
+   * part are targets, rounded up or down by chance (15 questions -> 10 or 11 practical, 9 or 10 from part 2).
+   * Inside a part the topics take turns (always a topic with the fewest questions so far), no question twice,
+   * at most `maxPerKind` tasks of one kind and `maxPerSource` questions of a source. The shares come first: a
+   * group (type and part) that runs out under these limits first drops the limit per kind, then the limit per
+   * source, and only then is filled from the nearest other group.
+   * opts: { count, topics, sources } (null = no restriction), fillIn: false leaves the typed questions out,
+   * parts: { topicId: part } (without it the parts are not balanced), practicalShare, partShares, maxPerKind,
+   * maxPerSource (null = no limit). Questions marked `practiceOnly` never get into a test.
    */
   function composeTest(questions, opts, rng) {
     const random = rng || Math.random;
@@ -766,52 +816,99 @@
     const count = o.count || TEST_DEFAULTS.count;
     const topics = o.topics ? new Set(o.topics) : null;
     const sources = o.sources ? new Set(o.sources) : null;
-    const pools = { theory: new Map(), practical: new Map() };
+    const parts = o.parts || null;
+    const practicalShare = typeof o.practicalShare === 'number' ? o.practicalShare : TEST_DEFAULTS.practicalShare;
+    const partShares = o.partShares || TEST_DEFAULTS.partShares;
+    const maxPerKind = o.maxPerKind === undefined ? TEST_DEFAULTS.maxPerKind : o.maxPerKind;
+    const maxPerSource = o.maxPerSource === undefined ? TEST_DEFAULTS.maxPerSource : o.maxPerSource;
+    function partOf(q) {
+      return (parts && parts[topicKey(q)]) || 0;
+    }
+
+    const pools = new Map();
+    const partsPresent = new Set();
     questions.forEach(function (q) {
+      if (q.type !== 'theory' && q.type !== 'practical') return;
+      if (q.practiceOnly) return;
       if (topics && !topics.has(topicKey(q))) return;
       if (sources && !sources.has(q.source)) return;
       if (o.fillIn === false && isFillIn(q)) return;
-      const pool = pools[q.type];
-      if (!pool) return;
-      if (!pool.has(topicKey(q))) pool.set(topicKey(q), []);
-      pool.get(topicKey(q)).push(q);
+      if (!pools.has(topicKey(q))) pools.set(topicKey(q), []);
+      pools.get(topicKey(q)).push(q);
+      partsPresent.add(partOf(q));
     });
-    Object.keys(pools).forEach(function (type) {
-      pools[type].forEach(function (list, key) { pools[type].set(key, shuffle(list, random)); });
-    });
+    pools.forEach(function (list, key) { pools.set(key, shuffle(list, random)); });
 
     const picked = [];
     const perTopic = new Map();
-    function take(type, wanted) {
+    const perKind = {};
+    const perSource = {};
+    // limits: 2 = per kind and per source, 1 = per source only, 0 = none
+    function withinLimits(q, limits) {
+      if (limits > 1 && maxPerKind && q.kind && (perKind[q.kind] || 0) >= maxPerKind) return false;
+      const limit = limits > 0 && maxPerSource ? maxPerSource[q.source] : null;
+      return !(limit && (perSource[q.source] || 0) >= limit);
+    }
+    function take(matches, wanted, limits) {
       let taken = 0;
       while (taken < wanted) {
         let candidates = [];
         let fewest = Infinity;
-        pools[type].forEach(function (list, key) {
-          if (!list.length) return;
+        pools.forEach(function (list, key) {
+          const at = list.findIndex(function (q) { return matches(q) && withinLimits(q, limits); });
+          if (at < 0) return;
           const used = perTopic.get(key) || 0;
           if (used < fewest) {
             fewest = used;
-            candidates = [key];
+            candidates = [[key, at]];
           } else if (used === fewest) {
-            candidates.push(key);
+            candidates.push([key, at]);
           }
         });
         if (!candidates.length) break;
-        const key = candidates[Math.floor(random() * candidates.length)];
-        picked.push(pools[type].get(key).pop());
-        perTopic.set(key, (perTopic.get(key) || 0) + 1);
+        const choice = candidates[Math.floor(random() * candidates.length)];
+        const q = pools.get(choice[0]).splice(choice[1], 1)[0];
+        picked.push(q);
+        perTopic.set(choice[0], (perTopic.get(choice[0]) || 0) + 1);
+        if (q.kind) perKind[q.kind] = (perKind[q.kind] || 0) + 1;
+        perSource[q.source] = (perSource[q.source] || 0) + 1;
         taken++;
       }
       return taken;
     }
 
-    const practicalWanted = Math.round(count / 3);
-    const theoryWanted = count - practicalWanted;
-    const theory = take('theory', theoryWanted);
-    const practical = take('practical', practicalWanted);
-    if (theory < theoryWanted) take('practical', theoryWanted - theory);
-    if (practical < practicalWanted) take('theory', practicalWanted - practical);
+    // The wanted number of questions per type and part.
+    const practicalWanted = Math.min(count, randomRound(count * practicalShare, random));
+    const groups = [];
+    if (partsPresent.has(1) && partsPresent.has(2)) {
+      const second = Math.min(count, randomRound(count * partShares[2] / (partShares[1] + partShares[2]), random));
+      const low = Math.max(0, practicalWanted + second - count);
+      const high = Math.min(practicalWanted, second);
+      const both = Math.max(low, Math.min(high, randomRound(practicalWanted * second / count, random)));
+      // The first part has fewer kinds of tasks, so it chooses first.
+      groups.push({ type: 'practical', part: 1, n: practicalWanted - both }, { type: 'practical', part: 2, n: both },
+        { type: 'theory', part: 1, n: count - practicalWanted - second + both }, { type: 'theory', part: 2, n: second - both });
+    } else {
+      groups.push({ type: 'practical', part: null, n: practicalWanted }, { type: 'theory', part: null, n: count - practicalWanted });
+    }
+    [2, 1, 0].forEach(function (limits) {
+      groups.forEach(function (group) {
+        group.n -= take(function (q) {
+          return q.type === group.type && (group.part === null || partOf(q) === group.part);
+        }, group.n, limits);
+      });
+    });
+    [2, 0].forEach(function (limits) {
+      groups.forEach(function (group) {
+        group.n -= take(function (q) { return q.type === group.type; }, group.n, limits);
+      });
+      groups.forEach(function (group) {
+        if (group.part !== null) group.n -= take(function (q) { return partOf(q) === group.part; }, group.n, limits);
+      });
+      groups.forEach(function (group) {
+        group.n -= take(function () { return true; }, group.n, limits);
+      });
+    });
     return shuffle(picked, random);
   }
 
@@ -869,17 +966,25 @@
     return 'new';
   }
 
-  // One checked attempt of the from-memory mode; `clean` = no hint and no revealed solution.
+  // One checked attempt of the optional from-memory mode; `clean` = no hint and no revealed solution.
+  // It only keeps the scores - an exercise is mastered in the dropdown mode (updateFillStat).
   function updateCodeStat(stat, score, clean, now) {
     const next = Object.assign({ attempts: 0, best: 0, bestClean: 0, mastered: false, last: 0, lastAt: 0 }, stat || {});
     next.attempts++;
     next.last = score;
     next.lastAt = now;
     next.best = Math.max(next.best, score);
-    if (clean) {
-      next.bestClean = Math.max(next.bestClean, score);
-      if (score >= MASTERY_SCORE) next.mastered = true;
-    }
+    if (clean) next.bestClean = Math.max(next.bestClean, score);
+    return next;
+  }
+
+  // One check of the dropdown mode: `share` of the gaps right; mastered when all are right without a revealed gap.
+  function updateFillStat(stat, share, clean, now) {
+    const next = Object.assign({ mastered: false }, stat || {});
+    next.fillAttempts = (next.fillAttempts || 0) + 1;
+    next.fillBest = Math.max(next.fillBest || 0, share);
+    next.lastAt = now;
+    if (clean && share >= 1) next.mastered = true;
     return next;
   }
 
@@ -894,6 +999,52 @@
       if (n++ % 3 === 1) result.push(index);
     });
     return result;
+  }
+
+  const CLOZE_SIZE = 8;
+
+  /**
+   * The dropdown version of a code exercise: the key lines are blanked and every gap offers the same list - the
+   * blanked lines of this code plus the most similar key lines of `others` (the codes of the same topic) up to
+   * `size` options. Lines that differ from a blanked line only in a detail (similarity >= 0.9) are left out, they
+   * could not be told apart. -> { blanks: [line index], options: [text], answers: [option index per blank] }
+   */
+  function codeCloze(code, others, size) {
+    function tokensOf(text) {
+      return normalizeCode(text).reduce(function (all, line) { return all.concat(tokenTexts(line)); }, []);
+    }
+    const lines = code.code.split('\n');
+    const blanks = fillLines(code.code, code.keyLines);
+    const options = [];
+    const keys = [];
+    const answers = blanks.map(function (index) {
+      const text = lines[index].trim();
+      const key = normalizeFragment(text);
+      let at = keys.indexOf(key);
+      if (at < 0) {
+        at = keys.length;
+        keys.push(key);
+        options.push(text);
+      }
+      return at;
+    });
+    const own = options.map(tokensOf);
+    const candidates = [];
+    (others || []).forEach(function (other) {
+      if (other.id === code.id) return;
+      const otherLines = other.code.split('\n');
+      fillLines(other.code, other.keyLines).forEach(function (index) {
+        const text = otherLines[index].trim();
+        const key = normalizeFragment(text);
+        if (!key || keys.indexOf(key) >= 0 || candidates.some(function (c) { return c.key === key; })) return;
+        const tokens = tokensOf(text);
+        const sim = own.reduce(function (best, ref) { return Math.max(best, tokenSimilarity(ref, tokens)); }, 0);
+        if (sim < 0.9) candidates.push({ text: text, key: key, sim: sim });
+      });
+    });
+    candidates.sort(function (a, b) { return b.sim - a.sim || (a.text < b.text ? -1 : a.text > b.text ? 1 : 0); });
+    candidates.slice(0, Math.max(0, (size || CLOZE_SIZE) - options.length)).forEach(function (c) { options.push(c.text); });
+    return { blanks: blanks, options: options, answers: answers };
   }
 
   // ---------------------------------------------------------------- search
@@ -985,6 +1136,9 @@
     topicKey: topicKey,
     correctIndexes: correctIndexes,
     isFillIn: isFillIn,
+    isCloze: isCloze,
+    questionForm: questionForm,
+    clozeHits: clozeHits,
     normalizeAnswer: normalizeAnswer,
     answerIgnoresCase: answerIgnoresCase,
     isAnswerCorrect: isAnswerCorrect,
@@ -1001,13 +1155,17 @@
     TEST_DEFAULTS: TEST_DEFAULTS,
     POINT_WEIGHTS: POINT_WEIGHTS,
     composeTest: composeTest,
+    randomRound: randomRound,
+    isPass: isPass,
     distributePoints: distributePoints,
     gradeItems: gradeItems,
     MASTERY_SCORE: MASTERY_SCORE,
     NEAR_THRESHOLD: NEAR_THRESHOLD,
     codeStatus: codeStatus,
     updateCodeStat: updateCodeStat,
+    updateFillStat: updateFillStat,
     fillLines: fillLines,
+    codeCloze: codeCloze,
     searchSections: searchSections,
     blitzRound: blitzRound
   };

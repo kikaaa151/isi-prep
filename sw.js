@@ -1,6 +1,6 @@
 // Offline support for the installed app: network first (content updates show up at once), cache when offline.
 // Bump CACHE when SHELL changes.
-const CACHE = 'isi-prep-v3';
+const CACHE = 'isi-prep-v4';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

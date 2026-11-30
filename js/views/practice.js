@@ -9,7 +9,7 @@
   const store = window.ISIStore;
 
   const STATE_LABELS = { all: 'Všetky', unseen: 'Nevidené', wrong: 'Chybné' };
-  const FILTER_NAMES = ['topic', 'week', 'type', 'format', 'source', 'state'];
+  const FILTER_NAMES = ['part', 'topic', 'week', 'type', 'format', 'kind', 'source', 'state'];
 
   // The round in progress; it survives leaving the section as long as the filters stay the same.
   let session = null;
@@ -69,10 +69,14 @@
     const id = session.queue[session.index];
     if (!session.current || session.current.id !== id) {
       const question = ISI.data.questionById[id];
+      const cloze = L.isCloze(question);
+      // A dropdown question keeps the option order and the chosen option of every gap.
       session.current = {
         id: id,
-        order: L.shuffle(question.options.map(function (_, k) { return k; })),
-        selected: [],
+        order: cloze
+          ? question.gaps.map(function (gap) { return L.shuffle(gap.options.map(function (_, k) { return k; })); })
+          : L.shuffle(question.options.map(function (_, k) { return k; })),
+        selected: cloze ? question.gaps.map(function () { return -1; }) : [],
         text: '',
         checked: false
       };
@@ -104,16 +108,24 @@
     const sources = Object.keys(ui.SOURCE_LABELS)
       .filter(function (s) { return data.questions.some(function (q) { return q.source === s; }); })
       .map(function (s) { return [s, ui.SOURCE_LABELS[s]]; });
+    const kinds = Object.keys(ui.KIND_LABELS)
+      .filter(function (k) { return data.questions.some(function (q) { return q.kind === k; }); })
+      .map(function (k) { return [k, ui.KIND_LABELS[k]]; });
+    const parts = ui.semesterParts();
     return h('section', { class: 'card filters', 'aria-label': 'Filter otázok' },
       preset ? h('p', { class: 'note' }, h('strong', null, 'Výber: '), preset.label + ' (' + preset.ids.length + ') ',
         h('a', { href: '#' + hashFor(Object.assign({}, filters, { attempt: null, idList: null, set: null })) }, 'Zrušiť výber')) : null,
       h('div', { class: 'field-row' },
+        parts.length > 1 ? select('Časť semestra', 'part', filters, [['', 'Celý semester']].concat(parts.map(function (part) {
+          return [String(part.part), part.title + ' (' + part.range + ')'];
+        })), onChange) : null,
         select('Téma', 'topic', filters, [['', 'Všetky témy']].concat(topics), onChange),
         select('Týždeň', 'week', filters, [['', 'Všetky týždne']].concat(data.weeks.map(function (w) {
           return [String(w.n), w.n + '. týždeň'];
         })), onChange),
         select('Typ', 'type', filters, [['', 'Teoretické aj praktické'], ['theory', 'Teoretické'], ['practical', 'Praktické']], onChange),
-        select('Forma', 'format', filters, [['', 'Výberové aj dopisovacie'], ['choice', 'Výberové (zaškrtávacie)'], ['fill', 'Dopisovacie']], onChange),
+        select('Forma', 'format', filters, [['', 'Všetky formy'], ['choice', 'Výberové (zaškrtávacie)'], ['drop', 'Dropdown v kóde'], ['fill', 'Dopisovacie']], onChange),
+        kinds.length ? select('Typ úlohy', 'kind', filters, [['', 'Všetky typy úloh']].concat(kinds), onChange) : null,
         select('Zdroj', 'source', filters, [['', 'Všetky zdroje']].concat(sources), onChange),
         select('Stav', 'state', filters, [['', STATE_LABELS.all], ['unseen', STATE_LABELS.unseen], ['wrong', STATE_LABELS.wrong]], onChange)));
   }
@@ -136,9 +148,13 @@
       window.scrollTo(0, 0);
     }
 
-    const fill = L.isFillIn(question);
+    const form = L.questionForm(question);
+    const fill = form === 'fill';
+    const drop = form === 'drop';
     function answered() {
-      return fill ? card.text.trim() !== '' : card.selected.length > 0;
+      if (fill) return card.text.trim() !== '';
+      if (drop) return card.selected.every(function (choice) { return choice >= 0; });
+      return card.selected.length > 0;
     }
 
     function check() {
@@ -165,7 +181,11 @@
 
     let verdictText = 'Správne – označil si presne správne možnosti.';
     if (fill) verdictText = card.ok ? 'Správne.' : 'Nesprávne – porovnaj svoju odpoveď so správnou nižšie.';
-    else if (!card.ok && card.partial > 0) {
+    else if (drop && card.ok) verdictText = 'Správne – všetky medzery sedia.';
+    else if (drop) {
+      verdictText = 'Nesprávne – správne máš ' + L.clozeHits(question, card.selected) + ' z ' + question.gaps.length +
+        ' medzier. Pri bodovaní „všetko alebo nič“ 0 bodov, pri čiastočnom ' + ui.percentText(card.partial) + ' bodov otázky.';
+    } else if (!card.ok && card.partial > 0) {
       verdictText = 'Nesprávne – chýba ti správna možnosť. Pri bodovaní „všetko alebo nič“ 0 bodov, pri čiastočnom ' +
         ui.percentText(card.partial) + ' bodov otázky.';
     } else if (!card.ok) verdictText = 'Nesprávne – na teste by to bolo 0 bodov (stačí jedna nesprávne označená možnosť).';
@@ -175,9 +195,17 @@
         h('span', { class: 'muted' }, 'Otázka ' + (session.index + 1) + ' / ' + total),
         card.checked ? ui.badge(card.ok ? 'Správne' : 'Nesprávne', card.ok ? 'ok' : 'bad') : null),
       ui.questionBadges(question),
-      ui.questionBody(question),
-      card.checked ? null : h('p', { class: 'muted' }, fill ? 'Dopíš odpoveď.' : 'Označ všetky správne možnosti (jedna alebo viac).'),
-      fill
+      ui.questionBody(question, drop ? {
+        order: card.order, selected: card.selected, reveal: card.checked,
+        onSelect: function (gap, choice) {
+          card.selected[gap] = choice;
+          checkButton.disabled = !answered();
+        }
+      } : null),
+      card.checked ? null : h('p', { class: 'muted' }, fill ? 'Dopíš odpoveď.'
+        : drop ? (question.gaps.length > 1 ? 'Vyber správnu možnosť do každej medzery v kóde.' : 'Vyber správnu možnosť do medzery v kóde.')
+          : 'Označ všetky správne možnosti (jedna alebo viac).'),
+      drop ? (card.checked ? ui.gapSummary(question, card.selected) : null) : fill
         ? ui.fillInput(question, {
           value: card.text, reveal: card.checked,
           onInput: function (text) {
@@ -240,7 +268,11 @@
   ISI.views.practice = function (ctx) {
     const filters = readFilters(ctx.query);
     const preset = presetOf(filters);
-    const pool = L.filterQuestions(ISI.data.questions, Object.assign({}, filters, { ids: preset ? preset.ids : null }), store.state.questions);
+    const part = ui.semesterParts().find(function (p) { return String(p.part) === filters.part; });
+    const pool = L.filterQuestions(ISI.data.questions, Object.assign({}, filters, {
+      ids: preset ? preset.ids : null,
+      topics: part ? part.topics.map(function (t) { return t.id; }) : null
+    }), store.state.questions);
     const signature = JSON.stringify(filters);
     if (!session || session.signature !== signature) newSession(signature, pool);
 

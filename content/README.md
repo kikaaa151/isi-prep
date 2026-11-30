@@ -14,7 +14,10 @@ All learner-facing text is **Slovak with diacritics** (UTF-8, no BOM). Code, ide
 
 ## `topics.json`
 
-Fixed list of topics: `id`, `order`, `weeks`, `title`. Topic ids are referenced everywhere else. Do not add topics.
+Fixed list of topics: `id`, `order`, `weeks`, `part`, `title`. Topic ids are referenced everywhere else. Do not
+add topics. `part` is the half of the semester: `1` = t1–t5 (machine learning), `2` = t6–t8 (search, CSP, local
+search). The app shows the two parts under separate headings and the test takes about 65 % of its questions from
+part 2.
 
 ## `theory/<topicId>.md`
 
@@ -111,8 +114,10 @@ Reference `.py` rules:
 
 ## `questions/<topicId>.json` (and `questions/quizlet.json`)
 
-A JSON array of multiple-choice questions in the style of the real test: several options, **one or more correct**,
-a single wrong tick means zero points for the question.
+A JSON array of questions in the style of the real test. Three forms: **multiple choice** (`options`: several
+options, one or more correct, a single wrong tick means zero points), **dropdown** (`gaps`: the options are in the
+gaps of the code, see below) and **typed** (`answers`: a number or letters, see below). A question has exactly one
+of `options`, `gaps`, `answers`.
 
 ```json
 {
@@ -138,9 +143,24 @@ a single wrong tick means zero points for the question.
   fact comes from. `zapocet` ("Zo zápočtu") marks the word problems modelled on the task types students reported
   from the real credit test (see below).
 - `week`: 1–10, or `null` when it is not tied to one week.
+- `kind` (optional): the task type of the real test – `strom` (BFS / DFS order on a tree or a graph), `graf`,
+  `hlavolam`, `algoritmus`, `pseudokod`, `sudoku`, `damy`, `kod`, `dataset`, `vystup`, `metriky` (labels in
+  `KIND_LABELS` of `js/ui.js`; the kinds whose `code` is a picture or a table are listed in `PLAIN_KINDS`). A test takes at most two
+  tasks of one kind and the practice can filter by it. Give it to every practical question.
+- `practiceOnly` (optional, `true`): the question is offered in "Otázky" but never gets into a test.
 - `options`: 4–6 items, at least one correct **and** at least one wrong. Do not use "všetky uvedené" / "žiadna
   z uvedených". Vary the number of correct options (1, 2, 3…) so it cannot be guessed. Plausible distractors only.
-- `text`, option `text` and `explanation` may contain `inline code` in backticks; nothing else is formatted.
+- `text`, option `text` and `explanation` may contain `inline code` in backticks and `**bold**` (outside of the
+  backticks); nothing else is formatted. Explanations of dropdown questions mark the gaps as `**[1]**`, `**[2]**`.
+- **Ask about the subject, not about the course.** The text and the options never refer to the lecture, the
+  exercise, a week, a notebook or a file ("podľa prednášky", "na cvičení", "z cvičenia", "uvádza prednáška") and
+  never ask which values the exercise happened to use – the real test does not ask such things. Say what the
+  question is about instead ("Čo platí o lineárnej regresii?", not "… z príkladu s pizzou?"); where the fact comes
+  from belongs to `source` and to the `explanation`. Anecdotes of a lecture and tooling trivia are not asked.
+- **No duplicates.** Before adding a question check that the bank does not ask the same thing already – also in
+  other words and also in `quizlet.json`. The build stops when two questions have the same text, code and correct
+  answers and warns when the text and the code are the same; only Quizlet variants of one card (the same question
+  with other options) are kept, because either of them may be on the test.
 - `code` only for `practical` questions; ≤ 25 lines.
 - `explanation` is required – it is shown in the review and is where the learning happens.
 - Optional `"disputed": true` + a sentence in `explanation` when a Quizlet answer contradicts the lectures.
@@ -149,8 +169,8 @@ a single wrong tick means zero points for the question.
 
 ### Word problems from the credit test (`"source": "zapocet"`)
 
-Practical questions in t6–t8 that copy the task types of the real test (the app has no images or dropdowns, so
-the picture is drawn as text in `code` and a dropdown becomes a single-choice or a fill-in question):
+Practical questions that copy the task types of the real test as the students reported them (the app has no
+images, so the picture is drawn as text in `code`). In part 2 (t6–t8):
 
 - a small tree → the BFS / DFS visiting order (children left to right);
 - a graph with edge costs and a straight-line heuristic → `f(n) = g(n) + h(n)`, the expansion order, the path
@@ -161,12 +181,71 @@ the picture is drawn as text in `code` and a dropdown becomes a single-choice or
 - a Sudoku grid (`.` = empty, `Y` = the marked cell) → the cell chosen without a heuristic (`find_empty`) and
   with MRV, the domain of `Y`, the effect of forward checking.
 
-Every number, order and domain must be computed by running code, never worked out by hand. Avoid graphs where a
-tie decides the expansion order. The Sudoku grids are the `easy` / `medium` / `hard` boards of the exercise.
+- a 4 × 4 Sudoku with two marked cells `X` and `Y` → their domains, the value LCV tries first, how an assignment
+  changes the other domains, the value rejected by forward checking. LCV is asked as the **principle** (the value
+  that removes the fewest options from the empty neighbours) and the text says so; the explanation notes that
+  `sort_values_lcv` of the exercise counts the other way round;
+- Loyd's puzzle: the start state with `g(n) = 0` → `f(n)` of its successors (`h` = misplaced tiles without the
+  blank, or Manhattan distance);
+- N queens → the number of conflicts of a state and of its best neighbour;
+- a graph with cycles (edges listed as text) → the BFS / DFS visiting order with neighbours in alphabetical order
+  and visited nodes skipped (`"kind": "strom"`);
+- code and pseudocode with dropdowns (below): UCS, backtracking, hill climbing, simulated annealing, the genetic
+  algorithm and the methods of the exercises. Do **not** add multi-gap pseudocode of BFS, DFS, Greedy and A* – those
+  four are covered by the one-gap questions `t6-q214`–`t6-q247`.
+
+In part 1 (t1–t5):
+
+- code of an exercise with dropdowns (`"kind": "kod"`) – the class, the method (`fit` / `fit_transform` /
+  `transform` / `predict` / `fit_predict`), an argument, an attribute;
+- preprocessing of a small dataset (`drop`, `dropna`, `fillna`, `LabelEncoder`, one-hot columns, a split) → the
+  number of rows and columns at the end, typed as `rows, columns` (`"kind": "dataset"`);
+- a short code → its output, typed (`"kind": "vystup"`);
+- a table of four models with TP, FN, FP, TN on the same test set → the model with the highest accuracy, the
+  accuracy of one model, the highest precision / recall (`"kind": "metriky"`).
+
+Every number, order, domain and output must be computed by running code, never worked out by hand; a dropdown
+question is run with the right options and then with every wrong option in turn – a wrong option has to fail or
+change the result, otherwise the gap is ambiguous (two options that both work, such as `fit` and `fit_transform`
+where the return value is thrown away, must not be offered together). Avoid graphs where a tie decides the
+expansion order. The 9 × 9 Sudoku grids are the `easy` / `medium` / `hard` boards of the exercise.
+
+### Dropdown questions (`gaps`)
+
+On the real test nothing is typed into code: every gap is a dropdown. The gaps are marked `{{1}}`, `{{2}}`, … in
+`code` (real code or pseudocode in words) and described in `gaps`, in the same order:
+
+```json
+{
+  "id": "t2-q203",
+  "topicId": "t2-klasifikacia",
+  "week": 3,
+  "type": "practical",
+  "source": "zapocet",
+  "kind": "kod",
+  "text": "Škálovač sa smie učiť len z trénovacej množiny. Doplň medzery.",
+  "code": "scaler = StandardScaler()\nX_train = scaler.{{1}}(X_train)\nX_test = scaler.{{2}}(X_test)\nmodel = svm.{{3}}(kernel='linear')",
+  "choices": ["fit_transform", "transform", "fit", "predict", "fit_predict", "inverse_transform"],
+  "gaps": [
+    { "answer": "fit_transform" },
+    { "answer": "transform" },
+    { "options": ["SVR", "SVC", "LinearSVC", "NuSVC"], "answer": "SVR" }
+  ],
+  "explanation": "**[1]** … **[2]** … **[3]** …"
+}
+```
+
+- A gap has its own `options` (2–8 different one-line strings) or uses the question's `choices`; `answer` is the
+  text of the right option (an array when several options are equally right – avoid that).
+- One to four gaps per question; mix one-gap and multi-gap questions. A marker may stand inside a string
+  (`'{{2}}'`) or in the middle of a line.
+- With "Všetko alebo nič" every gap must be right; with partial scoring the question gives the share of its right
+  gaps.
 
 ### Fill-in questions (*dopisovacie*)
 
-Instead of `options` a question may have `answers` – the student types the answer:
+Instead of `options` a question may have `answers` – the student types the answer. On the real test only numbers
+and letters are typed (a path cost, `f(n)`, a visiting order, `rows, columns`, the output of a code):
 
 ```json
 {
@@ -188,9 +267,12 @@ Instead of `options` a question may have `answers` – the student types the ans
   around brackets, commas and operators (`KFold( n_splits = 5 )` = `KFold(n_splits=5)`); the spaces between
   words count (`import numpy as np`). Practical answers are **case-sensitive** (Python names), theory answers not;
   `"ignoreCase": true | false` overrides it (e.g. the name of a heuristic asked in a practical question).
-- Fill-in questions are the **Quizlet code cards** (`"source": "quizlet"`, `"type": "practical"`); every practical
-  question is a fill-in. Do not generate new ones unless asked. The only other practical questions are the
-  `zapocet` word problems above (multiple choice and fill-in).
+- The typed **Quizlet code cards** (a whole line or an argument of code, `"source": "quizlet"`) carry
+  `"practiceOnly": true`: code is not typed on the real test, so they stay for practice only and each of them has a
+  dropdown twin (`t2-q101`–`t5-q101`, also `"source": "quizlet"`, one twin may cover several cards of the same
+  code). Do not add new typed code lines.
+- New typed questions are the `zapocet` word problems above: list the reasonable ways to write the answer
+  (`6, 3`, `(6, 3)`, `6 x 3`; `[2 5]`, `2 5`, `2, 5`).
 - Mark the gap in `code` with `____` (exactly one per question); the text must say exactly what to type (a whole
   line, one argument, the variable name to use, the order of arguments). A card with two missing lines is split
   into two questions, each showing the other line.

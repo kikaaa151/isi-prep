@@ -407,6 +407,33 @@ test('fill-in questions can be filtered and left out of a test', () => {
   assert.deepStrictEqual(L.composeTest(questions, { count: 15, fillIn: false }, L.mulberry32(1)).map((q) => q.id), ['c1']);
 });
 
+test('a dropdown question needs the right option in every gap', () => {
+  const drop = {
+    id: 'd1', type: 'practical', topicId: 't1', source: 'zapocet', week: 1, text: 'x', code: 'a.{{1}}(X)\nb.{{2}}(X)', options: [],
+    gaps: [{ options: ['fit', 'transform', 'predict'], correct: [0] }, { options: ['fit', 'transform', 'predict'], correct: [1, 2] }]
+  };
+  assert.strictEqual(L.isCloze(drop), true);
+  assert.strictEqual(L.questionForm(drop), 'drop');
+  assert.strictEqual(L.questionForm(question('c', 'theory', 't1')), 'choice');
+  assert.strictEqual(L.isAnswerCorrect(drop, [0, 1]), true);
+  assert.strictEqual(L.isAnswerCorrect(drop, [0, 2]), true, 'either accepted option of a gap');
+  assert.strictEqual(L.isAnswerCorrect(drop, [0, 0]), false);
+  assert.strictEqual(L.isAnswerCorrect(drop, [0, -1]), false);
+  assert.strictEqual(L.isAnswerCorrect(drop, [0]), false);
+  assert.strictEqual(L.isAnswerCorrect(drop, []), false);
+  assert.strictEqual(L.isAnswerCorrect(drop, undefined), false);
+  // All or nothing by default, the share of the right gaps with partial scoring.
+  assert.strictEqual(L.answerScore(drop, [0, 0], 'all'), 0);
+  assert.strictEqual(L.answerScore(drop, [0, 0], 'partial'), 0.5);
+  assert.strictEqual(L.answerScore(drop, [1, 0], 'partial'), 0);
+  assert.strictEqual(L.answerScore(drop, [0, 2], 'partial'), 1);
+  const questions = [question('c1', 'theory', 't1'), drop];
+  assert.deepStrictEqual(L.filterQuestions(questions, { format: 'drop' }).map((q) => q.id), ['d1']);
+  assert.deepStrictEqual(L.filterQuestions(questions, { format: 'choice' }).map((q) => q.id), ['c1']);
+  const changed = Object.assign({}, drop, { gaps: [drop.gaps[0], { options: ['fit', 'transform', 'predict'], correct: [1] }] });
+  assert.notStrictEqual(L.questionHash(drop), L.questionHash(changed));
+});
+
 // ---------------------------------------------------------------- test composition
 
 function bank(topics, theoryPerTopic, practicalPerTopic) {
@@ -418,17 +445,90 @@ function bank(topics, theoryPerTopic, practicalPerTopic) {
   return questions;
 }
 
-test('default test has 10 theory + 5 practical questions spread over all topics', () => {
+test('default test has 10 or 11 practical questions (about 70 %) spread over all topics', () => {
+  const seen = new Set();
   for (let seed = 1; seed <= 50; seed++) {
     const picked = L.composeTest(bank(8, 6, 4), { count: 15 }, L.mulberry32(seed));
     assert.strictEqual(picked.length, 15);
     assert.strictEqual(new Set(picked.map((q) => q.id)).size, 15, 'no question twice');
-    assert.strictEqual(picked.filter((q) => q.type === 'practical').length, 5);
+    const practical = picked.filter((q) => q.type === 'practical').length;
+    assert.ok(practical === 10 || practical === 11, practical + ' practical');
+    seen.add(practical);
     const perTopic = {};
     picked.forEach((q) => { perTopic[q.topicId] = (perTopic[q.topicId] || 0) + 1; });
     assert.strictEqual(Object.keys(perTopic).length, 8, 'every topic is present');
     assert.ok(Math.max(...Object.values(perTopic)) <= 2);
   }
+  assert.strictEqual(seen.size, 2, 'the share is rounded both ways');
+});
+
+const PARTS = { t1: 1, t2: 1, t3: 1, t4: 1, t5: 1, t6: 2, t7: 2, t8: 2 };
+
+test('about 65 % of the questions come from the second part of the semester', () => {
+  let total = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const picked = L.composeTest(bank(8, 10, 10), { count: 15, parts: PARTS }, L.mulberry32(seed));
+    const second = picked.filter((q) => PARTS[q.topicId] === 2).length;
+    assert.strictEqual(picked.length, 15);
+    assert.ok(second === 9 || second === 10, second + ' from part 2');
+    const practical = picked.filter((q) => q.type === 'practical').length;
+    assert.ok(practical === 10 || practical === 11, practical + ' practical');
+    // Both parts get practical and theory questions, and the topics of a part take turns.
+    ['theory', 'practical'].forEach((type) => [1, 2].forEach((part) => {
+      assert.ok(picked.some((q) => q.type === type && PARTS[q.topicId] === part), type + ' of part ' + part);
+    }));
+    const perTopic = {};
+    picked.forEach((q) => { perTopic[q.topicId] = (perTopic[q.topicId] || 0) + 1; });
+    assert.strictEqual(Object.keys(perTopic).length, 8);
+    total += second;
+  }
+  assert.ok(Math.abs(total / 200 - 9.75) < 0.15, 'average ' + total / 200);
+});
+
+test('a test of one part only, or with a part that runs out, is still full', () => {
+  const onePart = L.composeTest(bank(8, 10, 10), { count: 15, parts: PARTS, topics: ['t6', 't7', 't8'] }, L.mulberry32(2));
+  assert.strictEqual(onePart.length, 15);
+  assert.ok(onePart.every((q) => PARTS[q.topicId] === 2));
+  // Part 1 has theory only: its practical questions come from part 2 instead.
+  const noPractical = bank(8, 10, 10).filter((q) => PARTS[q.topicId] === 2 || q.type === 'theory');
+  const picked = L.composeTest(noPractical, { count: 15, parts: PARTS }, L.mulberry32(2));
+  assert.strictEqual(picked.length, 15);
+  assert.ok(picked.filter((q) => q.type === 'practical').length >= 10);
+});
+
+test('a test takes at most two tasks of a kind and three Quizlet questions while others are left', () => {
+  const kinds = ['strom', 'graf', 'sudoku', 'kod', 'vystup', 'dataset'];
+  const questions = bank(8, 10, 12);
+  questions.filter((q) => q.type === 'practical').forEach((q, index) => { q.kind = kinds[index % kinds.length]; });
+  for (let seed = 1; seed <= 40; seed++) {
+    const picked = L.composeTest(questions, { count: 15, parts: PARTS }, L.mulberry32(seed));
+    const perKind = {};
+    picked.forEach((q) => { if (q.kind) perKind[q.kind] = (perKind[q.kind] || 0) + 1; });
+    assert.ok(Math.max(...Object.values(perKind)) <= 2, JSON.stringify(perKind));
+    assert.ok(picked.filter((q) => q.source === 'quizlet').length <= 3);
+  }
+  // With one kind and one source only, the limits give way instead of shortening the test.
+  const narrow = bank(2, 0, 10).map((q) => Object.assign(q, { kind: 'strom', source: 'quizlet' }));
+  assert.strictEqual(L.composeTest(narrow, { count: 15 }, L.mulberry32(1)).length, 15);
+  assert.strictEqual(L.composeTest(questions, { count: 15, maxPerKind: null, maxPerSource: null }, L.mulberry32(1)).length, 15);
+});
+
+test('practice-only questions never get into a test', () => {
+  const questions = bank(2, 3, 3);
+  questions.forEach((q, index) => { if (index % 2) q.practiceOnly = true; });
+  const picked = L.composeTest(questions, { count: 15 }, L.mulberry32(4));
+  assert.strictEqual(picked.length, 6);
+  assert.ok(picked.every((q) => !q.practiceOnly));
+});
+
+test('rounding by chance and the pass mark', () => {
+  assert.strictEqual(L.randomRound(10, () => 0.99), 10);
+  assert.strictEqual(L.randomRound(10.5, () => 0.49), 11);
+  assert.strictEqual(L.randomRound(10.5, () => 0.5), 10);
+  assert.strictEqual(L.isPass(50, 100), false);
+  assert.strictEqual(L.isPass(50.5, 100), true);
+  assert.strictEqual(L.isPass(0, 0), false);
+  assert.strictEqual(L.TEST_DEFAULTS.minutes, 40);
 });
 
 test('a missing type is filled from the other one and a small bank gives a shorter test', () => {
@@ -468,6 +568,17 @@ test('practice order: unseen, then last wrong (most recent first), then weakest'
     assert.deepStrictEqual(order.slice(0, 2).sort(), ['a', 'f']);
     assert.deepStrictEqual(order.slice(2), ['d', 'c', 'e', 'b']);
   }
+});
+
+test('filters by task kind and by a set of topics', () => {
+  const questions = [
+    Object.assign(question('a', 'practical', 't1'), { kind: 'strom' }),
+    Object.assign(question('b', 'practical', 't2'), { kind: 'graf' }),
+    question('c', 'theory', 't3')
+  ];
+  assert.deepStrictEqual(L.filterQuestions(questions, { kind: 'graf' }).map((q) => q.id), ['b']);
+  assert.deepStrictEqual(L.filterQuestions(questions, { topics: ['t1', 't3'] }).map((q) => q.id), ['a', 'c']);
+  assert.deepStrictEqual(L.filterQuestions(questions, { topics: ['t1', 't3'], topic: 't3' }).map((q) => q.id), ['c']);
 });
 
 test('filters by topic, week, type, source, state and ids', () => {
@@ -511,17 +622,47 @@ test('weak questions are the ones still answered wrong', () => {
 
 // ---------------------------------------------------------------- code exercise stats
 
-test('an exercise is mastered at 90 % without hints only', () => {
+test('an exercise is mastered in the dropdown mode, not by writing it from memory', () => {
   let stat = L.updateCodeStat(undefined, 0.95, false, 1);
+  stat = L.updateCodeStat(stat, 1, true, 2);
   assert.strictEqual(stat.mastered, false);
+  assert.deepStrictEqual([stat.attempts, stat.best, stat.bestClean, stat.last], [2, 1, 1, 1]);
   assert.strictEqual(L.codeStatus(stat), 'progress');
-  stat = L.updateCodeStat(stat, 0.89, true, 2);
+  stat = L.updateFillStat(stat, 0.75, true, 3);
   assert.strictEqual(stat.mastered, false);
-  stat = L.updateCodeStat(stat, 0.9, true, 3);
+  stat = L.updateFillStat(stat, 1, false, 4);
+  assert.strictEqual(stat.mastered, false, 'a revealed line does not count');
+  stat = L.updateFillStat(stat, 1, true, 5);
   assert.strictEqual(stat.mastered, true);
-  assert.deepStrictEqual([stat.attempts, stat.best, stat.bestClean, stat.last], [3, 0.95, 0.9, 0.9]);
+  assert.deepStrictEqual([stat.fillAttempts, stat.fillBest, stat.attempts], [3, 1, 2]);
   assert.strictEqual(L.codeStatus(stat), 'mastered');
   assert.strictEqual(L.codeStatus(undefined), 'new');
+  // Progress stored by the earlier from-memory mastery stays.
+  assert.strictEqual(L.updateFillStat({ mastered: true }, 0, true, 6).mastered, true);
+});
+
+test('the dropdown version of an exercise offers its key lines and similar lines of the topic', () => {
+  const code = { id: 'a', code: 'import x\nsc = StandardScaler()\nX = sc.fit_transform(X)\nprint(X)\nX = sc.fit_transform(X)  # again', keyLines: [1, 2, 4] };
+  const others = [
+    { id: 'a', code: 'never = used()', keyLines: [0] },
+    { id: 'b', code: 'X = sc.transform(X)\nsc = StandardScaler( )\nsc = StandardScaler(with_mean=False)\nkm = KMeans(n_clusters=3)', keyLines: [0, 1, 2, 3] },
+    { id: 'c', code: 'X = sc.transform(X)\ny = model.predict(X)', keyLines: [0, 1] }
+  ];
+  const cloze = L.codeCloze(code, others);
+  assert.deepStrictEqual(cloze.blanks, [1, 2, 4]);
+  // The two identical key lines share one option; the comment is not part of it.
+  assert.deepStrictEqual(cloze.answers, [0, 1, 1]);
+  assert.deepStrictEqual(cloze.options.slice(0, 2), ['sc = StandardScaler()', 'X = sc.fit_transform(X)']);
+  // The same line written differently and the line of the code itself are no distractors, repeated ones come once.
+  assert.deepStrictEqual(cloze.options.slice(2).sort(),
+    ['X = sc.transform(X)', 'km = KMeans(n_clusters=3)', 'sc = StandardScaler(with_mean=False)', 'y = model.predict(X)']);
+  // The most similar lines come first when the list is cut.
+  assert.deepStrictEqual(L.codeCloze(code, others, 3).options[2], 'X = sc.transform(X)');
+  assert.strictEqual(L.codeCloze(code, [], 8).options.length, 2);
+  // A line that differs from a blanked one in a detail only could not be told apart.
+  const long = { id: 'd', code: 'a, b, c, d = train_test_split(X, y, test_size=0.3, random_state=1)', keyLines: [0] };
+  const twin = { id: 'e', code: 'a, b, c, d = train_test_split(X, y, test_size=0.2, random_state=1)', keyLines: [0] };
+  assert.strictEqual(L.codeCloze(long, [twin]).options.length, 1);
 });
 
 test('fill-in mode blanks the key lines, or picks statements when none is marked', () => {
@@ -534,6 +675,10 @@ test('fill-in mode blanks the key lines, or picks statements when none is marked
 
 test('inline text is escaped before backticks become code', () => {
   assert.strictEqual(L.inlineHtml('a < b `x<y` & "q"'), 'a &lt; b <code>x&lt;y</code> &amp; &quot;q&quot;');
+  // Bold is formatted outside of code only, so Python's ** stays as typed.
+  assert.strictEqual(L.inlineHtml('**[1]** je `x ** 2` a `**kwargs`'),
+    '<strong>[1]</strong> je <code>x ** 2</code> a <code>**kwargs</code>');
+  assert.strictEqual(L.inlineHtml('len **trénovacej** množiny'), 'len <strong>trénovacej</strong> množiny');
   assert.strictEqual(L.inlineHtml('<script>alert(1)</script>'), '&lt;script&gt;alert(1)&lt;/script&gt;');
 });
 

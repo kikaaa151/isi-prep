@@ -1,4 +1,5 @@
-// Kódy: the study mode - read the reference, fill in the key lines, write the code from memory.
+// Kódy: the study mode - read the reference, fill in the key lines from dropdowns; writing the code from memory
+// is an optional extra that does not decide whether an exercise is mastered.
 (function () {
   'use strict';
 
@@ -8,7 +9,7 @@
   const L = window.ISILogic;
   const store = window.ISIStore;
 
-  const MODES = [['', 'Čítať'], ['doplnit', 'Doplniť'], ['naspamat', 'Naspamäť']];
+  const MODES = [['', 'Čítať'], ['doplnit', 'Doplniť'], ['naspamat', 'Naspamäť (nepovinné)']];
 
   // In-memory state of the exercise on screen; dropped when another exercise is opened.
   let fill = null;
@@ -22,7 +23,7 @@
     const stat = store.state.codes[code.id];
     const status = L.codeStatus(stat);
     if (status === 'mastered') return ui.badge('Zvládnuté', 'ok');
-    if (status === 'progress') return ui.badge(stat.attempts ? 'Rozpracované · ' + percent(stat.best) : 'Rozpracované', 'accent');
+    if (status === 'progress') return ui.badge(stat.fillAttempts ? 'Rozpracované · ' + percent(stat.fillBest) : 'Rozpracované', 'accent');
     return ui.badge('Nové');
   }
 
@@ -75,10 +76,10 @@
 
     const groups = byWeek
       ? data.weeks.map(function (w) {
-        return { title: w.title, href: '#/tyzdne/' + w.n, items: codes.filter(function (c) { return c.week === w.n; }) };
+        return { title: w.title, href: '#/tyzdne/' + w.n, part: ui.partOfWeek(w.n) || 1, items: codes.filter(function (c) { return c.week === w.n; }) };
       })
       : data.topics.map(function (t) {
-        return { title: t.short + ' · ' + t.title, href: '#/teoria/' + t.id, items: codes.filter(function (c) { return c.topicId === t.id; }) };
+        return { title: t.short + ' · ' + t.title, href: '#/teoria/' + t.id, part: t.part || 1, items: codes.filter(function (c) { return c.topicId === t.id; }) };
       });
 
     const topicSelect = h('select', { id: 'codes-topic', onchange: function () {
@@ -95,8 +96,8 @@
         h('h1', null, 'Kódy'),
         h('p', { class: 'lead' }, showAll
           ? 'Všetky kódy: typové kódy z cvičení a k nim kódy z prednášok, domáce úlohy a pomocné časti.'
-          : 'Typové kódy z cvičení – tie, ktoré sa môžu objaviť na písomke. Každý má jednoduché vysvetlenie krok za krokom; ' +
-            'potom si ho skús doplniť a napísať naspamäť.')),
+          : 'Typové kódy z cvičení – tie, ktoré sa môžu objaviť na zápočte. Každý má jednoduché vysvetlenie krok za krokom; ' +
+            'potom si v ňom doplň kľúčové riadky z ponuky – tak, ako sa na zápočte dopĺňa kód z rozbaľovacích zoznamov.')),
       h('section', { class: 'card filters' },
         h('div', { class: 'field-row' },
           hasCore ? h('div', { class: 'field' },
@@ -113,10 +114,12 @@
         h('div', { class: 'bar-cell' },
           ui.progressBar(codes.length ? mastered / codes.length : 0, 'Zvládnuté kódy', 'ok'),
           h('span', null, 'Zvládnuté ' + mastered + ' / ' + codes.length))),
-      codes.length ? groups.filter(function (g) { return g.items.length; }).map(function (group) {
-        return h('section', { class: 'card' },
-          h('h2', null, h('a', { href: group.href }, group.title)),
-          h('ul', { class: 'code-list' }, group.items.map(function (code) { return listItem(code, !showAll); })));
+      codes.length ? ui.byPart(groups.filter(function (g) { return g.items.length; }), function (g) { return g.part; }, function (own) {
+        return own.map(function (group) {
+          return h('section', { class: 'card' },
+            h('h2', null, h('a', { href: group.href }, group.title)),
+            h('ul', { class: 'code-list' }, group.items.map(function (code) { return listItem(code, !showAll); })));
+        });
       }) : ui.emptyState('Žiadne kódy', 'Pre tento výber zatiaľ nie sú žiadne kódy z cvičení.')));
     return null;
   }
@@ -140,20 +143,27 @@
         h('h2', null, 'Očakávaný výstup'),
         h('pre', { class: 'code output', tabindex: '0' }, code.expectedOutput)) : null,
       h('div', { class: 'actions' },
-        ui.link('Doplniť kľúčové riadky', '#/kody/' + code.id + '/doplnit', 'primary'),
-        ui.link('Napísať naspamäť', '#/kody/' + code.id + '/naspamat', 'default'))
+        ui.link('Doplniť kľúčové riadky z ponuky', '#/kody/' + code.id + '/doplnit', 'primary'),
+        ui.link('Napísať naspamäť (nepovinné)', '#/kody/' + code.id + '/naspamat', 'default'))
     ];
   }
 
   // ---------------------------------------------------------------- fill-in mode
 
   function renderFill(code) {
-    if (!fill || fill.id !== code.id) fill = { id: code.id, values: {}, revealed: {}, results: null };
+    // Every blanked key line is a dropdown with the same options: the key lines of this code and similar key
+    // lines of the other codes of the topic.
+    const cloze = L.codeCloze(code, ISI.data.codes.filter(function (c) { return c.topicId === code.topicId; }));
+    if (!fill || fill.id !== code.id) {
+      fill = { id: code.id, values: {}, revealed: {}, results: null, order: L.shuffle(cloze.options.map(function (_, k) { return k; })) };
+    }
     const lines = code.code.split('\n');
     const highlighted = L.highlightPython(code.code);
-    const blanks = L.fillLines(code.code, code.keyLines);
+    const blanks = cloze.blanks;
     const blankSet = new Set(blanks);
-    const inputs = {};
+    const answerOf = {};
+    blanks.forEach(function (index, at) { answerOf[index] = cloze.answers[at]; });
+    const selects = {};
     const rows = {};
     const status = h('p', { class: 'verdict', role: 'status' });
 
@@ -161,64 +171,56 @@
       blanks.forEach(function (index) {
         const result = fill.results ? fill.results[index] : null;
         rows[index].className = 'line line-blank' + (fill.revealed[index] ? ' is-revealed' : result === true ? ' is-right' : result === false ? ' is-wrong' : '');
-        inputs[index].readOnly = !!fill.revealed[index];
-        inputs[index].setAttribute('aria-invalid', result === false ? 'true' : 'false');
+        selects[index].disabled = !!fill.revealed[index];
+        selects[index].setAttribute('aria-invalid', result === false ? 'true' : 'false');
       });
     }
 
     function checkLine(index) {
       if (!fill.results) fill.results = {};
-      fill.results[index] = !fill.revealed[index] && L.fragmentsEqual(lines[index], fill.values[index] || '');
+      fill.results[index] = !fill.revealed[index] && fill.values[index] === answerOf[index];
       return fill.results[index];
     }
 
     function checkAll() {
       const right = blanks.filter(checkLine).length;
       const share = blanks.length ? right / blanks.length : 0;
+      const revealed = Object.keys(fill.revealed).length;
       store.update(function (state) {
-        const stat = Object.assign({}, state.codes[code.id]);
-        stat.fillAttempts = (stat.fillAttempts || 0) + 1;
-        stat.fillBest = Math.max(stat.fillBest || 0, share);
-        state.codes[code.id] = stat;
+        state.codes[code.id] = L.updateFillStat(state.codes[code.id], share, revealed === 0, Date.now());
       });
       paint();
       refreshStatus(code);
-      const revealed = Object.keys(fill.revealed).length;
       status.className = 'verdict verdict-' + (right === blanks.length ? 'ok' : 'bad');
       status.textContent = 'Správne ' + right + ' z ' + blanks.length + ' riadkov' + (revealed ? ' (ukázané: ' + revealed + ')' : '') +
-        (right === blanks.length ? ' – skús to teraz celé naspamäť.' : '.');
+        (right === blanks.length ? ' – kód je zvládnutý.'
+          : revealed && right + revealed === blanks.length ? ' – aby sa kód počítal ako zvládnutý, začni odznova a doplň ho bez ukázania.' : '.');
     }
 
     const listing = h('div', { class: 'code code-numbered fill', role: 'group', 'aria-label': 'Kód s vynechanými riadkami' },
       lines.map(function (line, index) {
         if (!blankSet.has(index)) return h('div', { class: 'line', html: highlighted[index] + '\n' });
         const indent = /^\s*/.exec(line)[0];
-        const input = h('input', {
-          type: 'text', class: 'fill-input', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off',
-          'aria-label': 'Riadok ' + (index + 1), value: fill.values[index] || '',
-          oninput: function () {
-            fill.values[index] = input.value;
+        const select = h('select', {
+          class: 'gap-select', 'aria-label': 'Riadok ' + (index + 1),
+          onchange: function () {
+            if (select.value === '') delete fill.values[index]; else fill.values[index] = Number(select.value);
             if (fill.results) delete fill.results[index];
             paint();
-          },
-          onkeydown: function (event) {
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            checkLine(index);
-            paint();
-            const next = blanks[blanks.indexOf(index) + 1];
-            if (next !== undefined) inputs[next].focus(); else checkAll();
           }
-        });
-        inputs[index] = input;
+        }, h('option', { value: '' }, '– vyber riadok –'), fill.order.map(function (k) {
+          return h('option', { value: String(k) }, cloze.options[k]);
+        }));
+        select.value = fill.values[index] === undefined ? '' : String(fill.values[index]);
+        selects[index] = select;
         rows[index] = h('div', { class: 'line line-blank' },
           h('span', { class: 'fill-indent' }, indent),
-          input,
+          select,
           h('span', { class: 'fill-mark', 'aria-hidden': 'true' }),
           ui.button('Ukázať', function () {
             fill.revealed[index] = true;
-            fill.values[index] = line.slice(indent.length);
-            input.value = fill.values[index];
+            fill.values[index] = answerOf[index];
+            select.value = String(answerOf[index]);
             if (fill.results) fill.results[index] = false;
             paint();
           }, 'ghost btn-small', { 'aria-label': 'Ukázať riadok ' + (index + 1) }));
@@ -228,9 +230,10 @@
 
     return [
       h('section', { class: 'card' },
-        h('h2', null, 'Doplň vynechané riadky'),
+        h('h2', null, 'Doplň vynechané riadky z ponuky'),
         code.keyLines.length ? null : h('p', { class: 'note' }, 'Toto cvičenie nemá označené kľúčové riadky – vynechané riadky boli vybrané automaticky.'),
-        h('p', { class: 'muted' }, 'Odsadenie je už pripravené. Na medzerách, úvodzovkách a komentároch nezáleží. Enter skontroluje riadok a prejde na ďalší.'),
+        h('p', { class: 'muted' }, 'Do každého vynechaného riadka vyber z ponuky ten správny. V ponuke sú riadky tohto kódu a podobné riadky ' +
+          'z iných kódov témy. Kód je zvládnutý, keď doplníš všetky riadky správne bez ukázania.'),
         listing,
         status,
         h('div', { class: 'actions' },
@@ -239,7 +242,7 @@
             fill = null;
             ISI.app.refresh(true);
           }),
-          ui.link('Napísať naspamäť', '#/kody/' + code.id + '/naspamat', 'default')))
+          ui.link('Napísať naspamäť (nepovinné)', '#/kody/' + code.id + '/naspamat', 'default')))
     ];
   }
 
@@ -468,9 +471,8 @@
     function paintStats() {
       const stat = store.state.codes[code.id];
       statLine.textContent = stat && stat.attempts
-        ? 'Pokusy: ' + stat.attempts + ' · najlepší výsledok ' + percent(stat.best) + ' · bez nápovede ' + percent(stat.bestClean) +
-          (stat.mastered ? ' · zvládnuté ✓' : '')
-        : 'Zatiaľ bez pokusu. Zvládnuté = aspoň 90 % bez nápovede.';
+        ? 'Pokusy: ' + stat.attempts + ' · najlepší výsledok ' + percent(stat.best) + ' · bez nápovede ' + percent(stat.bestClean)
+        : 'Zatiaľ bez pokusu.';
     }
 
     function paint() {
@@ -481,9 +483,9 @@
       if (m.diff) {
         const d = m.diff;
         const good = d.score >= L.MASTERY_SCORE;
-        const verdict = good && isClean() ? 'Zvládnuté – bez nápovede.'
-          : good ? 'Výborne, ale s nápovedou. Aby sa kód počítal ako zvládnutý, začni odznova a napíš ho bez nej.'
-            : 'Na zvládnutie treba aspoň 90 % bez nápovede.';
+        const verdict = good && isClean() ? 'Výborne – naspamäť a bez nápovede.'
+          : good ? 'Výborne, ale s nápovedou.'
+            : 'Riadky, ktoré nesedia, sú vyznačené nižšie.';
         result.appendChild(h('section', { class: 'card', 'aria-live': 'polite' },
           h('h2', null, 'Porovnanie s riešením'),
           m.stale ? h('p', { class: 'note note-warn' }, 'Kód sa odvtedy zmenil – skontroluj ho znova.') : null,
@@ -521,6 +523,8 @@
     return [
       h('section', { class: 'card' },
         h('h2', null, 'Napíš kód naspamäť'),
+        h('p', { class: 'note' }, 'Nepovinný režim: na zápočte sa kód nepíše, dopĺňa sa z rozbaľovacích zoznamov. ' +
+          'Či je kód zvládnutý, rozhoduje režim Doplniť.'),
         h('p', { class: 'muted', id: 'editor-help' },
           'Tab odsadí o 4 medzery, Shift+Tab odsadenie uberie, Ctrl+Enter skontroluje. Esc a potom Tab opustí editor. ' +
           'Na komentároch, prázdnych riadkoch, medzerách a type úvodzoviek nezáleží – na odsadení áno.'),
