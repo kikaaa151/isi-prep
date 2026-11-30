@@ -36,14 +36,14 @@
     "week": 10,
     "type": "theory",
     "source": "moodle",
-    "text": "Ako je v cvičení formulovaný problém N dám pre lokálne vyhľadávanie (`NQueensState`)?",
+    "text": "N dám pre lokálne vyhľadávanie: stav je zoznam `queens`, kde `queens[stĺpec] = riadok` dámy, a `conflicts()` je jeho heuristika. Čo platí?",
     "options": [
       {
         "text": "Sused vznikne výmenou pozícií dvoch dám.",
         "correct": false
       },
       {
-        "text": "`queens[col] = row` – v každom stĺpci je práve jedna dáma.",
+        "text": "V každom stĺpci je práve jedna dáma, takže dve dámy sa v stĺpci ohroziť nemôžu.",
         "correct": true
       },
       {
@@ -122,37 +122,6 @@
       }
     ],
     "explanation": "Na planine nemá algoritmus podľa čoho vybrať smer, lebo všetci susedia vyzerajú rovnako dobre. Lokálne maximum je vrchol, ktorý nie je najvyšší. Hrebeň je úzky chrbát – každý jednotlivý ťah vedie nadol, hoci po hrebeni sa dá stúpať. Globálne maximum je najlepší stav celého priestoru."
-  },
-  {
-    "id": "t8-q09",
-    "topicId": "t8-lokalne-vyhladavanie",
-    "week": 10,
-    "type": "theory",
-    "source": "generated",
-    "text": "Ktoré vlastnosti má hill climbing?",
-    "options": [
-      {
-        "text": "Rýchlo nájde lokálne optimum.",
-        "correct": true
-      },
-      {
-        "text": "Je jednoduchý na implementáciu.",
-        "correct": true
-      },
-      {
-        "text": "Uchováva zoznam navštívených stavov, aby sa do nich nevrátil.",
-        "correct": false
-      },
-      {
-        "text": "Nepotrebuje poznať celý stavový priestor – stačia mu susedia aktuálneho stavu.",
-        "correct": true
-      },
-      {
-        "text": "Zaručene nájde globálne optimum.",
-        "correct": false
-      }
-    ],
-    "explanation": "Hill climbing je krátky cyklus nad aktuálnym stavom a jeho susedmi. Zlepšuje sa rýchlo, ale skončí v najbližšom lokálnom optime – na 8 dámach vyrieši len asi 14 % náhodných dosiek. Navštívené stavy si nepamätá."
   },
   {
     "id": "t8-q13",
@@ -315,7 +284,7 @@
     "week": 10,
     "type": "theory",
     "source": "moodle",
-    "text": "Ktoré priradenia pojmov genetického algoritmu k úlohe N dám z cvičenia sú správne?",
+    "text": "Ktoré priradenia pojmov genetického algoritmu k úlohe N dám sú správne?",
     "options": [
       {
         "text": "Populácia – zoznam všetkých susedov najlepšej dosky.",
@@ -339,37 +308,6 @@
       }
     ],
     "explanation": "Doska je chromozóm s jedným génom na stĺpec. Kvalitu jedinca meria `conflicts()`. Populácia je množina dosiek (na začiatku štartová + náhodné), generácia je jedna iterácia, v ktorej sa celá populácia nahradí novou."
-  },
-  {
-    "id": "t8-q24",
-    "topicId": "t8-lokalne-vyhladavanie",
-    "week": 10,
-    "type": "theory",
-    "source": "generated",
-    "text": "Akú úlohu má v genetickom algoritme mutácia?",
-    "options": [
-      {
-        "text": "Vyberá z populácie rodičov pre ďalšiu generáciu.",
-        "correct": false
-      },
-      {
-        "text": "Zaručuje konvergenciu ku globálnemu optimu.",
-        "correct": false
-      },
-      {
-        "text": "Pomáha predísť tomu, aby populácia predčasne skonvergovala k rovnakým jedincom.",
-        "correct": true
-      },
-      {
-        "text": "Vnáša do populácie nové gény, a tým udržiava genetickú diverzitu.",
-        "correct": true
-      },
-      {
-        "text": "Kombinuje vlastnosti dvoch rodičov do jedného potomka.",
-        "correct": false
-      }
-    ],
-    "explanation": "Mutácia je malá náhodná zmena génu (v cvičení presun jednej dámy). Vytvára hodnoty, ktoré v populácii chýbajú a samotným krížením by nevznikli. Kombinovanie rodičov je kríženie, výber rodičov je selekcia. Záruku globálneho optima genetický algoritmus nemá."
   },
   {
     "id": "t8-q25",
@@ -408,7 +346,7 @@
     "week": 10,
     "type": "theory",
     "source": "moodle",
-    "text": "Čo znamená elitizmus v genetickom algoritme z cvičenia (`elite = 2`)?",
+    "text": "Čo znamená elitizmus v genetickom algoritme s nastavením `elite = 2`?",
     "options": [
       {
         "text": "Elitizmus nahrádza mutáciu ako zdroj diverzity.",
@@ -432,37 +370,6 @@
       }
     ],
     "explanation": "`new_population = population[:elite]` prenesie najlepších jedincov nezmenených, takže najlepšie riešenie sa nestratí krížením ani mutáciou. Rodičia sa vyberajú turnajom z celej starej populácie vrátane elity. Zvyšok novej generácie tvoria deti, nie náhodné dosky."
-  },
-  {
-    "id": "t8-q30",
-    "topicId": "t8-lokalne-vyhladavanie",
-    "week": 10,
-    "type": "theory",
-    "source": "generated",
-    "text": "Ktoré vlastnosti majú genetické algoritmy?",
-    "options": [
-      {
-        "text": "Sú určené na hľadanie najkratšej cesty v grafe.",
-        "correct": false
-      },
-      {
-        "text": "Pracujú s populáciou kandidátov, nie s jediným stavom.",
-        "correct": true
-      },
-      {
-        "text": "Sú stochastické, dva behy s rovnakým nastavením môžu skončiť rôzne.",
-        "correct": true
-      },
-      {
-        "text": "Sú inšpirované biologickou evolúciou – selekciou, krížením a mutáciou.",
-        "correct": true
-      },
-      {
-        "text": "Vždy skonvergujú ku globálnemu optimu.",
-        "correct": false
-      }
-    ],
-    "explanation": "Genetický algoritmus napodobňuje prirodzený výber nad populáciou riešení; kríženie a mutácia sú jeho kľúčové operátory. Náhodnosť je v inicializácii, selekcii, krížení aj mutácii. Globálne optimum nezaručuje a hodí sa na optimalizačné a identifikačné úlohy, nie na hľadanie cesty."
   },
   {
     "id": "t8-q31",
@@ -563,7 +470,7 @@
     "week": 10,
     "type": "theory",
     "source": "moodle",
-    "text": "V cvičení sú pre A* nad N dámami dve heuristiky: `h1 = conflicts()` a `h2 = min_moves_lower_bound()`. Čo platí?",
+    "text": "N dám riešime algoritmom A*, kde ťah presunie jednu dámu v jej stĺpci. Heuristika `h1` je počet dvojíc dám, ktoré sa ohrozujú, a `h2` je dolný odhad počtu potrebných ťahov. Čo platí?",
     "options": [
       {
         "text": "BFS je slepé: nájde najkratšiu postupnosť ťahov, ale za cenu veľkého počtu expandovaných stavov.",
@@ -652,6 +559,7 @@
     "week": 10,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Ktorý algoritmus implementuje tento kód?",
     "code": "def search(start_state, t_start=2.0, cooling=0.995, t_min=0.001, max_steps=20_000):\n    current = start_state\n    history = [current]\n    T = t_start\n    for _ in range(max_steps):\n        if current.is_goal() or T < t_min:\n            break\n        neighbor = current.random_neighbor()\n        delta = neighbor.conflicts() - current.conflicts()\n        if delta < 0 or random.random() < math.exp(-delta / T):\n            current = neighbor\n        history.append(current)\n        T = T * cooling\n    return current, history",
     "options": [
@@ -672,6 +580,7 @@
     "week": 10,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Ktorý algoritmus implementuje tento kód?",
     "code": "def search(start_state, max_steps=1000):\n    current = start_state\n    history = [current]\n    for _ in range(max_steps):\n        if current.is_goal():\n            break\n        neighbor = current.best_neighbor()\n        if neighbor.conflicts() >= current.conflicts():\n            break\n        current = neighbor\n        history.append(current)\n    return current, history",
     "options": [
@@ -692,6 +601,7 @@
     "week": 10,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Ktorý algoritmus implementuje tento kód?",
     "code": "def search(start_state, population_size=100, generations=1000, mutation_rate=0.5, elite=2):\n    n = start_state.n\n    population = [start_state] + [NQueensState.random(n) for _ in range(population_size - 1)]\n    for _ in range(generations):\n        population.sort(key=lambda s: s.conflicts())\n        if population[0].is_goal():\n            break\n        new_population = population[:elite]\n        while len(new_population) < population_size:\n            parent1 = tournament_selection(population)\n            parent2 = tournament_selection(population)\n            child = parent1.crossover(parent2)\n            if random.random() < mutation_rate:\n                child = child.mutate()\n            new_population.append(child)\n        population = new_population\n    return min(population, key=lambda s: s.conflicts())",
     "options": [
@@ -705,5 +615,136 @@
       { "text": "Genetický algoritmus", "correct": true }
     ],
     "explanation": "Populácia jedincov, výber rodičov (`tournament_selection`), kríženie (`crossover`), mutácia (`mutate`) a elitizmus (`population[:elite]`) sú znaky genetického algoritmu. Hill climbing a simulované žíhanie pracujú s jediným aktuálnym stavom."
+  },
+  {
+    "id": "t8-q204",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód hill climbingu z cvičenia (na N-dámach sa minimalizuje `h` = počet konfliktov; krok sa urobí len vtedy, keď je najlepší sused **lepší**). Vyber, čo patrí do každej medzery.",
+    "code": "HILL-CLIMBING(start):\n1. current ← start\n2. opakuj:\n3.     ak je current cieľ (h = 0): {{1}}\n4.     neighbor ← {{2}}\n5.     ak h(neighbor) {{3}} h(current): {{4}}\n6.     current ← neighbor",
+    "gaps": [
+      {"options": ["vráť current", "vráť neúspech", "vyber náhodného suseda", "zvýš teplotu", "začni z náhodného stavu", "pokračuj ďalším krokom"], "answer": "vráť current"},
+      {"options": ["sused s najnižším h (najlepší sused)", "náhodný sused", "sused s najvyšším h", "prvý sused v poradí", "potomok dvoch rodičov (kríženie)", "stav z prioritného radu s najmenším f"], "answer": "sused s najnižším h (najlepší sused)"},
+      {"options": ["≥", "<", "≤", ">", "=", "≠"], "answer": "≥"},
+      {"options": ["vráť current (lokálne minimum)", "vráť neighbor", "current ← neighbor", "zníž teplotu", "pokračuj ďalším krokom", "vráť neúspech a zahoď current"], "answer": "vráť current (lokálne minimum)"}
+    ],
+    "explanation": "**[1]** Stav bez konfliktov je riešenie, hľadanie končí a vracia sa `current`. **[2]** Strmý hill climbing sa pozrie na všetkých susedov a berie toho **najlepšieho** (`best_neighbor`); náhodného suseda berie simulované žíhanie. **[3]**, **[4]** Ak ani najlepší sused nie je lepší – `h(neighbor) ≥ h(current)` – algoritmus uviazol v lokálnom minime alebo na plošine a vráti `current`. Horší ani rovnako dobrý stav nikdy neprijme, teplotu nepozná."
+  },
+  {
+    "id": "t8-q205",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód simulovaného žíhania z cvičenia (minimalizuje sa `h` = počet konfliktov, lepší sused sa prijme vždy). Vyber, čo patrí do každej medzery.",
+    "code": "SIMULATED-ANNEALING(start, T_start, cooling, T_min):\n1. current ← start;  T ← T_start\n2. kým current nie je cieľ a T ≥ T_min:\n3.     neighbor ← {{1}}\n4.     Δ ← h(neighbor) − h(current)\n5.     ak Δ {{2}}: current ← neighbor\n6.     inak: current ← neighbor s pravdepodobnosťou {{3}}\n7.     T ← {{4}}\n8. vráť current",
+    "gaps": [
+      {"options": ["náhodný sused", "sused s najnižším h (najlepší sused)", "sused s najvyšším h", "prvý sused v poradí", "potomok dvoch rodičov (kríženie)", "stav z prioritného radu s najmenším f"], "answer": "náhodný sused"},
+      {"options": ["< 0", "> 0", "≥ 0", "= 0", "≠ 0", "> T"], "answer": "< 0"},
+      {"options": ["e^(−Δ / T)", "e^(Δ / T)", "Δ / T", "T / Δ", "1 − T", "1 / Δ"], "answer": "e^(−Δ / T)"},
+      {"options": ["T · cooling", "T + cooling", "T / cooling", "T − Δ", "T_start", "T · Δ"], "answer": "T · cooling"}
+    ],
+    "explanation": "**[1]** Žíhanie berie **náhodného** suseda (`random_neighbor`); najlepšieho suseda hľadá hill climbing. **[2]** `Δ < 0` znamená, že sused má menej konfliktov – lepší stav sa prijme vždy. **[3]** Horší stav sa prijme s pravdepodobnosťou `e^(−Δ / T)`: čím väčšie zhoršenie a čím nižšia teplota, tým menšia šanca. **[4]** Teplota sa po každom kroku ochladí: `T ← T · cooling`, kde `0 < cooling < 1` (na cvičení 0.995); delenie by teplotu zvyšovalo."
+  },
+  {
+    "id": "t8-q206",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód genetického algoritmu z cvičenia (elitizmus, turnajový výber, kríženie, mutácia; jedinec je šachovnica N-dám a najlepší je ten s najmenším počtom konfliktov). Vyber, čo patrí do každej medzery.",
+    "code": "GENETIC-ALGORITHM(populácia):\n1. opakuj pre každú generáciu:\n2.     zoraď populáciu podľa {{1}}\n3.     ak je najlepší jedinec riešenie: skonči\n4.     nová_populácia ← {{2}}\n5.     kým nová_populácia nie je plná:\n6.         rodič1, rodič2 ← {{3}}\n7.         dieťa ← {{4}}\n8.         s pravdepodobnosťou mutation_rate: dieťa ← mutácia(dieťa)\n9.         pridaj dieťa do nová_populácia\n10.    populácia ← nová_populácia\n11. vráť najlepšieho jedinca",
+    "gaps": [
+      {"options": ["počtu konfliktov (najlepší prví)", "veku jedinca", "teploty", "poradia vloženia", "hĺbky v strome", "g(n) + h(n)"], "answer": "počtu konfliktov (najlepší prví)"},
+      {"options": ["niekoľko najlepších jedincov starej populácie (elita)", "celá stará populácia", "niekoľko najhorších jedincov starej populácie", "prázdny zoznam", "len náhodní noví jedinci", "susedia najlepšieho jedinca"], "answer": "niekoľko najlepších jedincov starej populácie (elita)"},
+      {"options": ["dvakrát turnaj: najlepší z k náhodne vybraných jedincov", "dvaja najhorší jedinci populácie", "ten istý najlepší jedinec dvakrát", "dvaja náhodní susedia aktuálneho stavu", "prví dvaja jedinci v poradí vloženia", "jedinec a jeho mutácia"], "answer": "dvakrát turnaj: najlepší z k náhodne vybraných jedincov"},
+      {"options": ["kríženie: začiatok génov z rodič1, zvyšok z rodič2", "mutácia rodič1", "kópia lepšieho z rodičov", "náhodný nový jedinec", "najlepší sused rodič1", "rodič1 so zníženou teplotou"], "answer": "kríženie: začiatok génov z rodič1, zvyšok z rodič2"}
+    ],
+    "explanation": "**[1]** Kvalitu jedinca (fitness) určuje počet konfliktov; populácia sa zoradí tak, aby boli najlepší prví. **[2]** Elitizmus: niekoľko najlepších jedincov (`elite = 2`) prejde do novej generácie bez zmeny, takže najlepšie riešenie sa nestratí. **[3]** Rodičia sa vyberajú turnajom – z `k` náhodných jedincov vyhrá ten s najmenším počtom konfliktov. **[4]** Dieťa vzniká krížením: po náhodný bod rezu má gény prvého rodiča, za ním druhého. Mutácia (náhodná malá zmena) prichádza až potom."
+  },
+  {
+    "id": "t8-q207",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Heuristika N-dám z cvičenia: `conflicts` je počet **dvojíc** dám, ktoré sa ohrozujú. `_line_counts` spočíta dámy v každom riadku, na každej uhlopriečke (rozdiel riadka a stĺpca) a na každej protiuhlopriečke (súčet riadka a stĺpca). Doplň medzery.",
+    "code": "def conflicts(self):\n    if self._conflicts is None:\n        rows, diag, anti = self._line_counts()\n        self._conflicts = sum(k * (k - 1) {{1}} 2\n                              for counts in (rows, diag, anti)\n                              for k in counts)\n    return self._conflicts\n\ndef _line_counts(self):\n    n = self.n\n    rows, diag, anti = [0] * n, [0] * (2 * n - 1), [0] * (2 * n - 1)\n    for c, r in {{2}}(self.queens):\n        rows[r] += 1\n        diag[{{3}}] += 1\n        anti[{{4}}] += 1\n    return rows, diag, anti",
+    "gaps": [
+      {"options": ["//", "%", "*", "+", "-", "**"], "answer": "//"},
+      {"options": ["enumerate", "zip", "range", "sorted", "reversed", "len"], "answer": "enumerate"},
+      {"options": ["r - c + n - 1", "r + c", "r * c", "r", "c", "n - 1"], "answer": "r - c + n - 1"},
+      {"options": ["r + c", "r - c + n - 1", "r * c", "r", "c", "2 * n"], "answer": "r + c"}
+    ],
+    "explanation": "**[1]** `k` dám na jednej línii tvorí `k · (k − 1) / 2` dvojíc; celočíselné delenie `//` necháva výsledok celým číslom. **[2]** `enumerate(self.queens)` dáva dvojice (stĺpec `c`, riadok `r`), lebo `queens[stĺpec] = riadok`. **[3]** Na jednej uhlopriečke je rozdiel `r − c` rovnaký; pripočítaním `n − 1` sa z neho stane index 0 až 2n − 2. **[4]** Na jednej protiuhlopriečke je rovnaký súčet `r + c`."
+  },
+  {
+    "id": "t8-q208",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Genetické operátory z cvičenia: `crossover` zvolí náhodný bod rezu (1 až n − 1) a poskladá dieťa zo začiatku prvého rodiča a zo zvyšku druhého; `tournament_selection` vyberie z `k` náhodných jedincov toho s **najmenším** počtom konfliktov. Doplň medzery.",
+    "code": "def crossover(self, other):\n    cut = random.{{1}}(1, self.n - 1)\n    return NQueensState(self.queens[{{2}}] + other.queens[{{3}}])\n\ndef mutate(self):\n    return self.random_neighbor()\n\ndef tournament_selection(population, k=3):\n    return {{4}}(random.sample(population, k), key=lambda s: s.conflicts())",
+    "gaps": [
+      {"options": ["randint", "random", "choice", "sample", "shuffle", "uniform"], "answer": "randint"},
+      {"options": [":cut", "cut:", "cut", ":", "::cut", "-cut:"], "answer": ":cut"},
+      {"options": ["cut:", ":cut", "cut", ":", "::cut", ":-cut"], "answer": "cut:"},
+      {"options": ["min", "max", "sorted", "sum", "len", "random.choice"], "answer": "min"}
+    ],
+    "explanation": "**[1]** Náhodné **celé** číslo z rozsahu vrátane oboch krajov dáva `random.randint(1, n − 1)`; `uniform` vracia desatinné číslo a `random.random` argumenty nemá. **[2]** `self.queens[:cut]` sú gény prvého rodiča po bod rezu. **[3]** `other.queens[cut:]` sú gény druhého rodiča od bodu rezu – spolu má dieťa opäť `n` génov. **[4]** Lepší jedinec má menej konfliktov, preto turnaj vyhráva `min(..., key=conflicts)`; `max` by vyberal najhoršieho."
+  },
+  {
+    "id": "t8-q209",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "damy",
+    "text": "N-dám z cvičenia: v každom stĺpci je jedna dáma. Koľko konfliktov má tento stav, teda čo vráti `conflicts()` – počet dvojíc dám, ktoré sa ohrozujú (rovnaký riadok alebo uhlopriečka)? Napíš číslo.",
+    "code": "stĺpec:  0 1 2 3\nriadok 0 . . . Q\nriadok 1 Q . Q .\nriadok 2 . . . .\nriadok 3 . Q . .\n\nqueens = [1, 3, 1, 0]    # queens[stĺpec] = riadok dámy",
+    "answers": [
+      "2"
+    ],
+    "explanation": "Ohrozujú sa dve dvojice: dámy v stĺpcoch 0 a 2 (rovnaký riadok); dámy v stĺpcoch 2 a 3 (uhlopriečka). Ostatné dvojice sú v rôznych riadkoch a rozdiel ich riadkov sa nerovná rozdielu stĺpcov. Stĺpcové konflikty vzniknúť nemôžu, lebo v každom stĺpci je práve jedna dáma."
+  },
+  {
+    "id": "t8-q210",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "damy",
+    "text": "Hill climbing z cvičenia na N-dámach: sused vznikne presunom **jednej** dámy v jej stĺpci. Aktuálny stav má 2 konflikty. Koľko konfliktov má jeho najlepší sused, teda stav, do ktorého hill climbing prejde? Napíš číslo.",
+    "code": "stĺpec:  0 1 2 3\nriadok 0 Q . Q .\nriadok 1 . . . .\nriadok 2 . Q . .\nriadok 3 . . . Q\n\nqueens = [0, 2, 0, 3]    # queens[stĺpec] = riadok dámy",
+    "answers": [
+      "1"
+    ],
+    "explanation": "Stav má dva konflikty: dámy v stĺpcoch 0 a 2 sú v tom istom riadku a dámy v stĺpcoch 0 a 3 na jednej uhlopriečke. Žiadny presun jednej dámy neodstráni oba naraz bez nového konfliktu; najlepší susedia majú 1 konflikt, napríklad `queens = [1, 2, 0, 3]`. Keďže 1 < 2, hill climbing krok urobí a pokračuje z nového stavu; skončil by, až keby najlepší sused nebol lepší."
+  },
+  {
+    "id": "t8-q211",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Kríženie v genetickom algoritme z cvičenia s bodom rezu `cut = 2`. Čo vypíše tento kód?",
+    "code": "parent1 = [0, 1, 2, 3, 4, 5]\nparent2 = [5, 3, 1, 4, 2, 0]\ncut = 2\nchild = parent1[:cut] + parent2[cut:]\nprint(child)",
+    "answers": [
+      "[0, 1, 1, 4, 2, 0]",
+      "0 1 1 4 2 0",
+      "0, 1, 1, 4, 2, 0",
+      "011420",
+      "(0, 1, 1, 4, 2, 0)"
+    ],
+    "explanation": "`parent1[:cut]` sú prvé dva gény prvého rodiča `[0, 1]` a `parent2[cut:]` gény druhého rodiča od indexu 2: `[1, 4, 2, 0]`. Dieťa je ich spojenie `[0, 1, 1, 4, 2, 0]` – má opäť 6 génov, jeden na každý stĺpec šachovnice."
   }
 ]

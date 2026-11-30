@@ -37,7 +37,7 @@
     "week": 5,
     "type": "theory",
     "source": "lecture",
-    "text": "Krivka učenia ukazuje pretrénovanie (overfitting). Čo podľa prednášky môže pomôcť?",
+    "text": "Krivka učenia ukazuje pretrénovanie (overfitting). Čo môže pomôcť?",
     "options": [
       { "text": "Získať viac trénovacích dát.", "correct": true },
       { "text": "Znížiť komplexitu modelu.", "correct": true },
@@ -226,7 +226,7 @@
     "week": 5,
     "type": "theory",
     "source": "moodle",
-    "text": "Čo platí o hyper-parametroch logistickej regresie z cvičenia s `GridSearchCV`?",
+    "text": "Čo platí o hyper-parametroch `LogisticRegression` v scikit-learn?",
     "options": [
       { "text": "`C` je prevrátená hodnota sily regularizácie – malé `C` znamená silnú regularizáciu.", "correct": true },
       { "text": "`l1_ratio=0` znamená L2 regularizáciu, `l1_ratio=1` L1 regularizáciu.", "correct": true },
@@ -320,6 +320,7 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Doplň vytvorenie stratifikovanej krížovej validácie s 5 časťami (premenná `skf`). Napíš celý riadok.",
     "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\npipe_svc.fit(X_train, y_train)\n\n____\nfor train, test in skf.split(X_train, y_train):\n    pipe_svc.fit(X_train[train], y_train[train])\n    scores.append(pipe_svc.score(X_train[test], y_train[test]))",
     "answers": [
@@ -334,6 +335,7 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Doplň inicializáciu mriežkového hľadania nad pipeline: hodnotí sa presnosťou, 5 foldov, všetky jadrá CPU. Napíš celý riadok s pomenovanými argumentmi v poradí `estimator`, `param_grid`, `scoring`, `cv`, `n_jobs`.",
     "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_range = [0.001, 0.01, 0.1, 1, 10, 100]\nparam_grid = [{'clf__C': param_range, 'clf__kernel': ['linear']},\n              {'clf__C': param_range, 'clf__gamma': param_range,\n               'clf__kernel': ['rbf']}]\n\n____\ngs = gs.fit(X_train, y_train)",
     "answers": [
@@ -348,7 +350,7 @@
     "week": 6,
     "type": "theory",
     "source": "teams",
-    "text": "Pipeline `StandardScaler → SelectKBest(score_func=f_regression) → SVR` sa ladí mriežkou `{'select__k': [5, 8, 10, 12], 'svr__kernel': ['linear', 'rbf'], 'svr__C': [0.1, 1, 10, 100], 'svr__gamma': ['scale', 'auto']}` s `cv=5` a `scoring='r2'` (Teams, `pipeline_example_1.py`). Čo platí?",
+    "text": "Pipeline `StandardScaler → SelectKBest(score_func=f_regression) → SVR` sa ladí mriežkou `{'select__k': [5, 8, 10, 12], 'svr__kernel': ['linear', 'rbf'], 'svr__C': [0.1, 1, 10, 100], 'svr__gamma': ['scale', 'auto']}` s `cv=5` a `scoring='r2'`. Čo platí?",
     "options": [
       { "text": "Počet vybraných príznakov `k` sa ladí ako hyper-parameter spolu s parametrami SVR.", "correct": true },
       { "text": "Výber príznakov sa v každom folde robí iba na trénovacej časti, takže validačný fold neovplyvní, ktoré príznaky ostanú.", "correct": true },
@@ -634,6 +636,7 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Klasické rozdelenie dát s `test_size=0.2` a `random_state=4`. Napíš celý riadok s argumentmi v poradí `X, y, test_size, random_state`.",
     "code": "X = np.load('X_data.npy', allow_pickle=True)\ny = np.load('y_data.npy', allow_pickle=True)\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\n____\npipe_svc.fit(X_train, y_train)",
     "answers": [
@@ -649,11 +652,331 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Hold-out: doplň riadok, ktorý natrénuje pipeline na trénovacej časti. Napíš celý riadok.",
     "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\n____",
     "answers": [
       "pipe_svc.fit(X_train, y_train)"
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička vynecháva dva riadky; tu je rozdelená na dve dopisovačky. Pipeline sa trénuje ako jeden model metódou `fit`, a to len na trénovacej časti – `fit` na testovacích alebo na všetkých dátach by znehodnotil hold-out vyhodnotenie."
+  },
+  {
+    "id": "t4-q101",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Doplň **stratifikovanú** krížovú validáciu s 5 časťami a metódu, ktorá v cykle vracia indexy trénovacej a validačnej časti.",
+    "code": "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\npipe_svc.fit(X_train, y_train)\n\nskf = {{1}}\nfor train, test in skf.{{2}}(X_train, y_train):\n    pipe_svc.fit(X_train[train], y_train[train])\n    scores.append(pipe_svc.score(X_train[test], y_train[test]))",
+    "gaps": [
+      {"options": ["StratifiedKFold(n_splits=5)", "KFold(n_splits=5)", "StratifiedKFold(n_folds=5)", "StratifiedKFold(cv=5)", "StratifiedKFold(n_splits=0.2)", "train_test_split(n_splits=5)", "GridSearchCV(cv=5)"], "answer": "StratifiedKFold(n_splits=5)"},
+      {"options": ["split", "fit", "transform", "get_n_splits", "predict", "folds"], "answer": "split"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** `StratifiedKFold` delí dáta tak, aby mal každý fold rovnaký pomer tried; počet častí je `n_splits`. Obyčajný `KFold` pomer tried nestráži a parametre `n_folds` ani `cv` táto trieda nemá. **[2]** Samotné delenie robí až `skf.split(X_train, y_train)`, ktoré v každom kroku vráti dvojicu polí indexov; `get_n_splits` vráti len počet častí."
+  },
+  {
+    "id": "t4-q102",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Mriežkové hľadanie má ladiť **celú pipeline**, hodnotiť presnosťou (accuracy), použiť 5-násobnú krížovú validáciu a všetky jadrá procesora. Doplň argumenty.",
+    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_range = [0.001, 0.01, 0.1, 1, 10, 100]\nparam_grid = [{'clf__C': param_range, 'clf__kernel': ['linear']},\n              {'clf__C': param_range, 'clf__gamma': param_range,\n               'clf__kernel': ['rbf']}]\n\ngs = GridSearchCV(estimator={{1}}, param_grid=param_grid, scoring={{2}}, cv={{3}}, n_jobs={{4}})\ngs = gs.fit(X_train, y_train)",
+    "gaps": [
+      {"options": ["pipe_svc", "SVC()", "StandardScaler()", "param_grid", "param_range", "'clf'"], "answer": "pipe_svc"},
+      {"options": ["'accuracy'", "accuracy", "'r2'", "'neg_mean_squared_error'", "'score'", "True"], "answer": "'accuracy'"},
+      {"options": ["5", "-1", "0.2", "'5'", "1", "10"], "answer": "5"},
+      {"options": ["-1", "0", "1", "5", "'all'", "None"], "answer": "-1"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** Estimátorom je celá pipeline – kľúče `clf__C` adresujú jej krok `clf`; samotné `SVC()` parameter `clf__C` nepozná. **[2]** `scoring='accuracy'` je presnosť (reťazec v úvodzovkách); `'r2'` a `'neg_mean_squared_error'` sú metriky regresie. **[3]** `cv=5` je počet foldov. **[4]** `n_jobs=-1` znamená všetky jadrá procesora; `1` alebo `None` je jedno jadro."
+  },
+  {
+    "id": "t4-q103",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Hold-out: 20 % dát sa odloží na test a pipeline sa natrénuje na zvyšku. Doplň funkciu, podiel testu a metódu.",
+    "code": "X = np.load('X_data.npy', allow_pickle=True)\ny = np.load('y_data.npy', allow_pickle=True)\n\npipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\n\nX_train, X_test, y_train, y_test = {{1}}(X, y, test_size={{2}}, random_state=4)\npipe_svc.{{3}}(X_train, y_train)",
+    "gaps": [
+      {"options": ["train_test_split", "KFold", "StratifiedKFold", "cross_val_score", "GridSearchCV", "Pipeline"], "answer": "train_test_split"},
+      {"options": ["0.2", "20", "0.8", "2", "0.02", "80"], "answer": "0.2"},
+      {"options": ["fit", "fit_transform", "predict", "score", "transform", "fit_predict"], "answer": "fit"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** Jedno rozdelenie na trénovaciu a testovaciu časť robí `train_test_split` a vracia `X_train, X_test, y_train, y_test`. **[2]** `test_size=0.2` je podiel (20 %); celé číslo `20` by znamenalo 20 vzoriek. **[3]** Pipeline sa trénuje ako jeden model metódou `fit`, a to len na trénovacej časti. `fit_transform` pipeline s klasifikátorom na konci nemá."
+  },
+  {
+    "id": "t4-q201",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Hold-out a stratifikovaná krížová validácia na trénovacej časti. Cyklus vypíše päť rovnakých riadkov – čo je v každom z nich? Napíš obe čísla oddelené medzerou.",
+    "code": "X, y = make_classification(n_samples=500, random_state=1)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=4)\n\nskf = StratifiedKFold(n_splits=5)\nfor train, test in skf.split(X_train, y_train):\n    print(len(train), len(test))",
+    "answers": [
+      "320 80",
+      "320, 80",
+      "320 a 80",
+      "320; 80"
+    ],
+    "explanation": "`test_size=0.2` z 500 vzoriek odloží 100 na test, na trénovanie ostane 400. Krížová validácia delí už len týchto 400 vzoriek na 5 častí po 80: v každom kroku je jedna časť validačná (80) a zvyšné štyri trénovacie (320)."
+  },
+  {
+    "id": "t4-q202",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "K-fold bez premiešania. Čo vypíše **posledný** (tretí) prechod cyklu?",
+    "code": "import numpy as np\nfrom sklearn.model_selection import KFold\n\nX = np.arange(12).reshape(6, 2)\nkfold = KFold(n_splits=3)\nfor train, test in kfold.split(X):\n    print(test)",
+    "answers": [
+      "[4 5]",
+      "4 5",
+      "[4, 5]",
+      "4, 5",
+      "45"
+    ],
+    "explanation": "`X` má 6 vzoriek, tri foldy majú teda po 2. Bez `shuffle=True` sa vzorky nemiešajú a foldy idú za sebou: `[0 1]`, `[2 3]`, `[4 5]`. `split` vracia **indexy** vzoriek, nie ich hodnoty; trénovacie indexy posledného kroku sú `[0 1 2 3]`."
+  },
+  {
+    "id": "t4-q203",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Mriežka hyperparametrov je zoznam troch slovníkov (jeden na každé jadro). Koľko kombinácií GridSearchCV vyskúša, teda čo vypíše posledný riadok? Napíš číslo.",
+    "code": "pipe_svc = Pipeline([('scl', StandardScaler()), ('clf', SVC())])\nparam_range = [0.001, 0.01, 0.1, 1, 10, 100]\nparam_grid = [\n    {'clf__kernel': ['linear'], 'clf__C': param_range},\n    {'clf__kernel': ['rbf'], 'clf__C': param_range, 'clf__gamma': param_range},\n    {'clf__kernel': ['poly'], 'clf__C': param_range, 'clf__gamma': param_range, 'clf__degree': [1, 2, 3]}]\n\ngs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5, n_jobs=-1)\ngs = gs.fit(X_train, y_train)\nprint(len(gs.cv_results_['mean_test_score']))",
+    "answers": [
+      "150"
+    ],
+    "explanation": "V jednom slovníku sa hodnoty **násobia**, slovníky sa medzi sebou **sčítajú**: lineárne jadro 6 hodnôt `C`; RBF 6 × 6 = 36; polynomiálne 6 × 6 × 3 = 108. Spolu 6 + 36 + 108 = 150 kombinácií. Každá sa hodnotí 5-násobnou krížovou validáciou, čo je 750 trénovaní."
+  },
+  {
+    "id": "t4-q204",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Ručné prehľadávanie mriežky: presnosť každej kombinácie je v slovníku. Čo vypíše tento kód?",
+    "code": "accuracies = {('gini', 'sqrt'): 0.87, ('gini', 5): 0.91, ('gini', None): 0.89,\n              ('entropy', 'sqrt'): 0.88, ('entropy', 5): 0.93, ('entropy', None): 0.90}\nbest = max(accuracies, key=accuracies.get)\nprint(best[0], best[1])",
+    "answers": [
+      "entropy 5",
+      "entropy, 5",
+      "('entropy', 5)",
+      "(entropy, 5)"
+    ],
+    "ignoreCase": true,
+    "explanation": "`max(accuracies, key=accuracies.get)` neprechádza hodnoty, ale **kľúče** slovníka a vráti ten, ktorého hodnota je najväčšia. Najvyššiu presnosť 0.93 má kombinácia `('entropy', 5)`, takže sa vypíše `entropy 5`."
+  },
+  {
+    "id": "t4-q205",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "5. cvičenie: dáta sa rozdelia na 10 foldov a vypíše sa veľkosť trénovacej a testovacej časti každého z nich; potom sa regresor vyhodnotí 5-násobnou krížovou validáciou jedným volaním. Doplň medzery.",
+    "code": "X, y = make_regression(1000, random_state=5)\n\nkfold = {{1}}(n_splits=10, shuffle=True, random_state=5)\nfor i, (train, test) in {{2}}(kfold.split(X)):\n    print(\"Fold: {}, N_train: {}, N_test: {}\".format(i, len(train), len(test)))\n\nrf = ensemble.RandomForestRegressor(max_features='log2')\nscores = model_selection.{{3}}(rf, X, y, cv=5)\nprint(\"Mean score: \" + str(np.mean(scores)))",
+    "gaps": [
+      {"options": ["KFold", "StratifiedKFold", "train_test_split", "GridSearchCV", "cross_val_score", "Pipeline"], "answer": "KFold"},
+      {"options": ["enumerate", "zip", "range", "len", "list", "sorted"], "answer": "enumerate"},
+      {"options": ["cross_val_score", "cross_validate", "GridSearchCV", "train_test_split", "KFold", "learning_curve"], "answer": "cross_val_score"}
+    ],
+    "explanation": "**[1]** Delenie na foldy s parametrami `n_splits` a `shuffle` robí `KFold`. `StratifiedKFold` potrebuje aj triedy `y` – pri regresii sa nepoužíva. **[2]** `enumerate` pridá ku každej dvojici (train, test) poradové číslo `i`. **[3]** Celý cyklus krížovej validácie urobí `cross_val_score` a vráti pole piatich skóre; `cross_validate` vracia slovník a `GridSearchCV` ladí hyperparametre."
+  },
+  {
+    "id": "t4-q206",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "GridSearchCV z 5. cvičenia: po prehľadaní mriežky sa vypíše najlepšia kombinácia hyperparametrov, jej priemerné skóre z krížovej validácie a priemerné skóre každej kombinácie. Doplň medzery.",
+    "code": "lr = LogisticRegression(class_weight='balanced', solver='liblinear')\nparam_grid = {'l1_ratio': [0, 1], 'C': [0.001, 0.01, 0.1, 1, 10, 100]}\n\ngs = GridSearchCV(lr, param_grid, cv=5)\ngs.{{1}}(X, y)\nprint(gs.{{2}})\nprint(gs.{{3}})\nfor params, score in zip(gs.cv_results_['params'], gs.cv_results_[{{4}}]):\n    print(params, score)",
+    "choices": [
+      "best_params_",
+      "best_score_",
+      "best_estimator_",
+      "best_index_",
+      "cv_results_",
+      "param_grid",
+      "scoring",
+      "n_splits_"
+    ],
+    "gaps": [
+      {"options": ["fit", "predict", "score", "transform", "fit_predict", "split"], "answer": "fit"},
+      {"answer": "best_params_"},
+      {"answer": "best_score_"},
+      {"options": ["'mean_test_score'", "'params'", "'std_test_score'", "'rank_test_score'", "'mean_fit_time'", "'best_score'", "'accuracy'"], "answer": "'mean_test_score'"}
+    ],
+    "explanation": "**[1]** Prehľadávanie spustí `gs.fit(X, y)` – pre každú kombináciu prebehne krížová validácia. **[2]** Najlepšia kombinácia je v `best_params_` (slovník). **[3]** Jej priemerné skóre je `best_score_`; `best_estimator_` je natrénovaný model. **[4]** Priemerné skóre všetkých kombinácií je v `cv_results_['mean_test_score']`, v rovnakom poradí ako `cv_results_['params']`."
+  },
+  {
+    "id": "t4-q207",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "GridSearchCV nad pipeline zo 6. cvičenia: škálovač a SVC sa spoja do jedného objektu a ladí sa jadro a parameter `C` klasifikátora. Doplň medzery.",
+    "code": "pipe_svc = {{1}}([('scl', StandardScaler()), ('clf', SVC())])\nparam_range = [0.001, 0.01, 0.1, 1, 10, 100]\nparam_grid = [\n    {'{{2}}': ['linear'], '{{3}}': param_range},\n]\ngs = GridSearchCV(estimator=pipe_svc, param_grid=param_grid, scoring='accuracy', cv=5)\ngs = gs.fit(X_train, y_train)\nprint('Best parameters: ', gs.best_params_)",
+    "choices": [
+      "clf__kernel",
+      "clf__C",
+      "kernel",
+      "C",
+      "scl__kernel",
+      "clf_kernel",
+      "svc__C",
+      "clf.C"
+    ],
+    "gaps": [
+      {"options": ["Pipeline", "GridSearchCV", "StandardScaler", "SVC", "KFold", "list"], "answer": "Pipeline"},
+      {"answer": "clf__kernel"},
+      {"answer": "clf__C"}
+    ],
+    "explanation": "**[1]** Kroky (názov, objekt) spája `Pipeline`. **[2]**, **[3]** Hyperparameter kroku pipeline sa adresuje ako `<názov kroku>__<parameter>` s **dvoma** podčiarkovníkmi: `clf__kernel` a `clf__C`. Samotné `kernel` alebo `C` pipeline nepozná, `scl` je škálovač (nemá jadro) a krok s názvom `svc` v pipeline nie je."
+  },
+  {
+    "id": "t4-q208",
+    "topicId": "t4-validacia-ladenie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Stratifikovaná krížová validácia ručne (6. cvičenie): v každom kroku sa pipeline natrénuje na trénovacích foldoch a vyhodnotí na validačnom folde. Doplň, ktoré indexy kam patria.",
+    "code": "skf = StratifiedKFold(n_splits=5)\nscores = []\nfor train, test in skf.split(X_train, y_train):\n    pipe_svc.fit(X_train[{{1}}], y_train[{{2}}])\n    score = pipe_svc.score(X_train[{{3}}], y_train[{{4}}])\n    scores.append(score)\nprint('Accuracy mean: %.3f' % np.mean(scores))",
+    "choices": [
+      "train",
+      "test",
+      "scores",
+      "skf",
+      "X_test",
+      "y_test"
+    ],
+    "gaps": [
+      {"answer": "train"},
+      {"answer": "train"},
+      {"answer": "test"},
+      {"answer": "test"}
+    ],
+    "explanation": "`skf.split(X_train, y_train)` vracia v každom kroku dve polia **indexov do trénovacej množiny**: `train` (štyri foldy na učenie) a `test` (jeden validačný fold). **[1]**, **[2]** Učí sa na `X_train[train]`, `y_train[train]`. **[3]**, **[4]** Vyhodnocuje sa na `X_train[test]`, `y_train[test]`. Odložená množina `X_test`, `y_test` do krížovej validácie nepatrí."
+  },
+  {
+    "id": "t4-q209",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Ručné rozdelenie dát boolovskou maskou ako pri ručnom prehľadávaní mriežky. Koľko riadkov a stĺpcov má `X_test`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\n\nX = np.arange(30).reshape(10, 3)\ny = np.array([0, 1, 0, 1, 1, 0, 1, 0, 0, 1])\ntrain_set = np.array([True, False, True, True, False, False, True, False, True, True])\n\nX_test = X[~train_set]\nprint(X_test.shape)",
+    "answers": [
+      "4, 3",
+      "(4, 3)",
+      "4 3",
+      "4 x 3",
+      "4x3",
+      "4 × 3",
+      "4; 3",
+      "4 a 3"
+    ],
+    "explanation": "Maska `train_set` má šesťkrát `True` a štyrikrát `False`. Vlnovka `~` masku obráti, takže `X[~train_set]` vyberie štyri riadky, ktoré **nie sú** v trénovacej časti. Stĺpce sa výberom riadkov nemenia – ostávajú 3."
+  },
+  {
+    "id": "t4-q210",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri klasifikátory boli vyhodnotené na tej istej testovacej množine. Tabuľka ukazuje ich maticu zámen: TP a TN sú správne zaradené pozitívne a negatívne vzorky, FN sú prehliadnuté pozitívne a FP falošné poplachy. Ktorý model má najvyššiu presnosť (accuracy)?",
+    "code": "model     TP    FN    FP    TN\nA         60    20    20   100\nB         75     5    40    80\nC         50    30     5   115\nD         68    12    30    90",
+    "options": [
+      { "text": "model A", "correct": false },
+      { "text": "model B", "correct": false },
+      { "text": "model C", "correct": true },
+      { "text": "model D", "correct": false }
+    ],
+    "explanation": "Accuracy = (TP + TN) / počet všetkých vzoriek; každý model hodnotil 200 vzoriek. A: (60 + 100) / 200 = 0.80, B: (75 + 80) / 200 = 0.775, C: (50 + 115) / 200 = 0.825, D: (68 + 90) / 200 = 0.79. Najvyššiu má model C. Model B má síce najviac TP, ale aj najviac falošných poplachov (FP = 40), takže celkovo správne zaradil najmenej vzoriek."
+  },
+  {
+    "id": "t4-q211",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri klasifikátory boli vyhodnotené na tej istej testovacej množine. Tabuľka ukazuje ich maticu zámen: TP a TN sú správne zaradené pozitívne a negatívne vzorky, FN sú prehliadnuté pozitívne a FP falošné poplachy. Vypočítaj presnosť (accuracy) modelu B. Napíš desatinné číslo.",
+    "code": "model     TP    FN    FP    TN\nA         60    20    20   100\nB         75     5    40    80\nC         50    30     5   115\nD         68    12    30    90",
+    "answers": [
+      "0.775",
+      "0,775",
+      ".775",
+      "77.5 %",
+      "77,5 %",
+      "155/200",
+      "31/40"
+    ],
+    "explanation": "Accuracy = (TP + TN) / (TP + FN + FP + TN) = (75 + 80) / 200 = 155 / 200 = 0.775. Do čitateľa patria len správne zaradené vzorky; FN a FP sú chyby a sú iba v menovateli."
+  },
+  {
+    "id": "t4-q212",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri klasifikátory boli vyhodnotené na tej istej testovacej množine. Tabuľka ukazuje ich maticu zámen: TP a TN sú správne zaradené pozitívne a negatívne vzorky, FN sú prehliadnuté pozitívne a FP falošné poplachy. Ktoré tvrdenia o metrikách precision a recall týchto modelov sú pravdivé?",
+    "code": "model     TP    FN    FP    TN\nA         60    20    20   100\nB         75     5    40    80\nC         50    30     5   115\nD         68    12    30    90",
+    "options": [
+      { "text": "Najvyšší recall má model B: 75 / 80.", "correct": true },
+      { "text": "Najvyššiu precision má model C: 50 / 55.", "correct": true },
+      { "text": "Najvyšší recall má model C, lebo má najmenej FP.", "correct": false },
+      { "text": "Najvyššiu precision má model B, lebo má najviac TP.", "correct": false },
+      { "text": "Model s najvyšším recall má aj najvyššiu accuracy.", "correct": false }
+    ],
+    "explanation": "Recall = TP / (TP + FN) – koľko zo skutočných pozitívnych model našiel: A 0.75, B 75 / 80 ≈ 0.94, C 0.625, D 0.85 → najvyšší má B. Precision = TP / (TP + FP) – koľko z predikovaných pozitívnych je naozaj pozitívnych: A 0.75, B 75 / 115 ≈ 0.65, C 50 / 55 ≈ 0.91, D ≈ 0.69 → najvyššiu má C. Recall závisí od FN, nie od FP, a veľa TP pri veľa FP precision nezvýši. Najvyšší recall má B, ale najvyššiu accuracy C (0.825 oproti 0.775)."
+  },
+  {
+    "id": "t4-q213",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri klasifikátory boli vyhodnotené na tej istej testovacej množine. Tabuľka ukazuje ich maticu zámen: TP a TN sú správne zaradené pozitívne a negatívne vzorky, FN sú prehliadnuté pozitívne a FP falošné poplachy. Testovacia množina má 1000 vzoriek, z toho len 50 pozitívnych. Ktorý model má najvyššiu presnosť (accuracy)? Napíš jeho písmeno.",
+    "code": "model     TP    FN    FP    TN\nA          0    50     0   950\nB         40    10    50   900\nC         45     5   100   850\nD         30    20    10   940",
+    "answers": [
+      "D",
+      "model D"
+    ],
+    "ignoreCase": true,
+    "explanation": "Accuracy = (TP + TN) / 1000: A 950 / 1000 = 0.95, B 940 / 1000 = 0.94, C 895 / 1000 = 0.895, D 970 / 1000 = 0.97 → model D. Model A nenašiel ani jednu pozitívnu vzorku a aj tak má accuracy 0.95 – pri nevyvážených triedach accuracy sama nestačí."
+  },
+  {
+    "id": "t4-q214",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri klasifikátory boli vyhodnotené na tej istej testovacej množine. Tabuľka ukazuje ich maticu zámen: TP a TN sú správne zaradené pozitívne a negatívne vzorky, FN sú prehliadnuté pozitívne a FP falošné poplachy. Testovacia množina má 1000 vzoriek, z toho len 50 pozitívnych. Ktoré tvrdenia sú pravdivé?",
+    "code": "model     TP    FN    FP    TN\nA          0    50     0   950\nB         40    10    50   900\nC         45     5   100   850\nD         30    20    10   940",
+    "options": [
+      { "text": "Najvyšší recall má model C: 45 / 50 = 0.9.", "correct": true },
+      { "text": "Model D má precision 0.75 a recall 0.6.", "correct": true },
+      { "text": "Model B má vyššiu accuracy ako model A.", "correct": false },
+      { "text": "Najvyššiu accuracy má model C, lebo má najviac TP.", "correct": false },
+      { "text": "Model A má recall 0.95.", "correct": false }
+    ],
+    "explanation": "Recall = TP / (TP + FN): A 0 / 50 = 0, B 0.8, C 45 / 50 = 0.9, D 0.6 → najvyšší má C. Model D: precision = 30 / (30 + 10) = 0.75, recall = 30 / 50 = 0.6. Accuracy: A 0.95, B 0.94, C 0.895, D 0.97 – B je teda horší než A a C je najhorší, lebo za svoje TP platí stovkou falošných poplachov. 0.95 je accuracy modelu A, jeho recall je 0."
   }
 ]

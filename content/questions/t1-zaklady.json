@@ -94,10 +94,10 @@
     "week": 1,
     "type": "theory",
     "source": "lecture",
-    "text": "Ktoré príklady uvádza prednáška ako úlohy učenia bez učiteľa?",
+    "text": "Ktoré z týchto úloh sú úlohami učenia bez učiteľa?",
     "options": [
       {
-        "text": "Identifikácia témy blogu",
+        "text": "Zoskupenie blogov podľa tém, ktoré vopred nepoznáme",
         "correct": true
       },
       {
@@ -156,7 +156,7 @@
     "week": 1,
     "type": "theory",
     "source": "lecture",
-    "text": "Čo platí o lineárnej regresii z príkladu s pizzou?",
+    "text": "Čo platí o lineárnej regresii?",
     "options": [
       {
         "text": "Jej výstupom je označenie triedy.",
@@ -183,7 +183,7 @@
     "week": 1,
     "type": "theory",
     "source": "lecture",
-    "text": "Čo platí o `LogisticRegression` použitej v príklade Iris?",
+    "text": "Čo platí o `LogisticRegression` zo scikit-learn?",
     "options": [
       {
         "text": "Je to klasifikátor – „regression“ je iba názov algoritmu.",
@@ -198,7 +198,7 @@
         "correct": false
       },
       {
-        "text": "V príklade zaraďuje kvet do jednej z troch tried.",
+        "text": "Na datasete Iris zaraďuje kvet do jednej z troch tried.",
         "correct": true
       },
       {
@@ -330,7 +330,7 @@
     "week": 1,
     "type": "theory",
     "source": "lecture",
-    "text": "V príklade Iris vyšla presnosť 0.82 na trénovacej a 0.68 na testovacej časti. Čo platí?",
+    "text": "Klasifikátor dosiahol presnosť 0.82 na trénovacej a 0.68 na testovacej časti dát. Čo platí?",
     "options": [
       {
         "text": "Testovacie dáta model pri učení nevidel, preto ukazujú, ako funguje na nových dátach.",
@@ -383,37 +383,6 @@
     "explanation": "Všetky modely majú rovnaké rozhranie: najprv `fit` (učenie), potom `predict` (využitie naučeného modelu). `X` musí byť 2D – preto sa jedna vzorka upravuje cez `reshape(1, -1)`. Volať `predict` pred `fit` skončí chybou."
   },
   {
-    "id": "t1-q14",
-    "topicId": "t1-zaklady",
-    "week": 1,
-    "type": "theory",
-    "source": "moodle",
-    "text": "Ktoré tvrdenia o práci v Jupyter notebooku platia?",
-    "options": [
-      {
-        "text": "Každá bunka má vlastnú, oddelenú pamäť premenných.",
-        "correct": false
-      },
-      {
-        "text": "Posledný výraz v bunke sa vypíše automaticky aj bez `print`.",
-        "correct": true
-      },
-      {
-        "text": "Všetky bunky zdieľajú jeden bežiaci kernel, premenné z jednej bunky sú dostupné v ďalších.",
-        "correct": true
-      },
-      {
-        "text": "Stav kernelu závisí od poradia, v akom sa bunky spúšťali.",
-        "correct": true
-      },
-      {
-        "text": "Pri spustení jednej bunky sa vždy znova vykonajú všetky bunky nad ňou.",
-        "correct": false
-      }
-    ],
-    "explanation": "Bunka sa spúšťa samostatne (`Shift+Enter`) a nič iné sa pri tom znova nevykoná – to je výhoda oproti skriptu, ktorý beží vždy celý. Premenné žijú v spoločnom kerneli, preto záleží na poradí spúšťania; pri pochybnostiach pomôže Restart & Run All."
-  },
-  {
     "id": "t1-q15",
     "topicId": "t1-zaklady",
     "week": 1,
@@ -439,5 +408,156 @@
       }
     ],
     "explanation": "Sentiment analysis je proces identifikácie a klasifikácie názorov v texte (mapovanie názoru populácie na určitú tému). Rozpoznávanie hlasu je iná aplikácia, zníženie počtu príznakov je redukcia dimenzionality a zoskupovanie zákazníkov je klastrovanie."
+  },
+  {
+    "id": "t1-q201",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "NumPy test z 1. cvičenia: kód má vytvoriť pole čísel 0 až 14 s 3 riadkami a 5 stĺpcami, vypísať jeho tvar a súčty stĺpcov (očakávané výstupy sú v komentároch). Doplň medzery.",
+    "code": "import numpy as np\n\na = np.{{1}}(15).{{2}}(3, 5)\nprint(a.{{3}})         # (3, 5)\nprint(a.sum({{4}}))    # [15 18 21 24 27]",
+    "gaps": [
+      {"options": ["arange", "array", "zeros", "ones", "linspace", "range"], "answer": "arange"},
+      {"options": ["reshape", "resize", "shape", "ravel", "flatten", "transpose"], "answer": "reshape"},
+      {"options": ["shape", "size", "ndim", "dtype", "T", "len"], "answer": "shape"},
+      {"options": ["0", "1", "-1", "None", "2", "axis"], "answer": "0"}
+    ],
+    "explanation": "**[1]** `np.arange(15)` vytvorí čísla 0 až 14; `zeros` a `ones` by dali samé nuly alebo jednotky a `np.array(15)` jedno číslo. **[2]** `reshape(3, 5)` vráti to isté pole s 3 riadkami a 5 stĺpcami; `resize` mení pole na mieste a vracia `None`. **[3]** Tvar je atribút `shape`; `size` je počet prvkov (15) a `ndim` počet rozmerov (2). **[4]** `sum(0)` sčíta pozdĺž osi 0, teda každý stĺpec; `sum(1)` by dalo súčty riadkov `[10 35 60]` a `sum()` bez osi jedno číslo 105."
+  },
+  {
+    "id": "t1-q202",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Čo vypíše tento kód? Napíš čísla v poradí, v akom sa vypíšu.",
+    "code": "import numpy as np\n\na = np.arange(12).reshape(3, 4)\nprint(a.sum(1))",
+    "answers": [
+      "[6 22 38]",
+      "6 22 38",
+      "[6, 22, 38]",
+      "6, 22, 38"
+    ],
+    "explanation": "`np.arange(12).reshape(3, 4)` má riadky `[0 1 2 3]`, `[4 5 6 7]`, `[8 9 10 11]`. `sum(1)` sčíta pozdĺž osi 1, teda každý **riadok**: 6, 22, 38. Súčty stĺpcov `sum(0)` by boli `[12 15 18 21]` a `sum()` bez osi 66."
+  },
+  {
+    "id": "t1-q203",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Koľko riadkov a stĺpcov má pole `X` na konci kódu? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\n\nX = np.arange(40).reshape(8, 5)\ny = X[:, 4]\nX = X[2:, :3]\nprint(X.shape)",
+    "answers": [
+      "6, 3",
+      "(6, 3)",
+      "6 3",
+      "6 x 3",
+      "6x3",
+      "6 × 3",
+      "6; 3",
+      "6 a 3"
+    ],
+    "explanation": "Pole má na začiatku 8 riadkov a 5 stĺpcov. Rez `X[2:, :3]` berie riadky od indexu 2 do konca (8 − 2 = 6 riadkov) a prvé tri stĺpce (indexy 0, 1, 2). Riadok `y = X[:, 4]` pole `X` nemení – iba z neho skopíruje posledný stĺpec."
+  },
+  {
+    "id": "t1-q204",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Domáca úloha z 1. týždňa: dve tabuľky sa spoja a rozdelia na trénovaciu a testovaciu časť. Koľko riadkov a stĺpcov má `X_train`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\n\ncolumns = ['number', 'squares', 'cubes']\nA_df = pd.DataFrame(np.array([[1, 1, 1], [2, 4, 8], [3, 9, 27], [4, 16, 64]]), columns=columns)\nB_df = pd.DataFrame(np.array([[5, 25, 125], [6, 36, 216], [7, 49, 343]]), columns=columns)\n\ndf = pd.concat([A_df, B_df])\ncubes = df['cubes']\nX_train, X_test, y_train, y_test = train_test_split(df, cubes, test_size=0.25, random_state=0)\nprint(X_train.shape)",
+    "answers": [
+      "5, 3",
+      "(5, 3)",
+      "5 3",
+      "5 x 3",
+      "5x3",
+      "5 × 3",
+      "5; 3",
+      "5 a 3"
+    ],
+    "explanation": "`pd.concat` položí tabuľky pod seba: 4 + 3 = 7 riadkov, stĺpce ostávajú 3. `test_size=0.25` zo 7 riadkov je 1,75 – počet testovacích vzoriek sa zaokrúhľuje **nahor** na 2, na trénovanie ostane 5. Do `train_test_split` ide celé `df`, takže `X_train` má stále všetky 3 stĺpce (aj `cubes`)."
+  },
+  {
+    "id": "t1-q205",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Výber vzoriek jednej triedy boolovskou maskou (ako pri kreslení tried datasetu Iris). Čo vypíše tento kód?",
+    "code": "import numpy as np\n\nX = np.array([[1, 10], [2, 20], [3, 30], [4, 40], [5, 50]])\ny = np.array([0, 1, 0, 1, 2])\nys = X[:, 1][y == 1]\nprint(ys)",
+    "answers": [
+      "[20 40]",
+      "20 40",
+      "[20, 40]",
+      "20, 40"
+    ],
+    "explanation": "`X[:, 1]` je druhý stĺpec `[10 20 30 40 50]`. Maska `y == 1` je `True` na indexoch 1 a 3, takže z neho vyberie hodnoty 20 a 40. `X[:, 0]` by dalo prvý stĺpec, teda `[2 4]`."
+  },
+  {
+    "id": "t1-q206",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Lineárna regresia z prednášky: model sa naučí cenu pizze podľa jej priemeru a predpovie cenu 12-palcovej pizze. Doplň medzery.",
+    "code": "X = [[6], [8], [10], [14], [18]]\ny = [[7], [9], [13], [17.5], [18]]\n\nmodel = {{1}}()\nmodel.{{2}}(X, y)\ncena = model.{{3}}(np.array([12]).reshape(-1, 1))\nprint('A 12\" pizza should cost: $%.2f' % cena[0][0])",
+    "choices": [
+      "fit",
+      "predict",
+      "transform",
+      "fit_transform",
+      "fit_predict",
+      "score"
+    ],
+    "gaps": [
+      {"options": ["LinearRegression", "LogisticRegression", "SVC", "KMeans", "DecisionTreeClassifier", "StandardScaler"], "answer": "LinearRegression"},
+      {"answer": "fit"},
+      {"answer": "predict"}
+    ],
+    "explanation": "**[1]** Cena je spojité číslo, takže ide o regresiu: `LinearRegression`. `LogisticRegression`, `SVC` a `DecisionTreeClassifier` sú klasifikátory, `KMeans` je klastrovanie a `StandardScaler` len škáluje dáta. **[2]** Model sa učí metódou `fit(X, y)`. **[3]** Cenu novej pizze vráti `predict`; vstup musí byť dvojrozmerný, preto `reshape(-1, 1)`. `score` by vrátilo R², nie cenu."
+  },
+  {
+    "id": "t1-q207",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Čo vypíše tento kód?",
+    "code": "import numpy as np\nfrom sklearn import metrics\n\ny_test = np.array([0, 1, 1, 0, 1, 2, 2, 0, 1, 2])\ny_pred = np.array([0, 1, 0, 0, 1, 2, 1, 0, 1, 1])\nprint(metrics.accuracy_score(y_test, y_pred))",
+    "answers": [
+      "0.7",
+      "0,7",
+      ".7",
+      "70 %",
+      "7/10"
+    ],
+    "explanation": "Accuracy (presnosť) je podiel správnych predikcií. Predikcia sa líši na indexoch 2, 6 a 9, správnych je teda 7 z 10 → 0.7. To isté by vypísalo `(y_test == y_pred).mean()`."
+  },
+  {
+    "id": "t1-q208",
+    "topicId": "t1-zaklady",
+    "week": 1,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Matplotlib test z 1. cvičenia: načítaj dataset ručne písaných číslic a zobraz prvých 10 obrázkov v mriežke 2 × 5. Doplň medzery.",
+    "code": "digits = datasets.{{1}}()\nX = digits.data\ny = digits.target\n\nfig, axes = plt.{{2}}(2, 5, figsize=(8, 3.5))\nfor ax, image, label in zip(axes.ravel(), digits.images, y):\n    ax.{{3}}(image, cmap=plt.cm.gray_r)\n    ax.set_title(label)",
+    "gaps": [
+      {"options": ["load_digits", "load_iris", "load_wine", "fetch_digits", "make_classification", "load_boston"], "answer": "load_digits"},
+      {"options": ["subplots", "subplot", "figure", "plot", "imshow", "show"], "answer": "subplots"},
+      {"options": ["imshow", "plot", "scatter", "show", "bar", "hist"], "answer": "imshow"}
+    ],
+    "explanation": "**[1]** Číslice načíta `datasets.load_digits()`; `load_iris` a `load_wine` sú tabuľkové dáta bez obrázkov (`images`). **[2]** `plt.subplots(2, 5)` vráti obrázok a pole 2 × 5 osí, preto `fig, axes`; `plt.subplot` vráti jednu os a `plt.figure` len obrázok. **[3]** Maticu pixelov ako obrázok vykreslí `imshow`; `plot` kreslí čiary a `scatter` body."
   }
 ]

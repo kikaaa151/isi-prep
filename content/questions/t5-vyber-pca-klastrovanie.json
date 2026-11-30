@@ -58,37 +58,6 @@
     "explanation": "Výber príznakov stĺpce iba vyberá – `age` ostane vekom. PCA zostrojí nové osi (hlavné komponenty), každá je váženým súčtom všetkých pôvodných príznakov, takže pôvodný význam sa stráca. PCA je učenie bez učiteľa (žiadne `y`); naopak väčšina metód výberu príznakov (`SelectKBest`, `RFECV`, `SelectFromModel`) cieľ potrebuje."
   },
   {
-    "id": "t5-q03",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "theory",
-    "source": "lecture",
-    "text": "Ktoré spôsoby riešenia pretrénovania uvádza prednáška v časti o redukcii dimenzionality?",
-    "options": [
-      {
-        "text": "Získať viac dát.",
-        "correct": true
-      },
-      {
-        "text": "Zvoliť jednoduchší model.",
-        "correct": true
-      },
-      {
-        "text": "Redukovať dimenzionalitu dát.",
-        "correct": true
-      },
-      {
-        "text": "Pridať ďalšie príznaky, aby mal model viac informácií.",
-        "correct": false
-      },
-      {
-        "text": "Trénovať model dlhšie na tých istých dátach.",
-        "correct": false
-      }
-    ],
-    "explanation": "Prednáška 4: pretrénovanie – ako vyriešiť? Získať viac dát, zvoliť jednoduchší model, redukovať dimenzionalitu dát. Pridávanie príznakov model naopak skomplikuje a dlhšie trénovanie na tých istých dátach ho ešte tesnejšie naviaže na trénovaciu množinu."
-  },
-  {
     "id": "t5-q04",
     "topicId": "t5-vyber-pca-klastrovanie",
     "week": 6,
@@ -183,7 +152,7 @@
     "week": 6,
     "type": "theory",
     "source": "moodle",
-    "text": "Pri ktorých postupoch zo 6. týždňa záleží na mierke príznakov (treba ich škálovať)?",
+    "text": "Pri ktorých postupoch záleží na mierke príznakov, takže ich treba pred použitím škálovať?",
     "options": [
       {
         "text": "`VarianceThreshold` – rozptyl závisí od jednotiek príznaku.",
@@ -280,7 +249,7 @@
     "week": 6,
     "type": "theory",
     "source": "lecture",
-    "text": "Ktoré tvrdenia o druhoch klastrovania sú podľa prednášky pravdivé?",
+    "text": "Ktoré tvrdenia o druhoch klastrovania sú pravdivé?",
     "options": [
       {
         "text": "K-means je klastrovanie založené na prototypoch.",
@@ -454,7 +423,7 @@
     "week": 6,
     "type": "theory",
     "source": "moodle",
-    "text": "Čo platí o siluete (`silhouette_score`), ktorou sa v notebooku overuje počet klastrov?",
+    "text": "Čo platí o siluete (`silhouette_score`), ktorou sa hodnotí kvalita klastrovania?",
     "options": [
       {
         "text": "Nadobúda hodnoty od −1 do 1.",
@@ -516,7 +485,7 @@
     "week": 6,
     "type": "theory",
     "source": "lecture",
-    "text": "Ktoré nevýhody DBSCAN uvádza prednáška?",
+    "text": "Ktoré nevýhody má DBSCAN?",
     "options": [
       {
         "text": "Trpí kliatbou dimenzionality, ako všetky algoritmy využívajúce euklidovskú vzdialenosť.",
@@ -636,6 +605,7 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Metóda lakťa: doplň vytvorenie K-means s `i` klastrami (premenná `km`). Napíš celý riadok.",
     "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    ____\n    km.fit(data)\n    distortions.append(km.inertia_)",
     "answers": [
@@ -650,6 +620,7 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Metóda lakťa: doplň riadok, ktorý K-means natrénuje na dátach. Napíš celý riadok.",
     "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    km = KMeans(n_clusters=i)\n    ____\n    distortions.append(km.inertia_)",
     "answers": [
@@ -663,6 +634,7 @@
     "week": 6,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Spusti K-means klastrovanie bez redukcie dimenzií s počtom klastrov 4 – doplň vytvorenie modelu (premenná `km`). Napíš celý riadok.",
     "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    km = KMeans(n_clusters=i)\n    km.fit(data)\n    distortions.append(km.inertia_)\n\n____\ny_km = km.fit_predict(data)",
     "answers": [
@@ -778,5 +750,172 @@
       }
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (krúžkovanie). Pri klastrovaní nepoznáme skutočné triedy, preto sa kvalita meria skreslením (`inertia_`) a počet klastrov sa odhaduje podľa „lakťa“ krivky. Je to len odhad – lakeť nemusí byť zreteľný; na počet ani veľkosť klastrov metóda nič nepredpisuje."
+  },
+  {
+    "id": "t5-q101",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Metóda lakťa: K-means sa spustí pre 1 až 10 klastrov a ukladá sa skreslenie (distortion). Potom sa dáta zoskupia do **4 klastrov** a každá vzorka dostane číslo svojho klastra. Doplň medzery.",
+    "code": "data = pd.read_csv('market_research.csv')\n\ndistortions = []\nfor i in range(1, 11):\n    km = KMeans({{1}})\n    km.fit(data)\n    distortions.append(km.{{2}})\n\nkm = KMeans({{3}})\ny_km = km.{{4}}(data)",
+    "gaps": [
+      {"options": ["n_clusters=i", "n_clusters=4", "n_clusters=10", "k=i", "n_init=i", "max_iter=i", "n_components=i"], "answer": "n_clusters=i"},
+      {"options": ["inertia_", "inertia", "distortion_", "labels_", "cluster_centers_", "score_", "n_clusters"], "answer": "inertia_"},
+      {"options": ["n_clusters=4", "n_clusters=i", "k=4", "n_init=4", "max_iter=4", "n_components=4"], "answer": "n_clusters=4"},
+      {"options": ["fit_predict", "fit", "predict", "fit_transform", "transform", "labels_"], "answer": "fit_predict"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** Počet klastrov je parameter `n_clusters` a v cykle sa mení podľa `i` od 1 do 10 – pevná hodnota by dala desaťkrát to isté. **[2]** Skreslenie (súčet štvorcov vzdialeností vzoriek od ich centroidu) je po `fit` v atribúte `inertia_` – s podčiarkovníkom na konci. **[3]** Po skončení cyklu má `i` hodnotu 10, takže `n_clusters=i` by dalo 10 klastrov; treba `n_clusters=4`. **[4]** Nový model ešte nie je naučený: `fit_predict` ho naučí a vráti číslo klastra každej vzorky. `predict` bez `fit` zlyhá, `fit` vráti model a `fit_transform` vzdialenosti od centroidov."
+  },
+  {
+    "id": "t5-q201",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Filter podľa rozptylu. Koľko vzoriek (riadkov) a príznakov (stĺpcov) má `new_selection`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "data = pd.DataFrame({\n    \"salary\":   [1.2, 3.4, 2.2, 4.1, 0.5, 2.9],\n    \"ratio\":    [0.1, 0.9, 0.1, 0.9, 0.1, 0.9],\n    \"spam\":     [1.00, 1.02, 0.98, 1.01, 0.99, 1.00],\n    \"const\":    [5, 5, 5, 5, 5, 5],\n    \"children\": [0, 2, 1, 3, 0, 1],\n})\nselector = VarianceThreshold(threshold=0.05)\nnew_selection = selector.fit_transform(data)\nprint(new_selection.shape)",
+    "answers": [
+      "6, 3",
+      "(6, 3)",
+      "6 3",
+      "6 x 3",
+      "6x3",
+      "6 × 3",
+      "6; 3",
+      "6 a 3"
+    ],
+    "explanation": "`VarianceThreshold` ponechá len príznaky s rozptylom **väčším** než prah 0.05 a riadky nemení. `const` má rozptyl 0 a `spam` (hodnoty tesne okolo 1) asi 0,0002 – oba vypadnú. `salary`, `ratio` (rozptyl 0,16) a `children` ostanú: 6 riadkov, 3 stĺpce."
+  },
+  {
+    "id": "t5-q202",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Dataset srdcových chorôb z cvičenia má tvar (303, 13). Koľko vzoriek (riadkov) a príznakov (stĺpcov) má `X_reduced`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "X = np.load('X_data.npy')       # tvar (303, 13)\ny = np.load('y_data.npy')\n\nX_best = SelectKBest(f_classif, k=5).fit_transform(X, y)\nX_reduced = PCA(n_components=3).fit_transform(X_best)\nprint(X_reduced.shape)",
+    "answers": [
+      "303, 3",
+      "(303, 3)",
+      "303 3",
+      "303 x 3",
+      "303x3",
+      "303 × 3",
+      "303; 3",
+      "303 a 3"
+    ],
+    "explanation": "`SelectKBest(k=5)` vyberie 5 z 13 pôvodných príznakov → (303, 5). `PCA(n_components=3)` z nich vytvorí 3 nové príznaky (hlavné komponenty) → (303, 3). Ani výber príznakov, ani PCA nemenia počet vzoriek."
+  },
+  {
+    "id": "t5-q203",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Po K-means sa na cvičení vypisuje veľkosť klastrov. Čo vypíše tento kód?",
+    "code": "import numpy as np\n\ny_km = np.array([2, 0, 0, 1, 2, 0, 0, 2, 0])     # výsledok km.fit_predict(data)\nprint(np.bincount(y_km))",
+    "answers": [
+      "[5 1 3]",
+      "5 1 3",
+      "[5, 1, 3]",
+      "5, 1, 3",
+      "513"
+    ],
+    "explanation": "`np.bincount` spočíta, koľkokrát sa vyskytuje každé číslo 0, 1, 2, …: klaster 0 má 5 vzoriek, klaster 1 jednu a klaster 2 tri. Výsledok je teda počet vzoriek v každom klastri v poradí čísel klastrov."
+  },
+  {
+    "id": "t5-q204",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Koľko hlavných komponentov treba na zachovanie aspoň 80 % rozptylu? Čo vypíše tento kód? Napíš číslo.",
+    "code": "import numpy as np\n\nratio = np.array([0.42, 0.21, 0.13, 0.09, 0.08, 0.07])    # pca.explained_variance_ratio_\ncumulative = np.cumsum(ratio)\nprint(np.argmax(cumulative >= 0.8) + 1)",
+    "answers": [
+      "4"
+    ],
+    "explanation": "`np.cumsum` sčítava postupne: 0.42, 0.63, 0.76, 0.85, … Podmienka `>= 0.8` je prvýkrát splnená na indexe 3 – `np.argmax` vráti index prvého `True`. Indexy sa počítajú od nuly, preto `+ 1`: treba 4 komponenty."
+  },
+  {
+    "id": "t5-q205",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Zoradenie príznakov podľa skóre ako pri `SelectKBest`. Čo vypíše tento kód?",
+    "code": "import numpy as np\n\nscores = np.array([3.0, 9.5, 1.2, 7.1])     # kbest.scores_\norder = np.argsort(scores)[::-1]\nprint(order)",
+    "answers": [
+      "[1 3 0 2]",
+      "1 3 0 2",
+      "[1, 3, 0, 2]",
+      "1, 3, 0, 2",
+      "1302"
+    ],
+    "explanation": "`np.argsort` vráti **indexy** prvkov od najmenšieho po najväčší: `[2 0 3 1]`. Rez `[::-1]` poradie obráti, takže prvý je index príznaku s najvyšším skóre: `[1 3 0 2]` (9.5, 7.1, 3.0, 1.2)."
+  },
+  {
+    "id": "t5-q206",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "PCA a K-means zo 6. cvičenia: dáta sa zredukujú na 3 hlavné komponenty, vypíše sa podiel rozptylu, ktorý komponenty zachovali, a po klastrovaní počet vzoriek v každom klastri. Doplň medzery.",
+    "code": "data = pd.read_csv('market_research.csv')\n\npca = {{1}}(n_components=3)\npca.fit(data)\ndata_reduced = pd.DataFrame(pca.{{2}}(data), columns=[\"col1\", \"col2\", \"col3\"])\nprint('Explained variance ratio:', pca.{{3}}.round(3))\n\nkm = KMeans(n_clusters=3, random_state=5)\ny_km = km.fit_predict(data_reduced)\nprint(np.{{4}}(y_km))",
+    "gaps": [
+      {"options": ["PCA", "KMeans", "SelectKBest", "VarianceThreshold", "StandardScaler", "DBSCAN"], "answer": "PCA"},
+      {"options": ["transform", "fit", "predict", "fit_predict", "inverse_transform", "score"], "answer": "transform"},
+      {"options": ["explained_variance_ratio_", "explained_variance_", "components_", "singular_values_", "n_components_", "mean_"], "answer": "explained_variance_ratio_"},
+      {"options": ["bincount", "unique", "sum", "argsort", "cumsum", "count_nonzero"], "answer": "bincount"}
+    ],
+    "explanation": "**[1]** Parameter `n_components` má `PCA`; `KMeans` má `n_clusters`. **[2]** PCA je už naučená (`pca.fit`), dáta do priestoru komponentov prevedie `transform`. **[3]** **Podiel** rozptylu jednotlivých komponentov je `explained_variance_ratio_`; `explained_variance_` sú absolútne rozptyly a `components_` smery komponentov. **[4]** Počet vzoriek s každým číslom klastra vráti `np.bincount`; `np.unique` by vypísalo len čísla klastrov."
+  },
+  {
+    "id": "t5-q207",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Filtračné metódy výberu príznakov zo 6. cvičenia: najprv sa odstránia príznaky s nízkym rozptylom, potom sa vyberie 5 príznakov s najvyšším skóre F-testu a vypíšu sa ich názvy. Doplň medzery.",
+    "code": "data = pd.read_csv('employees_research.csv').drop(columns=['ID'])\nselector = {{1}}(threshold=0.05)\nnew_selection = selector.{{2}}(data)\nprint(new_selection.shape)\n\nkbest = {{3}}(f_classif, k=5).fit(X, y)\nX_selected = kbest.transform(X)\nprint('Selected features:', feature_names[kbest.{{4}}()].tolist())",
+    "choices": [
+      "VarianceThreshold",
+      "SelectKBest",
+      "SelectFromModel",
+      "RFECV",
+      "PCA",
+      "StandardScaler"
+    ],
+    "gaps": [
+      {"answer": "VarianceThreshold"},
+      {"options": ["fit_transform", "fit", "transform", "fit_predict", "predict", "get_support"], "answer": "fit_transform"},
+      {"answer": "SelectKBest"},
+      {"options": ["get_support", "get_params", "get_feature_names_out", "transform", "fit", "scores_"], "answer": "get_support"}
+    ],
+    "explanation": "**[1]** Prah rozptylu (`threshold`) má `VarianceThreshold` – filter bez modelu a bez cieľa `y`. **[2]** Selektor ešte nie je naučený a chceme rovno vybrané dáta: `fit_transform`. **[3]** Skórovaciu funkciu a počet `k` má `SelectKBest`; `SelectFromModel` a `RFECV` potrebujú model. **[4]** `get_support()` vráti boolovskú masku vybraných príznakov, ktorou sa indexuje pole názvov."
+  },
+  {
+    "id": "t5-q208",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Embedded metóda zo 6. cvičenia: náhodný les sa natrénuje, príznaky sa zoradia podľa dôležitosti a ponechajú sa tie, ktorých dôležitosť je nad priemerom. Les je už natrénovaný (`prefit=True`). Doplň medzery.",
+    "code": "rf = RandomForestClassifier(n_estimators=200, random_state=5)\nrf.fit(X, y)\norder = np.argsort(rf.{{1}})[::-1]\nfor i in order:\n    print('%-10s %.3f' % (feature_names[i], rf.feature_importances_[i]))\n\nselector = {{2}}(rf, threshold='mean', prefit=True)\nX_selected = selector.{{3}}(X)\nprint(X_selected.shape)",
+    "gaps": [
+      {"options": ["feature_importances_", "coef_", "scores_", "ranking_", "support_", "n_features_in_"], "answer": "feature_importances_"},
+      {"options": ["SelectFromModel", "SelectKBest", "RFECV", "VarianceThreshold", "PCA", "GridSearchCV"], "answer": "SelectFromModel"},
+      {"options": ["transform", "fit", "predict", "fit_predict", "get_support", "score"], "answer": "transform"}
+    ],
+    "explanation": "**[1]** Dôležitosti príznakov má natrénovaný les v `feature_importances_` – vznikajú ako vedľajší produkt trénovania. `coef_` majú lineárne modely a `scores_` má `SelectKBest`. **[2]** Výber podľa dôležitostí modelu robí `SelectFromModel`; `threshold='mean'` ponechá príznaky nad priemernou dôležitosťou. **[3]** Model je už natrénovaný (`prefit=True`), takže stačí `transform`."
   }
 ]

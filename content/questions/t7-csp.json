@@ -36,7 +36,7 @@
     "week": 9,
     "type": "theory",
     "source": "moodle",
-    "text": "Sudoku z cvičenia chápané ako CSP. Ktoré tvrdenia platia?",
+    "text": "Sudoku ako problém s ohraničeniami (CSP). Ktoré tvrdenia platia?",
     "options": [
       {
         "text": "Každá bunka môže nadobudnúť hodnotu 1 až 9.",
@@ -47,7 +47,7 @@
         "correct": true
       },
       {
-        "text": "Hodnota `0` patrí do domény každej bunky.",
+        "text": "Hodnota 0, ktorou sa v mriežke značí prázdna bunka, patrí do domény každej bunky.",
         "correct": false
       },
       {
@@ -152,7 +152,7 @@
     "week": 9,
     "type": "theory",
     "source": "generated",
-    "text": "Čím sa backtracking líši od hrubej sily (`solve_bruteforce_dfs`)?",
+    "text": "Čím sa backtracking líši od hrubej sily, ktorá dosku najprv celú vyplní a až potom skontroluje?",
     "options": [
       {
         "text": "Prehľadáva stavy do šírky namiesto do hĺbky.",
@@ -558,37 +558,6 @@
     "explanation": "Min-conflicts je lokálne vyhľadávanie pre identifikačné CSP: drží jediné úplné priradenie a opravuje ho. Nie je úplný (planina, lokálne minimum), ale v praxi je mimoriadne rýchly – milión dám vyrieši priemerne asi za 50 krokov. Cestu nehľadá a strom ani navštívené stavy si nepamätá."
   },
   {
-    "id": "t7-q34",
-    "topicId": "t7-csp",
-    "week": 9,
-    "type": "theory",
-    "source": "generated",
-    "text": "Ktoré algoritmy sa s výhodou používajú na identifikačné problémy s ohraničeniami (Sudoku, N dám, rozvrh)?",
-    "options": [
-      {
-        "text": "Uniform Cost Search (UCS).",
-        "correct": false
-      },
-      {
-        "text": "Simulované žíhanie.",
-        "correct": true
-      },
-      {
-        "text": "A* vyhľadávanie.",
-        "correct": false
-      },
-      {
-        "text": "Min-conflicts.",
-        "correct": true
-      },
-      {
-        "text": "Backtracking s forward checkingom.",
-        "correct": true
-      }
-    ],
-    "explanation": "Na identifikačné problémy sa hodí backtracking s filtrovaním a lokálne vyhľadávanie (min-conflicts, hill climbing, simulované žíhanie, genetický algoritmus). UCS a A* sú určené na hľadanie najlacnejšej cesty – v CSP na ceste nezáleží, takže ich prednosti sa nevyužijú."
-  },
-  {
     "id": "t7-q36",
     "topicId": "t7-csp",
     "week": 9,
@@ -772,6 +741,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 6). Ktoré políčko vyplní ako prvé backtracking bez heuristiky (`find_empty`)?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  .  .    2  6  .    7  .  1\nr2    6  8  .    .  7  .    .  9  .\nr3    1  9  .    .  .  4    5  .  .\n\nr4    8  2  .    1  .  Y    .  4  .\nr5    .  .  4    6  .  2    9  .  .\nr6    .  5  .    .  .  3    .  2  8\n\nr7    .  .  9    3  .  .    .  7  4\nr8    .  4  .    .  5  .    .  3  6\nr9    7  .  3    .  1  8    .  .  .",
     "options": [
@@ -789,6 +759,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "To isté Sudoku. Ktoré políčko vyberie ako prvé backtracking s heuristikou MRV (`select_unassigned_mrv`)?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  .  .    2  6  .    7  .  1\nr2    6  8  .    .  7  .    .  9  .\nr3    1  9  .    .  .  4    5  .  .\n\nr4    8  2  .    1  .  Y    .  4  .\nr5    .  .  4    6  .  2    9  .  .\nr6    .  5  .    .  .  3    .  2  8\n\nr7    .  .  9    3  .  .    .  7  4\nr8    .  4  .    .  5  .    .  3  6\nr9    7  .  3    .  1  8    .  .  .",
     "options": [
@@ -806,6 +777,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "To isté Sudoku. Ktoré hodnoty patria do domény políčka `Y` (riadok 4, stĺpec 6), teda čo vráti `get_domain`?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  .  .    2  6  .    7  .  1\nr2    6  8  .    .  7  .    .  9  .\nr3    1  9  .    .  .  4    5  .  .\n\nr4    8  2  .    1  .  Y    .  4  .\nr5    .  .  4    6  .  2    9  .  .\nr6    .  5  .    .  .  3    .  2  8\n\nr7    .  .  9    3  .  .    .  7  4\nr8    .  4  .    .  5  .    .  3  6\nr9    7  .  3    .  1  8    .  .  .",
     "options": [
@@ -824,6 +796,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "To isté Sudoku. Algoritmus skúša do políčka `Y` (riadok 4, stĺpec 6) postupne hodnoty z jeho domény {5, 7, 9}. Ktoré tvrdenia sú pravdivé?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  .  .    2  6  .    7  .  1\nr2    6  8  .    .  7  .    .  9  .\nr3    1  9  .    .  .  4    5  .  .\n\nr4    8  2  .    1  .  Y    .  4  .\nr5    .  .  4    6  .  2    9  .  .\nr6    .  5  .    .  .  3    .  2  8\n\nr7    .  .  9    3  .  .    .  7  4\nr8    .  4  .    .  5  .    .  3  6\nr9    7  .  3    .  1  8    .  .  .",
     "options": [
@@ -841,6 +814,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Kód je (zjednodušene) z riešiča Sudoku z cvičenia. Čo implementuje?",
     "code": "def solve(self):\n    cell = self.board.find_empty()\n    if cell is None:\n        return True\n    r, c = cell\n    for val in self.board.get_domain(r, c):\n        self.board.grid[r][c] = val\n        if self.solve():\n            return True\n        self.board.grid[r][c] = 0\n    return False",
     "options": [
@@ -861,6 +835,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Kód je (zjednodušene) z riešiča Sudoku z cvičenia. Čo implementuje?",
     "code": "def solve(self):\n    cell = self.board.find_empty()\n    if cell is None:\n        return True\n    r, c = cell\n    for val in self.board.get_domain(r, c):\n        self.board.grid[r][c] = val\n        ok = all(self.board.get_domain(rr, cc)\n                 for rr in range(9) for cc in range(9)\n                 if self.board.grid[rr][cc] == 0)\n        if ok and self.solve():\n            return True\n        self.board.grid[r][c] = 0\n    return False",
     "options": [
@@ -881,6 +856,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Kód je (zjednodušene) z riešiča Sudoku z cvičenia. Čo implementuje?",
     "code": "def select(self):\n    best_cell = None\n    best_domain = None\n    for r in range(9):\n        for c in range(9):\n            if self.board.grid[r][c] == 0:\n                domain = self.board.get_domain(r, c)\n                if best_cell is None or len(domain) < len(best_domain):\n                    best_cell = (r, c)\n                    best_domain = domain\n    return best_cell, best_domain",
     "options": [
@@ -901,6 +877,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "algoritmus",
     "text": "Kód je (zjednodušene) z riešiča Sudoku z cvičenia. Čo implementuje?",
     "code": "def solve(self, r, c):\n    if r == 9:\n        return self._check_full_board()\n    next_r = r + 1 if c == 8 else r\n    next_c = 0 if c == 8 else c + 1\n    if self.board.grid[r][c] != 0:\n        return self.solve(next_r, next_c)\n    for val in range(1, 10):\n        self.board.grid[r][c] = val\n        if self.solve(next_r, next_c):\n            return True\n    self.board.grid[r][c] = 0\n    return False",
     "options": [
@@ -921,6 +898,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 6). Backtracking bez heuristiky (`find_empty` + `get_domain`) začne políčkom r1 s1. Ktorú hodnotu doň vloží ako prvú? Napíš číslo.",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  .  .    2  6  .    7  .  1\nr2    6  8  .    .  7  .    .  9  .\nr3    1  9  .    .  .  4    5  .  .\n\nr4    8  2  .    1  .  Y    .  4  .\nr5    .  .  4    6  .  2    9  .  .\nr6    .  5  .    .  .  3    .  2  8\n\nr7    .  .  9    3  .  .    .  7  4\nr8    .  4  .    .  5  .    .  3  6\nr9    7  .  3    .  1  8    .  .  .",
     "answers": [
@@ -934,6 +912,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 6). Backtracking s MRV už vložil do políčka r1 s2 hodnotu 3. Ktoré políčko vyberie MRV ako ďalšie?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  .  .    2  6  .    7  .  1\nr2    6  8  .    .  7  .    .  9  .\nr3    1  9  .    .  .  4    5  .  .\n\nr4    8  2  .    1  .  Y    .  4  .\nr5    .  .  4    6  .  2    9  .  .\nr6    .  5  .    .  .  3    .  2  8\n\nr7    .  .  9    3  .  .    .  7  4\nr8    .  4  .    .  5  .    .  3  6\nr9    7  .  3    .  1  8    .  .  .",
     "options": [
@@ -951,6 +930,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 3). Backtracking bez heuristiky (`find_empty`) práve vyplnil políčko r1 s1. Ktoré políčko vyplní ako ďalšie?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  2  .    6  .  8    .  .  .\nr2    5  8  .    .  .  9    7  .  .\nr3    .  .  .    .  4  .    .  .  .\n\nr4    3  7  Y    .  .  .    5  .  .\nr5    6  .  .    .  .  .    .  .  4\nr6    .  .  8    .  .  .    .  1  3\n\nr7    .  .  .    .  2  .    .  .  .\nr8    .  .  9    8  .  .    .  3  6\nr9    .  .  .    3  .  6    .  9  .",
     "options": [
@@ -968,6 +948,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 3). Ktoré políčko vyberie ako prvé backtracking s heuristikou MRV?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  2  .    6  .  8    .  .  .\nr2    5  8  .    .  .  9    7  .  .\nr3    .  .  .    .  4  .    .  .  .\n\nr4    3  7  Y    .  .  .    5  .  .\nr5    6  .  .    .  .  .    .  .  4\nr6    .  .  8    .  .  .    .  1  3\n\nr7    .  .  .    .  2  .    .  .  .\nr8    .  .  9    8  .  .    .  3  6\nr9    .  .  .    3  .  6    .  9  .",
     "options": [
@@ -985,6 +966,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 3). Ktoré hodnoty patria do domény políčka `Y`?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  2  .    6  .  8    .  .  .\nr2    5  8  .    .  .  9    7  .  .\nr3    .  .  .    .  4  .    .  .  .\n\nr4    3  7  Y    .  .  .    5  .  .\nr5    6  .  .    .  .  .    .  .  4\nr6    .  .  8    .  .  .    .  1  3\n\nr7    .  .  .    .  2  .    .  .  .\nr8    .  .  9    8  .  .    .  3  6\nr9    .  .  .    3  .  6    .  9  .",
     "options": [
@@ -1003,6 +985,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 4, stĺpec 3). Do `Y` vložíme hodnotu 4. Ktorým prázdnym políčkam tým z domény vypadne hodnota 4 (dopredná kontrola)?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    .  2  .    6  .  8    .  .  .\nr2    5  8  .    .  .  9    7  .  .\nr3    .  .  .    .  4  .    .  .  .\n\nr4    3  7  Y    .  .  .    5  .  .\nr5    6  .  .    .  .  .    .  .  4\nr6    .  .  8    .  .  .    .  1  3\n\nr7    .  .  .    .  2  .    .  .  .\nr8    .  .  9    8  .  .    .  3  6\nr9    .  .  .    3  .  6    .  9  .",
     "options": [
@@ -1021,6 +1004,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 2, stĺpec 3). Ktoré políčko vyplní ako prvé backtracking bez heuristiky (`find_empty`)?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    1  .  .    .  .  7    .  9  .\nr2    .  3  Y    .  2  .    .  .  8\nr3    .  .  9    6  .  .    5  .  .\n\nr4    .  .  5    3  .  .    9  .  .\nr5    .  1  .    .  8  .    .  .  2\nr6    6  .  .    .  .  4    .  .  .\n\nr7    3  .  .    .  .  .    .  1  .\nr8    .  4  1    .  .  .    .  .  7\nr9    .  .  7    .  .  .    3  .  .",
     "options": [
@@ -1038,6 +1022,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 2, stĺpec 3). Ktoré políčko vyberie ako prvé backtracking s heuristikou MRV?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    1  .  .    .  .  7    .  9  .\nr2    .  3  Y    .  2  .    .  .  8\nr3    .  .  9    6  .  .    5  .  .\n\nr4    .  .  5    3  .  .    9  .  .\nr5    .  1  .    .  8  .    .  .  2\nr6    6  .  .    .  .  4    .  .  .\n\nr7    3  .  .    .  .  .    .  1  .\nr8    .  4  1    .  .  .    .  .  7\nr9    .  .  7    .  .  .    3  .  .",
     "options": [
@@ -1055,6 +1040,7 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 2, stĺpec 3). Ktoré hodnoty patria do domény políčka `Y`?",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    1  .  .    .  .  7    .  9  .\nr2    .  3  Y    .  2  .    .  .  8\nr3    .  .  9    6  .  .    5  .  .\n\nr4    .  .  5    3  .  .    9  .  .\nr5    .  1  .    .  8  .    .  .  2\nr6    6  .  .    .  .  4    .  .  .\n\nr7    3  .  .    .  .  .    .  1  .\nr8    .  4  1    .  .  .    .  .  7\nr9    .  .  7    .  .  .    3  .  .",
     "options": [
@@ -1073,11 +1059,192 @@
     "week": 9,
     "type": "practical",
     "source": "zapocet",
+    "kind": "sudoku",
     "text": "Sudoku: `.` je prázdne políčko, `Y` je označené prázdne políčko (riadok 2, stĺpec 3). Backtracking bez heuristiky začne políčkom r1 s2. Ktorú hodnotu doň vloží ako prvú? Napíš číslo.",
     "code": "     s1 s2 s3   s4 s5 s6   s7 s8 s9\nr1    1  .  .    .  .  7    .  9  .\nr2    .  3  Y    .  2  .    .  .  8\nr3    .  .  9    6  .  .    5  .  .\n\nr4    .  .  5    3  .  .    9  .  .\nr5    .  1  .    .  8  .    .  .  2\nr6    6  .  .    .  .  4    .  .  .\n\nr7    3  .  .    .  .  .    .  1  .\nr8    .  4  1    .  .  .    .  .  7\nr9    .  .  7    .  .  .    3  .  .",
     "answers": [
       "2"
     ],
     "explanation": "Doména r1 s2 je {2, 5, 6, 8}: v riadku sú 1, 7, 9, v stĺpci 3, 1, 4 a v bloku 1, 3, 9. `get_domain` vracia hodnoty vzostupne, takže sa ako prvá skúša 2."
+  },
+  {
+    "id": "t7-q219",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 2, stĺpec 2) a `Y` (riadok 3, stĺpec 2) sú označené prázdne políčka. Aká je doména políčka `X`? Napíš jej hodnoty vzostupne, oddelené medzerou.",
+    "code": "     s1 s2   s3 s4\nr1    .  .    2  .\nr2    .  X    .  1\n\nr3    4  Y    .  .\nr4    .  1    4  .",
+    "answers": [
+      "2 3 4",
+      "2, 3, 4",
+      "{2, 3, 4}",
+      "[2, 3, 4]",
+      "234",
+      "2, 3 a 4"
+    ],
+    "explanation": "Doména sú hodnoty, ktoré ešte nie sú v riadku, stĺpci ani bloku políčka. V riadku 2 je 1, v stĺpci 2 je 1 a v ľavom hornom bloku nie je nič – vypadáva teda len 1 a doména `X` je {2, 3, 4}. Presne toto vracia `get_domain`."
+  },
+  {
+    "id": "t7-q220",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 2, stĺpec 2) a `Y` (riadok 3, stĺpec 2) sú označené prázdne políčka. Heuristika LCV (najmenej obmedzujúca hodnota) skúša ako prvú tú hodnotu, ktorá prázdnym susedom políčka – v jeho riadku, stĺpci a bloku – vyradí z domén najmenej možností. Ktorú hodnotu z domény políčka `X` skúsi LCV ako prvú? Napíš číslo.",
+    "code": "     s1 s2   s3 s4\nr1    .  .    2  .\nr2    .  X    .  1\n\nr3    4  Y    .  .\nr4    .  1    4  .",
+    "answers": [
+      "4"
+    ],
+    "explanation": "Doména `X` je {2, 3, 4}. Hodnotu 4 má v doméne len jeden prázdny sused (r1 s2), hodnotu 2 dvaja (r2 s1, r3 s2) a hodnotu 3 piati (r1 s1, r1 s2, r2 s1, r2 s3, r3 s2). Najmenej možností teda susedom vezme 4 – LCV ju skúsi prvú, potom 2 a nakoniec 3. Bez LCV by sa začalo najmenšou hodnotou 2. Pozor: `sort_values_lcv` z cvičenia počíta skóre opačne (susedov, do ktorých sa hodnota vložiť **nedá**), takže kód z cvičenia by tu začal hodnotou 3; otázka sa pýta na princíp LCV."
+  },
+  {
+    "id": "t7-q221",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 2, stĺpec 2) a `Y` (riadok 3, stĺpec 2) sú označené prázdne políčka. Do políčka `X` vložíme hodnotu 2. Aká bude potom doména políčka `Y`? Napíš jej hodnoty vzostupne, oddelené medzerou.",
+    "code": "     s1 s2   s3 s4\nr1    .  .    2  .\nr2    .  X    .  1\n\nr3    4  Y    .  .\nr4    .  1    4  .",
+    "answers": [
+      "3"
+    ],
+    "explanation": "Pred priradením je doména `Y` {2, 3}: v riadku 3 je 4 a v stĺpci 2 aj v bloku je 1. `X` a `Y` sú v tom istom stĺpci, takže po vložení 2 do `X` hodnota 2 z domény `Y` vypadne a ostane {3}. Keby sme do `X` vložili 4, doména `Y` by sa nezmenila – 4 v nej nebola."
+  },
+  {
+    "id": "t7-q222",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 2, stĺpec 2) a `Y` (riadok 3, stĺpec 2) sú označené prázdne políčka. Backtracking s forward checkingom skúša do políčka `X` hodnoty z jeho domény. Ktorú z nich forward checking hneď zamietne, lebo by inému prázdnemu políčku nezostala žiadna hodnota? Napíš číslo.",
+    "code": "     s1 s2   s3 s4\nr1    .  .    2  .\nr2    .  X    .  1\n\nr3    4  Y    .  .\nr4    .  1    4  .",
+    "answers": [
+      "3"
+    ],
+    "explanation": "Políčko r2 s3 má doménu len {3}: v jeho riadku je 1, v stĺpci 2 a 4. Je v tom istom riadku ako `X`, takže po vložení 3 do `X` by mu nezostala žiadna hodnota – forward checking to zistí hneď a hodnotu 3 vráti. Hodnoty 2 a 4 prázdnu doménu nespôsobia. Obyčajný backtracking by 3 prijal (neporušuje riadok, stĺpec ani blok) a na problém by prišiel až neskôr."
+  },
+  {
+    "id": "t7-q223",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 2, stĺpec 2) a `Y` (riadok 3, stĺpec 2) sú označené prázdne políčka. Ktoré políčko vyberie ako prvé backtracking s heuristikou MRV?",
+    "code": "     s1 s2   s3 s4\nr1    .  .    2  .\nr2    .  X    .  1\n\nr3    4  Y    .  .\nr4    .  1    4  .",
+    "options": [
+      { "text": "riadok 2, stĺpec 3", "correct": true },
+      { "text": "riadok 1, stĺpec 1", "correct": false },
+      { "text": "riadok 2, stĺpec 2 (políčko `X`)", "correct": false },
+      { "text": "riadok 3, stĺpec 2 (políčko `Y`)", "correct": false },
+      { "text": "riadok 4, stĺpec 4", "correct": false }
+    ],
+    "explanation": "MRV vyberá prázdne políčko s najmenšou doménou. Políčko r2 s3 má jedinú možnosť {3} (v riadku je 1, v stĺpci 2 a 4), všetky ostatné prázdne políčka majú aspoň dve. Políčko r1 s1 by vybral backtracking bez heuristiky (`find_empty` – prvé prázdne po riadkoch). `X` má doménu {2, 3, 4} – najväčšiu na doske – a `Y` {2, 3}."
+  },
+  {
+    "id": "t7-q224",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 4, stĺpec 1) a `Y` (riadok 3, stĺpec 1) sú označené prázdne políčka. Heuristika LCV (najmenej obmedzujúca hodnota) skúša ako prvú tú hodnotu, ktorá prázdnym susedom políčka – v jeho riadku, stĺpci a bloku – vyradí z domén najmenej možností. V akom poradí skúsi LCV hodnoty z domény políčka `Y`? Napíš ich v tomto poradí, oddelené medzerou.",
+    "code": "     s1 s2   s3 s4\nr1    .  2    .  4\nr2    4  .    .  2\n\nr3    Y  .    4  .\nr4    X  .    .  1",
+    "answers": [
+      "2 1 3",
+      "2, 1, 3",
+      "213",
+      "2 → 1 → 3",
+      "2 -> 1 -> 3",
+      "2, 1 a 3"
+    ],
+    "explanation": "Doména `Y` je {1, 2, 3} (v riadku 3 aj v stĺpci 1 je 4). Hodnotu 2 má v doméne jeden prázdny sused (r4 s1), hodnotu 1 dvaja (r1 s1, r3 s2) a hodnotu 3 piati (r1 s1, r3 s2, r3 s4, r4 s1, r4 s2). LCV ide od hodnoty, ktorá susedom vezme najmenej: 2, 1, 3. Bez LCV by poradie bolo vzostupné 1, 2, 3; kód `sort_values_lcv` z cvičenia počíta skóre opačne a dal by poradie 3, 1, 2."
+  },
+  {
+    "id": "t7-q225",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "sudoku",
+    "text": "Sudoku 4 × 4: do každého riadka, stĺpca a bloku 2 × 2 patria čísla 1 až 4, každé práve raz. `.` je prázdne políčko, `X` (riadok 4, stĺpec 1) a `Y` (riadok 3, stĺpec 1) sú označené prázdne políčka. Do políčka `Y` vložíme hodnotu 1. Koľkým prázdnym políčkam sa tým zmenší doména? Napíš číslo.",
+    "code": "     s1 s2   s3 s4\nr1    .  2    .  4\nr2    4  .    .  2\n\nr3    Y  .    4  .\nr4    X  .    .  1",
+    "answers": [
+      "2"
+    ],
+    "explanation": "Hodnota 1 vypadne z domén prázdnych susedov `Y` (riadok 3, stĺpec 1, ľavý dolný blok), ktorí ju doteraz mali: r1 s1 (stĺpec, doména {1, 3} → {3}) a r3 s2 (riadok aj blok, {1, 3} → {3}). Ostatní prázdni susedia – `X`, r3 s4 a r4 s2 – hodnotu 1 v doméne nemali, lebo v riadku 4 a v stĺpci 4 už 1 je. Zmenšia sa teda dve domény."
+  },
+  {
+    "id": "t7-q226",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Pseudokód backtrackingu (spätného vyhľadávania) pre CSP. Vyber, čo patrí do každej medzery.",
+    "code": "BACKTRACK(priradenie, csp):\n1. ak je priradenie úplné: {{1}}\n2. var ← {{2}}\n3. pre každú hodnotu z domény premennej var:\n4.     ak je hodnota konzistentná s priradením:\n5.         pridaj {var = hodnota} do priradenia\n6.         výsledok ← BACKTRACK(priradenie, csp)\n7.         ak výsledok ≠ neúspech: {{3}}\n8.         {{4}}\n9. vráť neúspech",
+    "gaps": [
+      {"options": ["vráť priradenie", "vráť neúspech", "vyber ďalšiu premennú", "odstráň poslednú hodnotu", "začni odznova", "zmenši domény"], "answer": "vráť priradenie"},
+      {"options": ["nepriradená premenná (napr. podľa MRV)", "ľubovoľná už priradená premenná", "premenná s najväčšou doménou spomedzi priradených", "prvá hodnota z domény", "posledná priradená premenná", "všetky premenné naraz"], "answer": "nepriradená premenná (napr. podľa MRV)"},
+      {"options": ["vráť výsledok", "vráť neúspech", "skús ďalšiu hodnotu", "vyber ďalšiu premennú", "vyprázdni priradenie", "zmenši domény"], "answer": "vráť výsledok"},
+      {"options": ["odstráň {var = hodnota} z priradenia", "pridaj {var = hodnota} do priradenia", "vráť neúspech", "vráť priradenie", "vyber ďalšiu premennú", "vyprázdni celé priradenie"], "answer": "odstráň {var = hodnota} z priradenia"}
+    ],
+    "explanation": "**[1]** Keď majú hodnotu všetky premenné, priradenie je riešenie a vráti sa (v Sudoku: `find_empty` vráti `None` → `return True`). **[2]** Vyberá sa jedna **nepriradená** premenná – buď prvá voľná, alebo podľa MRV tá s najmenšou doménou. **[3]** Ak rekurzia našla riešenie, posiela sa hore bez zmeny. **[4]** Ak nie, hodnota sa z priradenia odstráni (v Sudoku `grid[r][c] = 0`) a skúša sa ďalšia – to je samotný krok späť. Až keď zlyhajú všetky hodnoty, vracia sa neúspech."
+  },
+  {
+    "id": "t7-q227",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Rekurzívny backtracking riešiča Sudoku z cvičenia s voliteľnými heuristikami MRV a LCV. Funkcia vracia `True`, keď je doska vyriešená, a `False`, keď sa v tejto vetve riešenie nenašlo. Doplň medzery.",
+    "code": "def _dfs(self, use_mrv, use_lcv):\n    if use_mrv:\n        cell, domain = self.{{1}}()\n    else:\n        cell = self.board.find_empty()\n    if cell is None:\n        return {{2}}\n    r, c = cell\n    if not use_mrv:\n        domain = self.board.get_domain(r, c)\n    if use_lcv:\n        domain = self.sort_values_lcv(r, c, domain)\n    for val in domain:\n        self.board.grid[r][c] = val\n        self.expanded += 1\n        if self.gui_callback:\n            self.gui_callback()\n        if self._dfs(use_mrv, use_lcv):\n            return True\n        self.board.grid[r][c] = {{3}}\n    return {{4}}",
+    "gaps": [
+      {"options": ["select_unassigned_mrv", "sort_values_lcv", "find_empty", "get_domain", "is_valid", "_dfs"], "answer": "select_unassigned_mrv"},
+      {"options": ["True", "False", "None", "cell", "domain", "0"], "answer": "True"},
+      {"options": ["0", "val", "None", "1", "-1", "domain"], "answer": "0"},
+      {"options": ["False", "True", "cell", "domain", "val", "self"], "answer": "False"}
+    ],
+    "explanation": "**[1]** S MRV vyberá bunku `select_unassigned_mrv` – vráti bunku s najmenšou doménou aj jej doménu. `sort_values_lcv` radí **hodnoty**, nie bunky. **[2]** Keď už nie je žiadna prázdna bunka (`cell is None`), doska je vyriešená: `return True`. **[3]** Ak hodnota neviedla k riešeniu, bunka sa vyprázdni – prázdna bunka je 0 – a skúša sa ďalšia hodnota. **[4]** Keď zlyhajú všetky hodnoty domény, vetva končí neúspechom: `return False` a o úroveň vyššie sa skúsi iná hodnota."
+  },
+  {
+    "id": "t7-q228",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Heuristika MRV (Minimum Remaining Values) z cvičenia: prejde všetky prázdne bunky a vráti tú s **najmenšou** doménou spolu s jej doménou; pri zhode ostáva prvá nájdená. Doplň medzery.",
+    "code": "def select_unassigned_mrv(self):\n    best_cell = None\n    best_domain = None\n    for r in range(9):\n        for c in range(9):\n            if self.board.grid[r][c] == {{1}}:\n                domain = self.board.{{2}}(r, c)\n                if best_cell is None or len(domain) {{3}} len(best_domain):\n                    best_cell = (r, c)\n                    best_domain = domain\n    return {{4}}",
+    "gaps": [
+      {"options": ["0", "1", "None", "9", "r", "c"], "answer": "0"},
+      {"options": ["get_domain", "is_valid", "find_empty", "grid", "sort_values_lcv", "select_unassigned_mrv"], "answer": "get_domain"},
+      {"options": ["<", ">", ">=", "==", "!=", "is"], "answer": "<"},
+      {"options": ["best_cell, best_domain", "best_cell", "best_domain", "(r, c), domain", "best_domain, best_cell", "None"], "answer": "best_cell, best_domain"}
+    ],
+    "explanation": "**[1]** Prázdna bunka má v mriežke hodnotu 0 – len tá je ešte premennou. **[2]** Legálne hodnoty bunky vracia `get_domain(r, c)`. **[3]** Hľadá sa **najmenšia** doména, preto `<`; so znakom `>` by vyberalo najväčšiu doménu. **[4]** `_dfs` čaká dvojicu `cell, domain = self.select_unassigned_mrv()`, vracia sa teda `best_cell, best_domain` (pri plnej doske `None, None`)."
+  },
+  {
+    "id": "t7-q229",
+    "topicId": "t7-csp",
+    "week": 9,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Kontrola ohraničení Sudoku z cvičenia: `is_valid` vráti `True`, ak sa hodnota `val` dá vložiť do bunky (`r`, `c`) – nesmie už byť v riadku, v stĺpci ani v bloku 3 × 3. Doplň medzery.",
+    "code": "def is_valid(self, r, c, val):\n    if val in self.grid[{{1}}]:\n        return False\n    for i in range(9):\n        if self.grid[i][{{2}}] == val:\n            return False\n    block_row = (r {{3}} 3) * 3\n    block_col = (c // 3) * 3\n    for i in range(block_row, block_row + 3):\n        for j in range(block_col, block_col + 3):\n            if self.grid[i][j] == val:\n                return {{4}}\n    return True",
+    "gaps": [
+      {"options": ["r", "c", "val", "i", "0", "block_row"], "answer": "r"},
+      {"options": ["c", "r", "val", "i", "0", "block_col"], "answer": "c"},
+      {"options": ["//", "%", "/", "*", "-", "+"], "answer": "//"},
+      {"options": ["False", "True", "val", "i", "r", "block_row"], "answer": "False"}
+    ],
+    "explanation": "**[1]** `self.grid[r]` je celý riadok bunky – ak v ňom hodnota už je, vložiť sa nedá. **[2]** Stĺpec sa prechádza po riadkoch `i` s pevným indexom stĺpca `c`. **[3]** Ľavý horný roh bloku: celočíselné delenie `r // 3` dá číslo bloku 0–2 a násobenie tromi jeho prvý riadok (0, 3 alebo 6). **[4]** Hodnota nájdená v bloku znamená porušené ohraničenie: `return False`."
   }
 ]

@@ -16,23 +16,6 @@
     "explanation": "Prednáška uvádza: oboznámiť sa s dátami znamená zistiť formát, chýbajúce hodnoty, či sú hodnoty diskrétne alebo spojité, a dáta si vizualizovať. Na cvičení to robili `head()`, `info()`, `describe()`, `isna().sum()` a grafy. Trénovanie na testovacích dátach sem nepatrí – testovacie dáta sa vo fáze trénovania nesmú použiť nijako."
   },
   {
-    "id": "t3-q03",
-    "topicId": "t3-predspracovanie",
-    "week": 4,
-    "type": "theory",
-    "source": "moodle",
-    "text": "Ktoré stĺpce datasetu Titanic ostali na cvičení po výbere atribútov ako vstup modelu?",
-    "options": [
-      { "text": "`pclass`", "correct": true },
-      { "text": "`age`", "correct": true },
-      { "text": "`sex`", "correct": true },
-      { "text": "`survived`", "correct": false },
-      { "text": "`name`", "correct": false },
-      { "text": "`embarked`", "correct": false }
-    ],
-    "explanation": "Ponechali sa iba `pclass`, `age` a `sex`. `survived` je cieľový atribút – uloží sa zvlášť do `titanic_y` a medzi vstupmi ostať nesmie. `name` je identifikátor a `embarked` sa odstránil spolu s ďalšími stĺpcami, ktoré sa zdali irelevantné alebo mali veľa chýbajúcich hodnôt (`row.names`, `home.dest`, `room`, `ticket`, `boat`)."
-  },
-  {
     "id": "t3-q04",
     "topicId": "t3-predspracovanie",
     "week": 4,
@@ -53,7 +36,7 @@
     "week": 4,
     "type": "theory",
     "source": "moodle",
-    "text": "V datasete Titanic chýba vek pri 680 z 1313 cestujúcich. Prečo sa na cvičení chýbajúci vek doplnil a riadky sa neodstránili?",
+    "text": "V datasete chýba vek pri 680 z 1313 cestujúcich. Prečo je lepšie chýbajúci vek doplniť (imputovať), než riadky s chýbajúcim vekom odstrániť?",
     "options": [
       { "text": "Odstránením riadkov s chýbajúcim vekom by sa stratila viac než polovica cestujúcich.", "correct": true },
       { "text": "Metóda `dropna` vie odstraňovať iba stĺpce, nie riadky.", "correct": false },
@@ -100,7 +83,7 @@
     "week": 4,
     "type": "theory",
     "source": "moodle",
-    "text": "V súbore s imputáciou veku v Titanicu je poznámka, že postup je zjednodušený. Aký postup je metodicky správny?",
+    "text": "Chýbajúce hodnoty atribútu chceme doplniť priemerom a dáta rozdeliť na trénovacie a testovacie. Ktorý postup je metodicky správny?",
     "options": [
       { "text": "Najprv rozdeliť dáta na trénovacie a testovacie, priemer vypočítať iba z trénovacích a doplniť ním obe množiny.", "correct": true },
       { "text": "Vypočítať priemer zo všetkých dát a až potom dáta rozdeliť.", "correct": false },
@@ -315,6 +298,7 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Doplň riadok, ktorý nahradí chýbajúce hodnoty veku priemerným vekom. Napíš celý riadok.",
     "code": "ages = titanic_reduced.iloc[:, 1]\nages = np.array(ages)\nmean_age = np.mean(ages[~np.isnan(ages)])\n____\ntitanic_reduced[\"age\"] = ages",
     "answers": [
@@ -328,6 +312,7 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Doplň vytvorenie imputera, ktorý doplní chýbajúce hodnoty mediánom stĺpca (premenná `imputer`). Napíš celý riadok.",
     "code": "iris_X = datasets.load_iris().data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n____\niris_X_prime = imputer.fit_transform(iris_X)",
     "answers": [
@@ -341,6 +326,7 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Doplň inicializáciu kódovača, ktorý zo stĺpca `pclass` (hodnoty 0–2) vytvorí tri stĺpce 0/1 (premenná `ohe`). Napíš celý riadok.",
     "code": "____\npclass_reshaped = np.array(titanic_reduced[\"pclass\"]).reshape(-1, 1)\none_hot_encoder = ohe.fit(pclass_reshaped)\nohe_coded = ohe.transform(pclass_reshaped).toarray()",
     "answers": [
@@ -462,6 +448,7 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Príprava konverzie pohlavia male/female na 0/1: doplň vytvorenie kódovača (premenná `enc`). Napíš celý riadok.",
     "code": "ages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\n____\nenc.fit(titanic_reduced[\"sex\"])\n\ntitanic_reduced[\"sex\"] = enc.transform(titanic_reduced[\"sex\"])",
     "answers": [
@@ -475,6 +462,7 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Príprava konverzie pohlavia male/female na 0/1: doplň riadok, ktorý kódovač naučí hodnoty stĺpca `sex`. Napíš celý riadok.",
     "code": "ages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\nenc = LabelEncoder()\n____\n\ntitanic_reduced[\"sex\"] = enc.transform(titanic_reduced[\"sex\"])",
     "answers": [
@@ -489,6 +477,7 @@
     "week": 4,
     "type": "practical",
     "source": "quizlet",
+    "practiceOnly": true,
     "text": "Vytvor imputer, ktorý doplní chýbajúce hodnoty priemerom stĺpca (premenná `imputer`). Napíš celý riadok.",
     "code": "iris = datasets.load_iris()\niris_X = iris.data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\n____\niris_X_prime = imputer.fit_transform(iris_X)",
     "answers": [
@@ -496,5 +485,276 @@
       "imputer = SimpleImputer(strategy='mean')"
     ],
     "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ (doplnenie kódu). Kartička uvádza `imputer = SimpleImputer()`; predvolená stratégia je `'mean'`, takže zápis so `strategy='mean'` je to isté."
+  },
+  {
+    "id": "t3-q101",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Chýbajúce hodnoty veku sa majú nahradiť priemerným vekom. Doplň, na ktoré miesta poľa `ages` sa priemer zapíše.",
+    "code": "ages = titanic_reduced.iloc[:, 1]\nages = np.array(ages)\nmean_age = np.mean(ages[~np.isnan(ages)])\nages[{{1}}] = mean_age\ntitanic_reduced[\"age\"] = ages",
+    "gaps": [
+      {"options": ["np.isnan(ages)", "~np.isnan(ages)", "ages == np.nan", "ages == None", "ages == 0", "np.isnull(ages)", "mean_age"], "answer": "np.isnan(ages)"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. `np.isnan(ages)` je maska `True` tam, kde vek chýba; priradenie cez masku zapíše priemer len na tieto miesta. `~np.isnan(ages)` je opačná maska (prepísala by známe veky). Porovnanie `ages == np.nan` nenájde nič, lebo `NaN` sa nerovná ničomu, ani sebe. Funkcia `np.isnull` v NumPy nie je (`isnull` majú pandas objekty)."
+  },
+  {
+    "id": "t3-q102",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Chýbajúce hodnoty sa majú doplniť **mediánom** stĺpca. Vyber parameter imputera a metódu, ktorá sa z dát naučí mediány a hneď vráti doplnené dáta.",
+    "code": "iris_X = datasets.load_iris().data\nmasking_array = np.random.binomial(1, .25, iris_X.shape).astype(bool)\niris_X[masking_array] = np.nan\n\nimputer = SimpleImputer({{1}})\niris_X_prime = imputer.{{2}}(iris_X)",
+    "gaps": [
+      {"options": ["strategy='median'", "strategy='mean'", "strategy=median", "method='median'", "fill_value='median'", "missing_values='median'"], "answer": "strategy='median'"},
+      {"options": ["fit_transform", "transform", "fit", "fit_predict", "predict", "impute"], "answer": "fit_transform"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** Spôsob doplnenia určuje parameter `strategy`; predvolená hodnota je `'mean'` (priemer) – preto karta s priemerom uvádza len `SimpleImputer()` – a medián je `'median'`. **[2]** Imputer ešte nie je naučený, takže samotné `transform` zlyhá (`NotFittedError`) a `fit` vráti imputer, nie dáta. `fit_transform` urobí oboje naraz. `predict` imputer nemá, nie je to model."
+  },
+  {
+    "id": "t3-q103",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Zo stĺpca `pclass` (hodnoty 0–2) majú vzniknúť tri stĺpce 0/1. Doplň vytvorenie kódovača a metódu, ktorá naučený kódovač použije na dáta.",
+    "code": "ohe = {{1}}\npclass_reshaped = np.array(titanic_reduced[\"pclass\"]).reshape(-1, 1)\none_hot_encoder = ohe.fit(pclass_reshaped)\nohe_coded = ohe.{{2}}(pclass_reshaped).toarray()",
+    "gaps": [
+      {"options": ["OneHotEncoder()", "OneHotEncoder", "LabelEncoder()", "OrdinalEncoder()", "StandardScaler()", "SimpleImputer()"], "answer": "OneHotEncoder()"},
+      {"options": ["transform", "fit", "predict", "fit_predict", "inverse_transform", "toarray"], "answer": "transform"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** Jeden stĺpec 0/1 na každú kategóriu vyrába `OneHotEncoder`; vytvára sa so zátvorkami a bez dát – tie dostane až `fit`. `LabelEncoder` a `OrdinalEncoder` kategórie iba očíslujú do jedného stĺpca. **[2]** Kódovač je už naučený (`ohe.fit`), takže dáta prevedie `transform`; výsledkom je riedka matica, preto nasleduje `.toarray()`. `fit` by vrátil kódovač, nie dáta."
+  },
+  {
+    "id": "t3-q104",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "quizlet",
+    "kind": "kod",
+    "text": "Pohlavie `male` / `female` sa má previesť na čísla 0/1. Doplň vytvorenie kódovača, jeho naučenie a prevod stĺpca.",
+    "code": "ages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages\n\nenc = {{1}}\nenc.{{2}}(titanic_reduced[\"sex\"])\n\ntitanic_reduced[\"sex\"] = enc.{{3}}(titanic_reduced[\"sex\"])",
+    "choices": [
+      "fit",
+      "transform",
+      "predict",
+      "fit_predict",
+      "inverse_transform",
+      "score"
+    ],
+    "gaps": [
+      {"options": ["LabelEncoder()", "LabelEncoder", "OneHotEncoder()", "StandardScaler()", "SimpleImputer()", "DecisionTreeClassifier()"], "answer": "LabelEncoder()"},
+      {"answer": "fit"},
+      {"answer": "transform"}
+    ],
+    "explanation": "Karta z Quizletu „ISI Zápočet 2025/26“ – na zápočte sa do kódu nepíše, medzera sa vyberá z ponuky. **[1]** Kategórie na čísla prevádza `LabelEncoder`; treba ho vytvoriť so zátvorkami – bez nich je `enc` trieda, nie objekt. Očísluje ich podľa abecedy: `female` → 0, `male` → 1. **[2]** `fit` naučí kódovač hodnoty **jedného stĺpca** `sex`. **[3]** Až potom ich `transform` prevedie na čísla; `transform` pred `fit` zlyhá a `inverse_transform` robí opačný prevod (čísla → názvy)."
+  },
+  {
+    "id": "t3-q201",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Malá tabuľka cestujúcich s chýbajúcim vekom. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X` na konci? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"name\":     [\"Ann\", \"Bob\", \"Cyd\", \"Dan\", \"Eva\", \"Fay\", \"Gus\", \"Hal\"],\n    \"pclass\":   [\"1st\", \"3rd\", \"2nd\", \"3rd\", \"1st\", \"3rd\", \"2nd\", \"3rd\"],\n    \"age\":      [29.0, np.nan, 41.0, 18.0, np.nan, 35.0, 52.0, np.nan],\n    \"sex\":      [\"female\", \"male\", \"male\", \"female\", \"female\", \"male\", \"male\", \"female\"],\n    \"survived\": [1, 0, 0, 1, 1, 0, 0, 1],\n})\n\ny = df[\"survived\"]\nX = df.drop(columns=[\"name\", \"survived\"])\nX = X.dropna()\nprint(X.shape)",
+    "answers": [
+      "5, 3",
+      "(5, 3)",
+      "5 3",
+      "5 x 3",
+      "5x3",
+      "5 × 3",
+      "5; 3",
+      "5 a 3"
+    ],
+    "explanation": "`drop(columns=[...])` odstráni dva stĺpce: z 5 ostanú 3 (`pclass`, `age`, `sex`). `dropna()` potom vyhodí každý **riadok**, v ktorom chýba hodnota – vek chýba trom cestujúcim, takže z 8 riadkov ostane 5. `dropna` stĺpce nemení."
+  },
+  {
+    "id": "t3-q202",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Tá istá tabuľka, iné predspracovanie: chýbajúci vek sa doplní a pohlavie sa zakóduje. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X` na konci? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"name\":     [\"Ann\", \"Bob\", \"Cyd\", \"Dan\", \"Eva\", \"Fay\", \"Gus\", \"Hal\"],\n    \"pclass\":   [\"1st\", \"3rd\", \"2nd\", \"3rd\", \"1st\", \"3rd\", \"2nd\", \"3rd\"],\n    \"age\":      [29.0, np.nan, 41.0, 18.0, np.nan, 35.0, 52.0, np.nan],\n    \"sex\":      [\"female\", \"male\", \"male\", \"female\", \"female\", \"male\", \"male\", \"female\"],\n    \"survived\": [1, 0, 0, 1, 1, 0, 0, 1],\n})\n\nX = df.drop(columns=[\"name\"])\nX[\"age\"] = X[\"age\"].fillna(X[\"age\"].mean())\nX[\"sex\"] = LabelEncoder().fit_transform(X[\"sex\"])\nX = X.drop(columns=[\"survived\"])\nprint(X.shape)",
+    "answers": [
+      "8, 3",
+      "(8, 3)",
+      "8 3",
+      "8 x 3",
+      "8x3",
+      "8 × 3",
+      "8; 3",
+      "8 a 3"
+    ],
+    "explanation": "`fillna` chýbajúce hodnoty **doplní** (priemerom veku), žiadny riadok neodstráni – ostáva 8 riadkov. `LabelEncoder` hodnoty stĺpca `sex` len prepíše na čísla 0/1, stĺpec nepridá ani neuberie. Odstránia sa dva stĺpce (`name` a `survived`): 5 − 2 = 3."
+  },
+  {
+    "id": "t3-q203",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Tá istá tabuľka, one-hot kódovanie triedy cestujúceho ako na cvičení s Titanicom. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X` na konci? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"name\":     [\"Ann\", \"Bob\", \"Cyd\", \"Dan\", \"Eva\", \"Fay\", \"Gus\", \"Hal\"],\n    \"pclass\":   [\"1st\", \"3rd\", \"2nd\", \"3rd\", \"1st\", \"3rd\", \"2nd\", \"3rd\"],\n    \"age\":      [29.0, np.nan, 41.0, 18.0, np.nan, 35.0, 52.0, np.nan],\n    \"sex\":      [\"female\", \"male\", \"male\", \"female\", \"female\", \"male\", \"male\", \"female\"],\n    \"survived\": [1, 0, 0, 1, 1, 0, 0, 1],\n})\n\nX = df.drop(columns=[\"name\", \"survived\"])\nX[\"age\"] = X[\"age\"].fillna(X[\"age\"].mean())\n\nohe = OneHotEncoder()\ncoded = ohe.fit_transform(X[[\"pclass\"]]).toarray()\nX = X.drop(columns=[\"pclass\"])\nX[\"class 1\"] = coded[:, 0]\nX[\"class 2\"] = coded[:, 1]\nX[\"class 3\"] = coded[:, 2]\nprint(X.shape)",
+    "answers": [
+      "8, 5",
+      "(8, 5)",
+      "8 5",
+      "8 x 5",
+      "8x5",
+      "8 × 5",
+      "8; 5",
+      "8 a 5"
+    ],
+    "explanation": "Po prvom `drop` ostanú 3 stĺpce (`pclass`, `age`, `sex`). One-hot kódovanie nahradí jeden stĺpec `pclass` tromi stĺpcami 0/1 – jeden na každú triedu: 3 − 1 + 3 = 5 stĺpcov. Riadkov je stále 8, lebo `fillna` nič neodstraňuje."
+  },
+  {
+    "id": "t3-q204",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Titanic z cvičenia: súbor `titanic.txt` má 1313 riadkov a 11 stĺpcov. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X_test`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "titanic_data = pd.read_csv('data/titanic.txt')\ntitanic_y = np.array(titanic_data.survived)\ntitanic_reduced = titanic_data.drop(columns=[\n    \"row.names\", \"survived\", \"name\", \"embarked\", \"home.dest\", \"room\", \"ticket\", \"boat\"])\n\n# ... vek sa doplní priemerom, sex a pclass sa zakódujú (LabelEncoder),\n# ... ohe_coded = one-hot kódovanie stĺpca pclass (3 triedy)\n\ntitanic_reduced = titanic_reduced.drop(columns=[\"pclass\"])\ntitanic_reduced[\"class 1\"] = ohe_coded[:, 0]\ntitanic_reduced[\"class 2\"] = ohe_coded[:, 1]\ntitanic_reduced[\"class 3\"] = ohe_coded[:, 2]\n\nX_train, X_test, y_train, y_test = train_test_split(\n    titanic_reduced, titanic_y, test_size=0.25, random_state=33)\nprint(X_test.shape)",
+    "answers": [
+      "329, 5",
+      "(329, 5)",
+      "329 5",
+      "329 x 5",
+      "329x5",
+      "329 × 5",
+      "329; 5",
+      "329 a 5"
+    ],
+    "explanation": "Z 11 stĺpcov sa 8 odstráni – ostanú 3 (`pclass`, `age`, `sex`). Stĺpec `pclass` sa nahradí tromi stĺpcami one-hot kódovania: 3 − 1 + 3 = 5 atribútov. Doplnenie veku priemerom žiadny riadok neodstráni, takže sa delí všetkých 1313 vzoriek: 0,25 × 1313 = 328,25 a počet testovacích vzoriek sa zaokrúhľuje nahor na 329 (trénovacích je 984)."
+  },
+  {
+    "id": "t3-q205",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Čo vypíše tento kód?",
+    "code": "from sklearn.preprocessing import LabelEncoder\n\nenc = LabelEncoder()\nenc.fit([\"male\", \"female\", \"female\", \"male\", \"child\"])\nprint(enc.transform([\"male\", \"child\", \"female\"]))",
+    "answers": [
+      "[2 0 1]",
+      "2 0 1",
+      "[2, 0, 1]",
+      "2, 0, 1",
+      "201"
+    ],
+    "explanation": "`LabelEncoder` čísluje kategórie podľa **abecedy**, nie podľa poradia, v akom ich videl: `child` → 0, `female` → 1, `male` → 2 (`enc.classes_`). Preto `[\"male\", \"child\", \"female\"]` → `[2 0 1]`."
+  },
+  {
+    "id": "t3-q206",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Ručné doplnenie chýbajúceho veku ako na cvičení s Titanicom. Čo vypíše tento kód? Napíš číslo.",
+    "code": "import numpy as np\n\nages = np.array([20.0, np.nan, 40.0, np.nan, 30.0])\nmean_age = np.mean(ages[~np.isnan(ages)])\nages[np.isnan(ages)] = mean_age\nprint(ages.sum())",
+    "answers": [
+      "150.0",
+      "150",
+      "150,0"
+    ],
+    "explanation": "`ages[~np.isnan(ages)]` sú známe veky 20, 40 a 30; ich priemer je 30. Maska `np.isnan(ages)` vyberie dve chýbajúce miesta a zapíše na ne 30, takže pole je `[20. 30. 40. 30. 30.]` a súčet 150.0."
+  },
+  {
+    "id": "t3-q207",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "vystup",
+    "text": "Čo vypíše tento kód? Napíš obe čísla oddelené medzerou.",
+    "code": "import numpy as np\nfrom sklearn.impute import SimpleImputer\n\nX = np.array([[1.0, 10.0],\n              [np.nan, 20.0],\n              [3.0, np.nan],\n              [100.0, 60.0]])\nimp = SimpleImputer(strategy='median')\nX2 = imp.fit_transform(X)\nprint(X2[1, 0], X2[2, 1])",
+    "answers": [
+      "3.0 20.0",
+      "3 20",
+      "3.0, 20.0",
+      "3, 20",
+      "3,0 20,0",
+      "3.0 a 20.0",
+      "3 a 20"
+    ],
+    "explanation": "`SimpleImputer` dopĺňa každý **stĺpec** zvlášť. Medián známych hodnôt prvého stĺpca (1, 3, 100) je 3 a druhého (10, 20, 60) je 20. So `strategy='mean'` by sa doplnilo 34,67 a 30 – medián odľahlá hodnota 100 neovplyvní."
+  },
+  {
+    "id": "t3-q208",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Štandardizácia prvých troch príznakov datasetu wine: škálovač sa naučí priemer a smerodajnú odchýlku a po transformácii má každý príznak priemer 0 a smerodajnú odchýlku 1 (očakávané výstupy sú v komentároch). Doplň medzery.",
+    "code": "wine = datasets.load_wine()\nX, y = wine.data, wine.target\n\nmy_scaler = preprocessing.{{1}}()\nmy_scaler.{{2}}(X[:, :3])\nX2 = my_scaler.transform(X[:, :3])\nprint(X2.{{3}}(axis=0))    # približne [0. 0. 0.]\nprint(X2.{{4}}(axis=0))    # [1. 1. 1.]",
+    "choices": [
+      "mean",
+      "std",
+      "max",
+      "min",
+      "argmax",
+      "cumsum"
+    ],
+    "gaps": [
+      {"options": ["StandardScaler", "MinMaxScaler", "Normalizer", "LabelEncoder", "OneHotEncoder", "SimpleImputer"], "answer": "StandardScaler"},
+      {"options": ["fit", "transform", "predict", "score", "inverse_transform", "get_params"], "answer": "fit"},
+      {"answer": "mean"},
+      {"answer": "std"}
+    ],
+    "explanation": "**[1]** Priemer 0 a smerodajnú odchýlku 1 dáva `StandardScaler` (x' = (x − μ) / σ). `MinMaxScaler` stláča do intervalu [0, 1] a kódovače sú na kategórie. **[2]** `fit` sa z dát naučí μ a σ; až potom môže nasledovať `transform`. **[3]** Priemer stĺpcov je `mean(axis=0)`. **[4]** Smerodajná odchýlka stĺpcov je `std(axis=0)`."
+  },
+  {
+    "id": "t3-q209",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Titanic z cvičenia: v dátach nechaj len triedu, vek a pohlavie a chýbajúci vek nahraď **priemerným** vekom. Doplň medzery.",
+    "code": "titanic_data = pd.read_csv('data/titanic.txt')\ntitanic_y = np.array(titanic_data.survived)\ntitanic_reduced = titanic_data.{{1}}(columns=[\n    \"row.names\", \"survived\", \"name\", \"embarked\", \"home.dest\", \"room\", \"ticket\", \"boat\"])\n\nages = titanic_reduced.{{2}}[:, 1]\nages = np.array(ages)\nmean_age = np.{{3}}(ages[~np.isnan(ages)])\nages[np.isnan(ages)] = mean_age\ntitanic_reduced[\"age\"] = ages",
+    "gaps": [
+      {"options": ["drop", "dropna", "remove", "delete", "pop", "filter"], "answer": "drop"},
+      {"options": ["iloc", "loc", "at", "iat", "ix", "columns"], "answer": "iloc"},
+      {"options": ["mean", "median", "sum", "max", "min", "std"], "answer": "mean"}
+    ],
+    "explanation": "**[1]** Stĺpce podľa mena odstraňuje `drop(columns=[...])`; `dropna` odstraňuje riadky alebo stĺpce s chýbajúcimi hodnotami. **[2]** `iloc[:, 1]` vyberá podľa **pozície** – všetky riadky, druhý stĺpec (vek). `loc` vyberá podľa mena, stĺpec s menom `1` v tabuľke nie je. **[3]** Priemer známych vekov počíta `np.mean`; `np.median` by dal medián."
+  },
+  {
+    "id": "t3-q210",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "kod",
+    "text": "Domáca úloha: dáta sa najprv rozdelia a až potom sa dopĺňa vek. Imputer sa smie učiť **len z trénovacej množiny**; testovacia sa doplní tým istým priemerom. Na konci sa vypíše naučený priemerný vek. Doplň medzery.",
+    "code": "X_train, X_test, y_train, y_test = train_test_split(\n    titanic_reduced, titanic_y, test_size=0.25, random_state=33)\n\nimp = SimpleImputer(strategy='mean')\nX_train[\"age\"] = imp.{{1}}(X_train[[\"age\"]]).ravel()\nX_test[\"age\"] = imp.{{2}}(X_test[[\"age\"]]).ravel()\nprint(\"Mean age of the training set:\", imp.{{3}})",
+    "choices": [
+      "fit_transform",
+      "transform",
+      "fit",
+      "predict",
+      "fit_predict",
+      "inverse_transform"
+    ],
+    "gaps": [
+      {"answer": "fit_transform"},
+      {"answer": "transform"},
+      {"options": ["statistics_", "mean_", "strategy", "classes_", "n_features_in_", "feature_names_in_"], "answer": "statistics_"}
+    ],
+    "explanation": "**[1]** Na trénovacej množine sa imputer učí priemer a hneď ho dopĺňa: `fit_transform`. **[2]** Testovacia množina sa doplní priemerom **trénovacej**: len `transform`. `fit_transform` by vypočítal nový priemer z testovacích dát – únik informácie. **[3]** Naučené hodnoty (tu priemer veku) má imputer v atribúte `statistics_`; `strategy` je len názov stratégie `'mean'`."
   }
 ]
