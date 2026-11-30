@@ -70,9 +70,13 @@ Rules that matter:
 - Reference codes must actually run; practical questions state real outputs – verify by running code.
 - Practical questions come **only from Quizlet** (`"source": "quizlet"`, 20 code fill-ins in t2–t5). The generated
   practical multiple-choice questions were removed at the user's request (lower quality) – do not add new ones
-  unless asked. Exception requested later by the user: the fill-in questions (`"answers"`, see below).
+  unless asked. Exceptions requested later by the user: the fill-in questions (`"answers"`, see below) and the
+  word problems modelled on the real credit test (`"source": "zapocet"`, shown as "Zo zápočtu", 68 questions in
+  t6–t8: tree BFS/DFS order, `f(n)` on a weighted graph, "which algorithm is this code" with 8 options,
+  pseudocode gaps, Sudoku with a marked cell `Y` – format in `content\README.md`).
 - Question ids are unique across all files; 4–6 options with at least one correct and one wrong (Quizlet cards
-  are exempt and kept faithful to the cards; contradicting ones carry `"disputed": true`).
+  are exempt and kept faithful to the cards; contradicting ones carry `"disputed": true`; `zapocet` questions
+  may have up to 8 options).
 - Fill-in questions (`"answers"` instead of `"options"`) – imports, class/method/parameter names, short outputs
   taken from the reference codes; practical answers are case-sensitive. The app's Test start screen offers
   all-or-nothing or partial scoring (missing correct tick lowers the share, a wrong tick = 0).

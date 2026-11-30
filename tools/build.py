@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_VERSION = 1
 WEEK_MIN, WEEK_MAX = 1, 10
 QUESTION_TYPES = ("theory", "practical")
-QUESTION_SOURCES = ("moodle", "lecture", "teams", "archive", "quizlet", "generated")
+QUESTION_SOURCES = ("moodle", "lecture", "teams", "archive", "quizlet", "generated", "zapocet")
+# Questions modelled on the real credit test may offer up to 8 options ("which algorithm is this code?").
+MAX_OPTIONS = {"zapocet": 8}
 CODE_SOURCE_PREFIXES = ("moodle", "teams", "archive", "lecture")
 QUESTION_KEYS = {"id", "topicId", "week", "type", "source", "text", "code", "options", "answers", "ignoreCase",
                  "explanation", "disputed"}
@@ -656,8 +658,8 @@ def build_question(item, path, label, file_topic, known, rep):
         count = len(options)
         if count == 0:
             fail("at least one option is required")
-        elif not 4 <= count <= 6:
-            message = f"{count} option(s) (expected 4-6)"
+        elif not 4 <= count <= MAX_OPTIONS.get(item.get("source"), 6):
+            message = f"{count} option(s) (expected 4-{MAX_OPTIONS.get(item.get('source'), 6)})"
             if faithful or 2 <= count < 4:
                 rep.warn(path, message, label)
             else:

@@ -540,5 +540,803 @@
     ],
     "ignoreCase": true,
     "explanation": "Manhattanská vzdialenosť sčíta `|Δriadok| + |Δstĺpec|` každej dlaždice okrem prázdnej (0). Je prípustná – dlaždica sa musí posunúť aspoň o toľko ťahov."
+  },
+  {
+    "id": "t6-q201",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Strom na obrázku prehľadávame do šírky (BFS) od koreňa `D`, deti uzla berieme zľava doprava. Napíš poradie, v akom BFS navštívi uzly (písmená oddelené medzerou).",
+    "code": "        D\n       / \\\n      L   M\n      |  / \\\n      N P   R",
+    "answers": [
+      "D L M N P R",
+      "D, L, M, N, P, R",
+      "DLMNPR",
+      "D-L-M-N-P-R",
+      "D -> L -> M -> N -> P -> R"
+    ],
+    "ignoreCase": true,
+    "explanation": "BFS ide po úrovniach (FIFO rad): najprv koreň `D`, potom celá 1. úroveň `L`, `M`, až potom 2. úroveň `N`, `P`, `R`. Uzol `N` príde na rad až po `M`, hoci je dieťaťom `L` – rozhoduje hĺbka, nie vetva."
+  },
+  {
+    "id": "t6-q202",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý strom prehľadávame do hĺbky (DFS) od koreňa `D`, vždy najprv ľavé dieťa. Napíš poradie, v akom DFS navštívi uzly (písmená oddelené medzerou).",
+    "code": "        D\n       / \\\n      L   M\n      |  / \\\n      N P   R",
+    "answers": [
+      "D L N M P R",
+      "D, L, N, M, P, R",
+      "DLNMPR",
+      "D-L-N-M-P-R",
+      "D -> L -> N -> M -> P -> R"
+    ],
+    "ignoreCase": true,
+    "explanation": "DFS ide vždy čo najhlbšie a vracia sa až v slepej uličke: `D` → `L` → `N` (koniec vetvy), návrat do `D`, potom `M` → `P`, návrat do `M`, `R`. Od BFS (`D L M N P R`) sa líši tým, že `N` príde pred `M`."
+  },
+  {
+    "id": "t6-q203",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "DFS je napísané ako na cvičení – so zásobníkom a `stack.pop()`. Deti uzla sa na zásobník pridávajú zľava doprava. V akom poradí kód vypíše uzly?",
+    "code": "children = {'D': ['L', 'M'], 'L': ['N'], 'M': ['P', 'R'],\n            'N': [], 'P': [], 'R': []}\nstack = ['D']\nvisited = {'D'}\nwhile stack:\n    node = stack.pop()\n    print(node)\n    for child in children[node]:\n        if child not in visited:\n            visited.add(child)\n            stack.append(child)",
+    "options": [
+      { "text": "D M R P L N", "correct": true },
+      { "text": "D L N M P R", "correct": false },
+      { "text": "D L M N P R", "correct": false },
+      { "text": "D M L R P N", "correct": false },
+      { "text": "N L P R M D", "correct": false }
+    ],
+    "explanation": "Zásobník je LIFO: po `D` sa pridá `L`, potom `M`, a `pop()` vyberie naposledy pridaný `M`. Z `M` sa pridajú `P`, `R` a vyberie sa `R`, potom `P`, nakoniec `L` a `N`. Stále je to DFS (ide do hĺbky), len začína pravou vetvou. `D L N M P R` by vypísala rekurzívna verzia alebo zásobník s deťmi pridanými v opačnom poradí; `D L M N P R` je BFS."
+  },
+  {
+    "id": "t6-q204",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Strom má vpravo viac uzlov ako vľavo. Prehľadávame od koreňa `A`, deti berieme zľava doprava. Ktoré tvrdenia sú pravdivé?",
+    "code": "        A\n       / \\\n      B   C\n      |  / \\\n      D E   F\n           / \\\n          G   H",
+    "options": [
+      { "text": "BFS navštívi uzly v poradí A B C D E F G H.", "correct": true },
+      { "text": "DFS navštívi uzly v poradí A B D C E F G H.", "correct": true },
+      { "text": "DFS navštívi uzly v poradí A B C D E F G H.", "correct": false },
+      { "text": "BFS navštívi uzol `E` skôr ako uzol `D`.", "correct": false },
+      { "text": "DFS navštívi uzol `D` skôr ako uzol `C`.", "correct": true },
+      { "text": "BFS navštívi uzol `G` skôr ako uzol `F`.", "correct": false }
+    ],
+    "explanation": "BFS ide po úrovniach: `A` | `B C` | `D E F` | `G H`. DFS dokončí najprv celú ľavú vetvu `A B D`, až potom ide do `C`, `E`, `F`, `G`, `H`. V BFS je `D` pred `E` (obe sú v 2. úrovni, `D` je viac vľavo) a `F` (2. úroveň) pred `G` (3. úroveň)."
+  },
+  {
+    "id": "t6-q205",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Graf má na hranách cenu cesty a pri uzloch heuristiku `h(n)` (vzdušná vzdialenosť do cieľa `G`). Štart je `S`. Vypočítaj `f(C)` algoritmu A*, ak sa do `C` prišlo cestou S → A → C. Napíš číslo.",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "answers": [
+      "7",
+      "f(C) = 7",
+      "7.0"
+    ],
+    "explanation": "`f(n) = g(n) + h(n)`. `g(C)` je cena doteraz prejdenej cesty: 2 (S→A) + 3 (A→C) = 5. `h(C) = 2`. Spolu `f(C) = 5 + 2 = 7`. Pozor: do `g` sa sčítavajú ceny hrán, heuristiky predchádzajúcich uzlov sa nesčítavajú – pripočíta sa iba `h` posledného uzla."
+  },
+  {
+    "id": "t6-q206",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf, štart `S`, cieľ `G`. Po expandovaní `S` sú v hranici (frontier) uzly `A` a `B`. Ktoré tvrdenia sú pravdivé?",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "options": [
+      { "text": "A* vyberie `A`, lebo `f(A) = 2 + 5 = 7` je menšie ako `f(B) = 6 + 3 = 9`.", "correct": true },
+      { "text": "Greedy best-first vyberie `B`, lebo `h(B) = 3` je menšie ako `h(A) = 5`.", "correct": true },
+      { "text": "UCS vyberie `A`, lebo `g(A) = 2` je menšie ako `g(B) = 6`.", "correct": true },
+      { "text": "A* vyberie `B`, lebo má menšiu heuristiku.", "correct": false },
+      { "text": "Greedy best-first vyberie `A`, lebo hrana S → A je lacnejšia.", "correct": false }
+    ],
+    "explanation": "A* radí podľa `f = g + h`: `f(A) = 7`, `f(B) = 9` → `A`. Greedy sa pozerá iba na `h` (cenu prejdenej cesty ignoruje): `h(B) = 3 < h(A) = 5` → `B`. UCS sa pozerá iba na `g`: `g(A) = 2 < g(B) = 6` → `A`."
+  },
+  {
+    "id": "t6-q207",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf. Akú cenu má cesta zo `S` do `G`, ktorú nájde A*? Napíš číslo.",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "answers": [
+      "8",
+      "8.0"
+    ],
+    "explanation": "A* expanduje `S` (f = 7), `A` (f = 2 + 5 = 7), `C` (f = 5 + 2 = 7) a `G` (f = 8 + 0 = 8). Nájdená cesta je S → A → C → G s cenou 2 + 3 + 3 = 8. Heuristika je prípustná (nikde neprevyšuje skutočnú cenu do cieľa), preto je to najlacnejšia cesta: S → A → G stojí 11 a S → B → C → G stojí 10."
+  },
+  {
+    "id": "t6-q208",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf. Ktorú cestu zo `S` do `G` nájde Greedy best-first search a akú má cenu?",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "options": [
+      { "text": "S → B → C → G, cena 10", "correct": true },
+      { "text": "S → A → C → G, cena 8", "correct": false },
+      { "text": "S → A → G, cena 11", "correct": false },
+      { "text": "S → B → C → G, cena 5", "correct": false },
+      { "text": "S → A → C → G, cena 7", "correct": false }
+    ],
+    "explanation": "Greedy vyberá vždy uzol s najmenším `h`: zo `S` ide do `B` (h = 3 < 5), z `B` do `C` (h = 2), z `C` do `G` (h = 0). Cena cesty je súčet hrán 6 + 1 + 3 = 10 – nie súčet heuristík (3 + 2 + 0 = 5). Greedy nie je optimálny: A* nájde cestu S → A → C → G s cenou 8."
+  },
+  {
+    "id": "t6-q209",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Mapa miest: cesty sú obojsmerné, číslo je dĺžka cesty; `h` je vzdušná vzdialenosť do cieľa `Z`. Štart je `K`. Vypočítaj `f(L)` algoritmu A*, ak sa do `L` prišlo cestou K → P → L. Napíš číslo.",
+    "code": "cesty (dĺžka):\n  K - P : 4      K - M : 3\n  P - L : 5      M - L : 8\n  M - T : 6      L - Z : 4\n  T - Z : 9\n\nvzdušná vzdialenosť do Z:\n  h(K) = 10   h(P) = 8   h(M) = 11\n  h(L) = 4    h(T) = 7   h(Z) = 0",
+    "answers": [
+      "13",
+      "f(L) = 13",
+      "13.0"
+    ],
+    "explanation": "`g(L)` = 4 (K–P) + 5 (P–L) = 9, `h(L) = 4`, teda `f(L) = 9 + 4 = 13`. Keby sa do `L` prišlo cez `M`, bolo by `g(L) = 3 + 8 = 11` a `f(L) = 15` – A* si pre uzol nechá lacnejšiu cestu."
+  },
+  {
+    "id": "t6-q210",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Tá istá mapa miest, štart `K`, cieľ `Z`, algoritmus A*. Ktoré tvrdenia sú pravdivé?",
+    "code": "cesty (dĺžka):\n  K - P : 4      K - M : 3\n  P - L : 5      M - L : 8\n  M - T : 6      L - Z : 4\n  T - Z : 9\n\nvzdušná vzdialenosť do Z:\n  h(K) = 10   h(P) = 8   h(M) = 11\n  h(L) = 4    h(T) = 7   h(Z) = 0",
+    "options": [
+      { "text": "`f(P) = 12`", "correct": true },
+      { "text": "`f(M) = 14`", "correct": true },
+      { "text": "Po expandovaní `K` vyberie A* uzol `M`, lebo cesta K – M je najkratšia.", "correct": false },
+      { "text": "`f(T)` po ceste K → M → T je 16.", "correct": true },
+      { "text": "`f(L)` po ceste K → M → L je 11.", "correct": false },
+      { "text": "Cesta K → P → L → Z má cenu 13.", "correct": true }
+    ],
+    "explanation": "`f(P) = 4 + 8 = 12`, `f(M) = 3 + 11 = 14` → A* vyberie `P` (menšie `f`), hoci hrana do `M` je kratšia. `f(T) = (3 + 6) + 7 = 16`. Po ceste K → M → L je `g = 11`, ale `f = 11 + 4 = 15`. Cesta K → P → L → Z stojí 4 + 5 + 4 = 13 a A* ju vráti ako najkratšiu."
+  },
+  {
+    "id": "t6-q211",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state, heuristic):\n    state_id = 0\n    open_list = [(heuristic(start_state), state_id, start_state)]\n    closed_list = set()\n    g = {start_state: 0}\n    while open_list:\n        _, _id, current = heapq.heappop(open_list)\n        if current in closed_list:\n            continue\n        if current.is_goal():\n            return current\n        closed_list.add(current)\n        for tile in current.get_possible_moves():\n            neighbor = current.move_tile(tile)\n            if neighbor in closed_list:\n                continue\n            tentative_g = g[current] + 1\n            if tentative_g < g.get(neighbor, float(\"inf\")):\n                g[neighbor] = tentative_g\n                state_id += 1\n                heapq.heappush(open_list, (tentative_g + heuristic(neighbor), state_id, neighbor))\n    return None",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": true },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "Rozhoduje priorita vkladaná do haldy: `tentative_g + heuristic(neighbor)`, teda `f(n) = g(n) + h(n)` – to je A*. Keby tam bolo iba `tentative_g`, bol by to UCS; iba `heuristic(neighbor)` by bol Greedy. BFS a DFS nepoužívajú `heapq` (rad `deque` / zásobník), lokálne vyhľadávanie nemá `open_list` ani `closed_list`."
+  },
+  {
+    "id": "t6-q212",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state, heuristic):\n    state_id = 0\n    open_list = [(heuristic(start_state), state_id, start_state)]\n    in_open = {start_state}\n    closed_list = set()\n    while open_list:\n        _, _id, current = heapq.heappop(open_list)\n        in_open.remove(current)\n        if current.is_goal():\n            return current\n        closed_list.add(current)\n        for tile in current.get_possible_moves():\n            neighbor = current.move_tile(tile)\n            if neighbor in closed_list:\n                continue\n            if neighbor not in in_open:\n                state_id += 1\n                heapq.heappush(open_list, (heuristic(neighbor), state_id, neighbor))\n                in_open.add(neighbor)\n    return None",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": true },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "Do haldy sa vkladá priorita `heuristic(neighbor)` – iba `h(n)`, bez ceny prejdenej cesty. V kóde vôbec nie je slovník `g`. To je Greedy best-first search. A* by mal prioritu `g + h`, UCS iba `g`."
+  },
+  {
+    "id": "t6-q213",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state, limit=50_000):\n    frontier = [start_state]\n    visited = {start_state}\n    expanded = 0\n    while frontier:\n        if expanded >= limit:\n            return None\n        current_state = frontier.pop()\n        expanded += 1\n        if current_state.is_goal():\n            return current_state\n        for tile in current_state.get_possible_moves():\n            next_state = current_state.move_tile(tile)\n            if next_state not in visited:\n                visited.add(next_state)\n                frontier.append(next_state)\n    return None",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": true },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "`frontier.pop()` berie z konca zoznamu naposledy pridaný stav (LIFO, zásobník) – to je DFS. BFS by bral najstarší stav cez `popleft()` z `deque`. Limit expanzií je tiež typický pre DFS z cvičenia – bez neho by v osmičke zablúdilo veľmi hlboko. Heuristika ani halda tu nie sú, takže to nie je UCS, Greedy ani A*."
+  },
+  {
+    "id": "t6-q214",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód BFS. Čo patrí na miesto `[1]`?",
+    "code": "BFS(start):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     vyber stav [2] frontier\n4.     ak je stav cieľový: vráť ho\n5.     pre každý možný ťah vytvor nasledujúci stav\n6.     ak nasledujúci stav [3]:\n7.         pridaj ho do visited a [4] frontier\n8. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "rad FIFO (`deque`)", "correct": true },
+      { "text": "zásobník LIFO (`list`)", "correct": false },
+      { "text": "prioritný rad podľa `h(n)`", "correct": false },
+      { "text": "prioritný rad podľa `g(n) + h(n)`", "correct": false },
+      { "text": "množina (`set`)", "correct": false }
+    ],
+    "explanation": "BFS drží hranicu vo fronte FIFO – v cvičení `frontier = deque([start_state])`. Zásobník by z toho urobil DFS, prioritný rad podľa `h` Greedy a podľa `g + h` A*. Množina nemá poradie, používa sa na `visited`."
+  },
+  {
+    "id": "t6-q215",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód BFS. Čo patrí na miesto `[2]`?",
+    "code": "BFS(start):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     vyber stav [2] frontier\n4.     ak je stav cieľový: vráť ho\n5.     pre každý možný ťah vytvor nasledujúci stav\n6.     ak nasledujúci stav [3]:\n7.         pridaj ho do visited a [4] frontier\n8. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "zo začiatku (najstarší stav, `popleft()`)", "correct": true },
+      { "text": "z konca (naposledy pridaný stav, `pop()`)", "correct": false },
+      { "text": "s najmenšou hodnotou `h(n)` z", "correct": false },
+      { "text": "s najmenšou hodnotou `f(n)` z", "correct": false },
+      { "text": "náhodne z", "correct": false }
+    ],
+    "explanation": "BFS vyberá stav zo začiatku fronty – ten, ktorý v nej čaká najdlhšie (`frontier.popleft()`). Vďaka tomu spracuje všetky stavy hĺbky d skôr než stavy hĺbky d + 1 a nájde najkratšie riešenie. Výber z konca je DFS."
+  },
+  {
+    "id": "t6-q216",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód BFS. Čo patrí na miesto `[3]`?",
+    "code": "BFS(start):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     vyber stav [2] frontier\n4.     ak je stav cieľový: vráť ho\n5.     pre každý možný ťah vytvor nasledujúci stav\n6.     ak nasledujúci stav [3]:\n7.         pridaj ho do visited a [4] frontier\n8. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "ešte nie je vo visited", "correct": true },
+      { "text": "už je vo visited", "correct": false },
+      { "text": "je cieľový", "correct": false },
+      { "text": "má menšiu heuristiku ako aktuálny stav", "correct": false },
+      { "text": "má menšiu cenu `g` ako doteraz", "correct": false }
+    ],
+    "explanation": "Do hranice sa pridáva iba stav, ktorý ešte nebol objavený (`if next_state not in visited`). Bez tejto kontroly by sa BFS vracalo do tých istých stavov donekonečna. Porovnanie ceny `g` robia UCS a A*, heuristiku BFS nepoužíva vôbec."
+  },
+  {
+    "id": "t6-q217",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód BFS. Čo patrí na miesto `[4]`?",
+    "code": "BFS(start):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     vyber stav [2] frontier\n4.     ak je stav cieľový: vráť ho\n5.     pre každý možný ťah vytvor nasledujúci stav\n6.     ak nasledujúci stav [3]:\n7.         pridaj ho do visited a [4] frontier\n8. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "na koniec (`append`)", "correct": true },
+      { "text": "na začiatok (`appendleft`)", "correct": false },
+      { "text": "s prioritou `h(n)` do", "correct": false },
+      { "text": "s prioritou `g(n) + h(n)` do", "correct": false }
+    ],
+    "explanation": "Nový stav ide na koniec fronty (`frontier.append(next_state)`) a vyberá sa zo začiatku – spolu to dáva FIFO. Keby sa pridával na začiatok a zo začiatku aj vyberal, vzniklo by LIFO, teda DFS."
+  },
+  {
+    "id": "t6-q218",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Z pseudokódu BFS chceme urobiť DFS z cvičenia. Ktoré zmeny treba urobiť?",
+    "code": "BFS(start):\n1. frontier = rad FIFO so začiatočným stavom; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     vyber stav zo začiatku frontier\n4.     ak je stav cieľový: vráť ho\n5.     pre každý možný ťah vytvor nasledujúci stav\n6.     ak nasledujúci stav ešte nie je vo visited:\n7.         pridaj ho do visited a na koniec frontier\n8. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "V kroku 3 vyberať stav z konca frontier (naposledy pridaný).", "correct": true },
+      { "text": "Pred výberom stavu kontrolovať limit expanzií a pri jeho prekročení skončiť bez riešenia.", "correct": true },
+      { "text": "V kroku 7 pridávať stav s prioritou `h(n)`.", "correct": false },
+      { "text": "Vynechať množinu visited.", "correct": false },
+      { "text": "V kroku 4 testovať cieľ až pri pridávaní stavu do frontier.", "correct": false }
+    ],
+    "explanation": "DFS sa od BFS líši iba tým, odkiaľ sa z hranice vyberá: z konca (`stack.pop()`, LIFO) namiesto zo začiatku (`popleft()`). DFS z cvičenia má navyše `limit` (`if expanded >= limit: return None, ...`), aby sa nestratilo v hĺbke. Množina visited zostáva, pridáva sa stále na koniec a test cieľa je na rovnakom mieste. Priorita `h(n)` patrí ku Greedy."
+  },
+  {
+    "id": "t6-q219",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Strom má vpravo viac uzlov. Prehľadávame do šírky (BFS) od koreňa `K`, deti berieme zľava doprava. Napíš poradie, v akom BFS navštívi uzly (písmená oddelené medzerou).",
+    "code": "        K\n       / \\\n      H   T\n         / \\\n        B   V\n        |\n        X",
+    "answers": [
+      "K H T B V X",
+      "K, H, T, B, V, X",
+      "KHTBVX",
+      "K-H-T-B-V-X",
+      "K -> H -> T -> B -> V -> X"
+    ],
+    "ignoreCase": true,
+    "explanation": "BFS ide po úrovniach: `K` | `H T` | `B V` | `X`. Uzol `H` nemá deti, takže po ňom nasleduje `T` a až potom deti uzla `T`."
+  },
+  {
+    "id": "t6-q220",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý strom prehľadávame do hĺbky (DFS) od koreňa `K`, vždy najprv ľavé dieťa. Napíš poradie, v akom DFS navštívi uzly (písmená oddelené medzerou).",
+    "code": "        K\n       / \\\n      H   T\n         / \\\n        B   V\n        |\n        X",
+    "answers": [
+      "K H T B X V",
+      "K, H, T, B, X, V",
+      "KHTBXV",
+      "K-H-T-B-X-V",
+      "K -> H -> T -> B -> X -> V"
+    ],
+    "ignoreCase": true,
+    "explanation": "DFS ide najprv do `H` – tam vetva hneď končí, vráti sa do `K` a pokračuje `T` → `B` → `X` (čo najhlbšie), až potom sa vráti k `V`. Od BFS (`K H T B V X`) sa líši poradím posledných dvoch uzlov."
+  },
+  {
+    "id": "t6-q221",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Koreň `M` má tri deti. Strom prehľadávame do šírky (BFS), deti berieme zľava doprava. V akom poradí BFS navštívi uzly?",
+    "code": "          M\n        / | \\\n       A  E  S\n       |    / \\\n       J   O   U\n               |\n               Z",
+    "options": [
+      { "text": "M A E S J O U Z", "correct": true },
+      { "text": "M A J E S O U Z", "correct": false },
+      { "text": "M S U Z O E A J", "correct": false },
+      { "text": "M A E S O U J Z", "correct": false },
+      { "text": "M J A E O Z U S", "correct": false }
+    ],
+    "explanation": "BFS ide po úrovniach: `M` | `A E S` | `J O U` | `Z`. `M A J E S O U Z` je poradie DFS, `M S U Z O E A J` je DFS, ktoré berie deti sprava."
+  },
+  {
+    "id": "t6-q222",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý strom (koreň `M` s tromi deťmi) prehľadávame do hĺbky (DFS), vždy najprv dieťa najviac vľavo. Napíš poradie, v akom DFS navštívi uzly (písmená oddelené medzerou).",
+    "code": "          M\n        / | \\\n       A  E  S\n       |    / \\\n       J   O   U\n               |\n               Z",
+    "answers": [
+      "M A J E S O U Z",
+      "M, A, J, E, S, O, U, Z",
+      "MAJESOUZ",
+      "M-A-J-E-S-O-U-Z",
+      "M -> A -> J -> E -> S -> O -> U -> Z"
+    ],
+    "ignoreCase": true,
+    "explanation": "DFS dokončí vždy celú vetvu: `M` → `A` → `J`, návrat, `E` (bez detí), potom `S` → `O`, návrat do `S`, `U` → `Z`."
+  },
+  {
+    "id": "t6-q223",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Hľadáme cieľový uzol `D`. Prehľadávame do šírky (BFS) od koreňa `A`, deti berieme zľava doprava. Koľko uzlov BFS navštívi, kým príde na `D` (vrátane koreňa aj uzla `D`)? Napíš číslo.",
+    "code": "        A\n       / \\\n      B   C\n      |  / \\\n      D E   F\n           / \\\n          G   H",
+    "answers": [
+      "4",
+      "štyri",
+      "4 uzly"
+    ],
+    "ignoreCase": true,
+    "explanation": "BFS navštevuje uzly v poradí `A B C D …` – uzol `D` je štvrtý. Najprv musí prejsť celú 1. úroveň (`B`, `C`), až potom sa dostane na 2. úroveň, kde je `D`."
+  },
+  {
+    "id": "t6-q224",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý strom, koreň `A`, deti berieme zľava doprava. Ktoré tvrdenia sú pravdivé?",
+    "code": "        A\n       / \\\n      B   C\n      |  / \\\n      D E   F\n           / \\\n          G   H",
+    "options": [
+      { "text": "DFS príde na uzol `D` po navštívení troch uzlov (A, B, D).", "correct": true },
+      { "text": "BFS navštívi uzol `C` skôr (ako tretí) než DFS (ako štvrtý).", "correct": true },
+      { "text": "BFS aj DFS navštívia ako posledný uzol `H`.", "correct": true },
+      { "text": "DFS navštívi uzol `E` skôr ako uzol `D`.", "correct": false },
+      { "text": "BFS príde na uzol `D` skôr ako DFS.", "correct": false }
+    ],
+    "explanation": "BFS: `A B C D E F G H`, DFS: `A B D C E F G H`. DFS príde na `D` ako tretí (A, B, D), BFS až ako štvrtý. Uzol `C` je v BFS tretí, v DFS štvrtý – BFS ho teda nájde skôr. Uzol `H` je posledný v oboch poradiach a v DFS je `D` pred `E`."
+  },
+  {
+    "id": "t6-q225",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Kód prehľadáva strom s koreňom `D` (deti `L`, `M`; `L` má dieťa `N`; `M` má deti `P`, `R`). V akom poradí vypíše uzly?",
+    "code": "from collections import deque\n\nchildren = {'D': ['L', 'M'], 'L': ['N'], 'M': ['P', 'R'],\n            'N': [], 'P': [], 'R': []}\nfrontier = deque(['D'])\nvisited = {'D'}\nwhile frontier:\n    node = frontier.popleft()\n    print(node)\n    for child in children[node]:\n        if child not in visited:\n            visited.add(child)\n            frontier.append(child)",
+    "options": [
+      { "text": "D L M N P R", "correct": true },
+      { "text": "D L N M P R", "correct": false },
+      { "text": "D M R P L N", "correct": false },
+      { "text": "D M L R P N", "correct": false },
+      { "text": "N P R L M D", "correct": false }
+    ],
+    "explanation": "`deque` s `popleft()` a `append()` je rad FIFO – kód je BFS a ide po úrovniach: `D`, potom `L M`, potom `N P R`. Keby tam bolo `pop()` namiesto `popleft()`, bol by to zásobník (DFS) a vypísalo by sa `D M R P L N`."
+  },
+  {
+    "id": "t6-q226",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Graf má na hranách cenu cesty a pri uzloch heuristiku `h(n)` (vzdušná vzdialenosť do cieľa `G`). Štart je `S`. Vypočítaj `f(B)` algoritmu A*. Napíš číslo.",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "answers": [
+      "9",
+      "f(B) = 9",
+      "9.0"
+    ],
+    "explanation": "Do `B` vedie jediná cesta S → B s cenou 6, teda `g(B) = 6`. `h(B) = 3`, spolu `f(B) = 6 + 3 = 9`. Preto A* po `S` vyberie radšej `A` (`f(A) = 2 + 5 = 7`)."
+  },
+  {
+    "id": "t6-q227",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf. Vypočítaj `f(G)` algoritmu A* pre cestu S → A → G (priama hrana z `A` do `G`). Napíš číslo.",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "answers": [
+      "11",
+      "f(G) = 11",
+      "11.0"
+    ],
+    "explanation": "`g(G)` = 2 (S→A) + 9 (A→G) = 11 a `h(G) = 0` (cieľ má heuristiku nula), teda `f(G) = 11`. A* túto cestu nevráti: cez `C` sa do `G` dostane s `f = 8`, a tento záznam vyberie z haldy skôr."
+  },
+  {
+    "id": "t6-q228",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf, štart `S`, cieľ `G`. V akom poradí A* expanduje (vyberá z hranice) uzly?",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "options": [
+      { "text": "S, A, C, G", "correct": true },
+      { "text": "S, A, C, B, G", "correct": false },
+      { "text": "S, B, C, G", "correct": false },
+      { "text": "S, A, B, C, G", "correct": false },
+      { "text": "S, A, G", "correct": false }
+    ],
+    "explanation": "A* vyberá vždy uzol s najmenším `f = g + h`: `S` (7), potom `A` (2 + 5 = 7; `B` má 9), potom `C` (5 + 2 = 7), potom `G` (8 + 0 = 8). Uzol `B` (f = 9) sa vôbec neexpanduje. `S A C B G` je poradie UCS, `S B C G` poradie Greedy."
+  },
+  {
+    "id": "t6-q229",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf, štart `S`, cieľ `G`. V akom poradí expanduje uzly UCS (Uniform-Cost Search, bez heuristiky)?",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "options": [
+      { "text": "S, A, C, B, G", "correct": true },
+      { "text": "S, A, C, G", "correct": false },
+      { "text": "S, B, C, G", "correct": false },
+      { "text": "S, A, B, C, G", "correct": false },
+      { "text": "S, B, A, C, G", "correct": false }
+    ],
+    "explanation": "UCS vyberá uzol s najmenšou cenou prejdenej cesty `g`: `S` (0), `A` (2), `C` (2 + 3 = 5), `B` (6), `G` (8). Na rozdiel od A* expanduje aj `B`, lebo nemá heuristiku, ktorá by mu povedala, že `B` je horší smer. Nájdená cesta je rovnaká: S → A → C → G s cenou 8."
+  },
+  {
+    "id": "t6-q230",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf. Ktoré tvrdenia o heuristike `h` (vzdušná vzdialenosť do `G`) sú pravdivé?",
+    "code": "hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 7   h(A) = 5   h(B) = 3   h(C) = 2   h(G) = 0",
+    "options": [
+      { "text": "Heuristika je prípustná: pre každý uzol platí `h(n)` ≤ skutočná najlacnejšia cena z n do `G`.", "correct": true },
+      { "text": "Najlacnejšia cesta z `A` do `G` stojí 6.", "correct": true },
+      { "text": "Keby bolo `h(B) = 6`, heuristika by nebola prípustná, lebo najlacnejšia cesta z `B` do `G` stojí 4.", "correct": true },
+      { "text": "Heuristika nie je prípustná, lebo `h(S) = 7` je viac ako cena hrany S → A.", "correct": false },
+      { "text": "Prípustná heuristika sa musí pre každý uzol rovnať skutočnej cene do cieľa.", "correct": false }
+    ],
+    "explanation": "Skutočné najlacnejšie ceny do `G`: z `C` 3, z `B` 1 + 3 = 4, z `A` 3 + 3 = 6 (priama hrana stojí 9), zo `S` 8. Heuristika je všade menšia alebo rovná (7 ≤ 8, 5 ≤ 6, 3 ≤ 4, 2 ≤ 3), teda je prípustná. S `h(B) = 6` by nadhodnotila skutočnú cenu 4 a prípustná by nebola. Prípustnosť sa porovnáva so skutočnou cenou do cieľa, nie s cenou jednej hrany, a nevyžaduje rovnosť."
+  },
+  {
+    "id": "t6-q231",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Mapa miest: cesty sú obojsmerné, číslo je dĺžka cesty; `h` je vzdušná vzdialenosť do cieľa `Z`. Akú cenu (dĺžku) má cesta K → M → T → Z? Napíš číslo.",
+    "code": "cesty (dĺžka):\n  K - P : 4      K - M : 3\n  P - L : 5      M - L : 8\n  M - T : 6      L - Z : 4\n  T - Z : 9\n\nvzdušná vzdialenosť do Z:\n  h(K) = 10   h(P) = 8   h(M) = 11\n  h(L) = 4    h(T) = 7   h(Z) = 0",
+    "answers": [
+      "18",
+      "18.0"
+    ],
+    "explanation": "Cena cesty je súčet dĺžok hrán: 3 (K–M) + 6 (M–T) + 9 (T–Z) = 18. Heuristika sa do ceny cesty nezapočítava – slúži iba na odhad pri výbere ďalšieho uzla."
+  },
+  {
+    "id": "t6-q232",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Tá istá mapa miest, štart `K`, cieľ `Z`. Ktorú cestu nájde Greedy best-first search a akú má cenu?",
+    "code": "cesty (dĺžka):\n  K - P : 4      K - M : 3\n  P - L : 5      M - L : 8\n  M - T : 6      L - Z : 4\n  T - Z : 9\n\nvzdušná vzdialenosť do Z:\n  h(K) = 10   h(P) = 8   h(M) = 11\n  h(L) = 4    h(T) = 7   h(Z) = 0",
+    "options": [
+      { "text": "K → P → L → Z, cena 13", "correct": true },
+      { "text": "K → P → L → Z, cena 12", "correct": false },
+      { "text": "K → M → L → Z, cena 15", "correct": false },
+      { "text": "K → M → T → Z, cena 18", "correct": false },
+      { "text": "K → M → L → Z, cena 13", "correct": false }
+    ],
+    "explanation": "Greedy ide vždy do uzla s najmenším `h`: z `K` do `P` (8 < 11), z `P` do `L` (4), z `L` do `Z` (0). Cena je súčet dĺžok 4 + 5 + 4 = 13, nie súčet heuristík (8 + 4 + 0 = 12). Tu Greedy náhodou našiel aj najkratšiu cestu – zaručené to však nie je."
+  },
+  {
+    "id": "t6-q233",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Graf má na hranách cenu cesty a pri uzloch heuristiku `h(n)` (vzdušná vzdialenosť do cieľa `G`). Štart je `S`. Vypočítaj `f(D)` algoritmu A*, ak sa do `D` prišlo cestou S → A → D. Napíš číslo.",
+    "code": "hrany (cena cesty):\n  S -> A : 3      S -> B : 6\n  A -> C : 6      A -> D : 4\n  B -> C : 9      B -> D : 7\n  C -> G : 2      D -> G : 5\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 9   h(A) = 7   h(B) = 6\n  h(C) = 1   h(D) = 5   h(G) = 0",
+    "answers": [
+      "12",
+      "f(D) = 12",
+      "12.0"
+    ],
+    "explanation": "`g(D)` = 3 (S→A) + 4 (A→D) = 7, `h(D) = 5`, teda `f(D) = 7 + 5 = 12`. Cez `B` by bolo `g(D) = 6 + 7 = 13` a `f(D) = 18`."
+  },
+  {
+    "id": "t6-q234",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf, štart `S`, cieľ `G`. Po expandovaní `S` sú v hranici (frontier) uzly `A` a `B`. Ktoré tvrdenia sú pravdivé?",
+    "code": "hrany (cena cesty):\n  S -> A : 3      S -> B : 6\n  A -> C : 6      A -> D : 4\n  B -> C : 9      B -> D : 7\n  C -> G : 2      D -> G : 5\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 9   h(A) = 7   h(B) = 6\n  h(C) = 1   h(D) = 5   h(G) = 0",
+    "options": [
+      { "text": "A* vyberie `A`, lebo `f(A) = 10` je menšie ako `f(B) = 12`.", "correct": true },
+      { "text": "Greedy best-first vyberie `B`, lebo `h(B) = 6` je menšie ako `h(A) = 7`.", "correct": true },
+      { "text": "UCS vyberie `A`, lebo `g(A) = 3` je menšie ako `g(B) = 6`.", "correct": true },
+      { "text": "UCS vyberie `B`, lebo má menšiu heuristiku.", "correct": false },
+      { "text": "A* vyberie `B`, lebo `h(B)` je menšie ako `h(A)`.", "correct": false }
+    ],
+    "explanation": "`f(A) = 3 + 7 = 10`, `f(B) = 6 + 6 = 12` → A* vyberie `A`. Greedy porovnáva iba `h`: `h(B) = 6 < h(A) = 7` → `B`. UCS porovnáva iba `g`: 3 < 6 → `A`. UCS heuristiku nepoužíva vôbec."
+  },
+  {
+    "id": "t6-q235",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf. Akú cenu má cesta zo `S` do `G`, ktorú nájde A*? Napíš číslo.",
+    "code": "hrany (cena cesty):\n  S -> A : 3      S -> B : 6\n  A -> C : 6      A -> D : 4\n  B -> C : 9      B -> D : 7\n  C -> G : 2      D -> G : 5\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 9   h(A) = 7   h(B) = 6\n  h(C) = 1   h(D) = 5   h(G) = 0",
+    "answers": [
+      "11",
+      "11.0"
+    ],
+    "explanation": "A* expanduje `S` (f = 9), `A` (f = 10), `C` (g = 9, f = 10) a `G` (f = 11). Cesta S → A → C → G stojí 3 + 6 + 2 = 11. Ostatné cesty sú drahšie: S → A → D → G = 12, S → B → D → G = 18, S → B → C → G = 17."
+  },
+  {
+    "id": "t6-q236",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ten istý graf. Ktorú cestu zo `S` do `G` nájde Greedy best-first search a akú má cenu?",
+    "code": "hrany (cena cesty):\n  S -> A : 3      S -> B : 6\n  A -> C : 6      A -> D : 4\n  B -> C : 9      B -> D : 7\n  C -> G : 2      D -> G : 5\n\nheuristika (vzdušná vzdialenosť do G):\n  h(S) = 9   h(A) = 7   h(B) = 6\n  h(C) = 1   h(D) = 5   h(G) = 0",
+    "options": [
+      { "text": "S → B → C → G, cena 17", "correct": true },
+      { "text": "S → A → C → G, cena 11", "correct": false },
+      { "text": "S → B → D → G, cena 18", "correct": false },
+      { "text": "S → A → D → G, cena 12", "correct": false },
+      { "text": "S → B → C → G, cena 7", "correct": false }
+    ],
+    "explanation": "Greedy: zo `S` do `B` (h = 6 < 7), z `B` do `C` (h = 1 < 5), z `C` do `G`. Cena je 6 + 9 + 2 = 17. A* nájde S → A → C → G s cenou 11 – Greedy sa nechal zviesť malou heuristikou uzla `B` a zaplatil za drahé hrany."
+  },
+  {
+    "id": "t6-q237",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state):\n    frontier = deque([start_state])\n    visited = {start_state}\n    while frontier:\n        current_state = frontier.popleft()\n        if current_state.is_goal():\n            return current_state\n        for tile in current_state.get_possible_moves():\n            next_state = current_state.move_tile(tile)\n            if next_state not in visited:\n                visited.add(next_state)\n                frontier.append(next_state)\n    return None",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": true },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "`deque` s `popleft()` berie najstarší stav (FIFO) – to je BFS. DFS by použil `pop()` z konca zoznamu. Nie je tu halda (`heapq`) ani heuristika, takže to nemôže byť UCS, Greedy ani A*."
+  },
+  {
+    "id": "t6-q238",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state):\n    state_id = 0\n    open_list = [(0, state_id, start_state)]\n    closed_list = set()\n    g = {start_state: 0}\n    while open_list:\n        _, _id, current = heapq.heappop(open_list)\n        if current in closed_list:\n            continue\n        if current.is_goal():\n            return current\n        closed_list.add(current)\n        for tile in current.get_possible_moves():\n            neighbor = current.move_tile(tile)\n            if neighbor in closed_list:\n                continue\n            tentative_g = g[current] + 1\n            if tentative_g < g.get(neighbor, float(\"inf\")):\n                g[neighbor] = tentative_g\n                state_id += 1\n                heapq.heappush(open_list, (tentative_g, state_id, neighbor))\n    return None",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": true },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "Do haldy sa vkladá priorita `tentative_g` – iba cena prejdenej cesty `g(n)`, žiadna heuristika (funkcia nemá ani parameter `heuristic`). To je UCS. A* by mal `tentative_g + heuristic(neighbor)`, Greedy iba `heuristic(neighbor)`. BFS nepoužíva haldu, ale rad `deque`."
+  },
+  {
+    "id": "t6-q239",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód DFS z cvičenia. Čo patrí na miesto `[1]`?",
+    "code": "DFS(start, limit):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     ak [2]: skonči bez riešenia\n4.     vyber stav [3] frontier\n5.     ak je stav cieľový: vráť ho\n6.     pre každý možný ťah vytvor nasledujúci stav\n7.     ak nasledujúci stav ešte nie je vo visited:\n8.         pridaj ho do visited a na koniec frontier\n9. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "zásobník LIFO (`list`)", "correct": true },
+      { "text": "rad FIFO (`deque`)", "correct": false },
+      { "text": "prioritný rad podľa `h(n)`", "correct": false },
+      { "text": "prioritný rad podľa `g(n)`", "correct": false },
+      { "text": "množina (`set`)", "correct": false }
+    ],
+    "explanation": "DFS drží hranicu v zásobníku LIFO – v cvičení obyčajný zoznam `stack = [start_state]`, z ktorého sa berie `pop()`. Rad FIFO by z algoritmu urobil BFS, prioritný rad UCS / Greedy / A*."
+  },
+  {
+    "id": "t6-q240",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód DFS z cvičenia. Čo patrí na miesto `[2]`?",
+    "code": "DFS(start, limit):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     ak [2]: skonči bez riešenia\n4.     vyber stav [3] frontier\n5.     ak je stav cieľový: vráť ho\n6.     pre každý možný ťah vytvor nasledujúci stav\n7.     ak nasledujúci stav ešte nie je vo visited:\n8.         pridaj ho do visited a na koniec frontier\n9. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "počet expandovaných stavov dosiahol limit", "correct": true },
+      { "text": "hĺbka aktuálneho stavu je väčšia ako limit", "correct": false },
+      { "text": "frontier obsahuje viac stavov ako limit", "correct": false },
+      { "text": "heuristika aktuálneho stavu je väčšia ako limit", "correct": false },
+      { "text": "visited je prázdna", "correct": false }
+    ],
+    "explanation": "DFS z cvičenia má poistku `if expanded >= limit: return None, discovered, expanded` – počíta **expandované stavy** (predvolene 50 000), nie hĺbku. Bez nej by sa v osmičke mohlo túlať veľmi dlho po hlbokých vetvách."
+  },
+  {
+    "id": "t6-q241",
+    "topicId": "t6-vyhladavanie",
+    "week": 7,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód DFS z cvičenia. Čo patrí na miesto `[3]`?",
+    "code": "DFS(start, limit):\n1. frontier = [1], vlož doň začiatočný stav; visited = {začiatočný stav}\n2. kým frontier nie je prázdny:\n3.     ak [2]: skonči bez riešenia\n4.     vyber stav [3] frontier\n5.     ak je stav cieľový: vráť ho\n6.     pre každý možný ťah vytvor nasledujúci stav\n7.     ak nasledujúci stav ešte nie je vo visited:\n8.         pridaj ho do visited a na koniec frontier\n9. vráť \"riešenie neexistuje\"",
+    "options": [
+      { "text": "z konca (naposledy pridaný stav, `pop()`)", "correct": true },
+      { "text": "zo začiatku (najstarší stav, `popleft()`)", "correct": false },
+      { "text": "s najmenšou hodnotou `h(n)` z", "correct": false },
+      { "text": "s najmenšou hodnotou `g(n)` z", "correct": false },
+      { "text": "náhodne z", "correct": false }
+    ],
+    "explanation": "DFS vyberá naposledy pridaný stav – z konca (vrchu) zásobníka cez `stack.pop()`. Keďže sa aj pridáva na koniec, vzniká LIFO a algoritmus ide stále hlbšie. Výber zo začiatku je BFS."
+  },
+  {
+    "id": "t6-q242",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Pseudokód Greedy best-first search z cvičenia. Čo patrí na miesto `[1]`?",
+    "code": "Greedy_Best_First(start, goal):\n1. open_list = prioritný rad usporiadaný podľa [1]\n2. closed_list = prázdna množina\n3. vlož start do open_list\n4. kým open_list nie je prázdny:\n5.     current = stav z open_list s [2]\n6.     odstráň current z open_list\n7.     ak current = goal: vráť cestu\n8.     pridaj current do [3]\n9.     pre každého suseda stavu current:\n10.        ak je sused v closed_list: preskoč ho\n11.        ak sused nie je v open_list:\n12.            vlož ho do open_list\n13. vráť neúspech",
+    "options": [
+      { "text": "`h(n)`", "correct": true },
+      { "text": "`g(n)`", "correct": false },
+      { "text": "`g(n) + h(n)`", "correct": false },
+      { "text": "hĺbky uzla", "correct": false },
+      { "text": "poradia vloženia (FIFO)", "correct": false }
+    ],
+    "explanation": "Greedy radí hranicu iba podľa heuristiky `h(n)` – odhadu vzdialenosti do cieľa. Cenu už prejdenej cesty `g(n)` ignoruje, preto nie je optimálny. Podľa `g(n)` radí UCS, podľa `g(n) + h(n)` A*."
+  },
+  {
+    "id": "t6-q243",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Pseudokód Greedy best-first search z cvičenia. Čo patrí na miesto `[2]`?",
+    "code": "Greedy_Best_First(start, goal):\n1. open_list = prioritný rad usporiadaný podľa [1]\n2. closed_list = prázdna množina\n3. vlož start do open_list\n4. kým open_list nie je prázdny:\n5.     current = stav z open_list s [2]\n6.     odstráň current z open_list\n7.     ak current = goal: vráť cestu\n8.     pridaj current do [3]\n9.     pre každého suseda stavu current:\n10.        ak je sused v closed_list: preskoč ho\n11.        ak sused nie je v open_list:\n12.            vlož ho do open_list\n13. vráť neúspech",
+    "options": [
+      { "text": "najmenšou hodnotou `h`", "correct": true },
+      { "text": "najväčšou hodnotou `h`", "correct": false },
+      { "text": "najmenšou hodnotou `f = g + h`", "correct": false },
+      { "text": "najmenšou hodnotou `g`", "correct": false }
+    ],
+    "explanation": "Vyberá sa stav s najmenšou hodnotou `h` – ten, ktorý sa zdá najbližšie k cieľu. V kóde to robí `heapq.heappop(open_list)`, lebo priorita v halde je `heuristic(state)`."
+  },
+  {
+    "id": "t6-q244",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Pseudokód Greedy best-first search z cvičenia. Čo patrí na miesto `[3]`?",
+    "code": "Greedy_Best_First(start, goal):\n1. open_list = prioritný rad usporiadaný podľa [1]\n2. closed_list = prázdna množina\n3. vlož start do open_list\n4. kým open_list nie je prázdny:\n5.     current = stav z open_list s [2]\n6.     odstráň current z open_list\n7.     ak current = goal: vráť cestu\n8.     pridaj current do [3]\n9.     pre každého suseda stavu current:\n10.        ak je sused v closed_list: preskoč ho\n11.        ak sused nie je v open_list:\n12.            vlož ho do open_list\n13. vráť neúspech",
+    "options": [
+      { "text": "closed_list", "correct": true },
+      { "text": "open_list", "correct": false },
+      { "text": "cesty k cieľu", "correct": false },
+      { "text": "zásobníka", "correct": false }
+    ],
+    "explanation": "Expandovaný stav sa presunie do `closed_list` (uzavreté stavy), aby sa k nemu algoritmus už nevracal – krok 10 susedov z `closed_list` preskakuje. `open_list` je naopak hranica stavov, ktoré na expanziu ešte čakajú."
+  },
+  {
+    "id": "t6-q245",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód A*. Čo patrí na miesto `[1]`?",
+    "code": "A_Star(start, goal):\n1. open_list = prioritný rad usporiadaný podľa f(n) = [1]\n2. closed_list = prázdna množina; g(start) = 0\n3. kým open_list nie je prázdny:\n4.     current = stav z open_list s najmenším f\n5.     ak current = goal: vráť cestu\n6.     pridaj current do closed_list\n7.     pre každého suseda stavu current:\n8.         ak je sused v closed_list: preskoč ho\n9.         nové_g = [2]\n10.        ak [3]:\n11.            g(sused) = nové_g\n12.            vlož suseda do open_list s prioritou f(sused)\n13. vráť neúspech",
+    "options": [
+      { "text": "`g(n) + h(n)`", "correct": true },
+      { "text": "`h(n)`", "correct": false },
+      { "text": "`g(n)`", "correct": false },
+      { "text": "`g(n) − h(n)`", "correct": false },
+      { "text": "`g(n) · h(n)`", "correct": false }
+    ],
+    "explanation": "A* hodnotí uzol súčtom `f(n) = g(n) + h(n)`: `g` je cena cesty zo štartu do n, `h` odhad ceny z n do cieľa. Iba `h(n)` používa Greedy, iba `g(n)` UCS."
+  },
+  {
+    "id": "t6-q246",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód A*. Čo patrí na miesto `[2]`?",
+    "code": "A_Star(start, goal):\n1. open_list = prioritný rad usporiadaný podľa f(n) = [1]\n2. closed_list = prázdna množina; g(start) = 0\n3. kým open_list nie je prázdny:\n4.     current = stav z open_list s najmenším f\n5.     ak current = goal: vráť cestu\n6.     pridaj current do closed_list\n7.     pre každého suseda stavu current:\n8.         ak je sused v closed_list: preskoč ho\n9.         nové_g = [2]\n10.        ak [3]:\n11.            g(sused) = nové_g\n12.            vlož suseda do open_list s prioritou f(sused)\n13. vráť neúspech",
+    "options": [
+      { "text": "`g(current)` + cena kroku z current do suseda", "correct": true },
+      { "text": "`h(current)` + cena kroku z current do suseda", "correct": false },
+      { "text": "`g(current) + h(sused)`", "correct": false },
+      { "text": "cena kroku z current do suseda", "correct": false },
+      { "text": "`f(current)` + cena kroku z current do suseda", "correct": false }
+    ],
+    "explanation": "Cena cesty do suseda cez `current` je cena cesty do `current` plus cena kroku: v kóde z cvičenia `tentative_g = g[current] + 1` (v osmičke stojí každý ťah 1). Heuristika do `g` nepatrí – pripočíta sa až pri výpočte priority `f`."
+  },
+  {
+    "id": "t6-q247",
+    "topicId": "t6-vyhladavanie",
+    "week": 8,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Slovne popísaný pseudokód A*. Čo patrí na miesto `[3]`?",
+    "code": "A_Star(start, goal):\n1. open_list = prioritný rad usporiadaný podľa f(n) = [1]\n2. closed_list = prázdna množina; g(start) = 0\n3. kým open_list nie je prázdny:\n4.     current = stav z open_list s najmenším f\n5.     ak current = goal: vráť cestu\n6.     pridaj current do closed_list\n7.     pre každého suseda stavu current:\n8.         ak je sused v closed_list: preskoč ho\n9.         nové_g = [2]\n10.        ak [3]:\n11.            g(sused) = nové_g\n12.            vlož suseda do open_list s prioritou f(sused)\n13. vráť neúspech",
+    "options": [
+      { "text": "`nové_g` je menšie ako doteraz známe `g(sused)` (pre neobjavený stav nekonečno)", "correct": true },
+      { "text": "`nové_g` je väčšie ako doteraz známe `g(sused)`", "correct": false },
+      { "text": "`h(sused)` je menšie ako `h(current)`", "correct": false },
+      { "text": "sused ešte nie je v open_list", "correct": false },
+      { "text": "`f(sused)` je menšie ako `f(current)`", "correct": false }
+    ],
+    "explanation": "Sused sa vloží (znova) do hranice iba vtedy, keď sa k nemu našla lacnejšia cesta než doteraz: `if tentative_g < g.get(neighbor, float(\"inf\"))`. Pre ešte neobjavený stav je doterajšia cena nekonečno, takže podmienka platí vždy. Podmienka „sused nie je v open_list“ patrí ku Greedy."
   }
 ]

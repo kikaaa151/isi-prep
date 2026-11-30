@@ -4,6 +4,64 @@ Zdroje: prednáška J. Gazdu z roku 2026 „Vyhľadávanie bez informácie“ (t
 
 > Odporúčanie cvičiaceho: vizualizácia [PathFinding.js](https://qiao.github.io/PathFinding.js/visual/) – nakresli prekážku medzi štart a cieľ a sleduj, ktoré políčka algoritmus expanduje a akú cestu nájde. Porovnaj Breadth-First-Search (BFS), Dijkstra (= UCS), Best-First-Search (= Greedy) a `A*`; voľba *Bi-directional* zapne obojsmerné hľadanie. DFS tam nie je – skús si ho v GUI z cvičenia.
 
+## Ťahák: algoritmy v skratke
+
+Každý algoritmus na pár riadkov – čo robí, z čoho vyberá ďalší uzol, čo zaručuje a ako ho spoznáš v kóde. Podrobnosti sú v ďalších sekciách.
+
+### Ťahák: BFS (do šírky)
+
+- **Čo robí:** prehľadáva po úrovniach – najprv všetko v hĺbke 1, potom 2, 3, …
+- **Hranica:** rad FIFO (`deque`); berie sa **najstarší** stav cez `popleft()`, nové idú na koniec (`append`).
+- **Heuristika:** žiadna (slepé hľadanie).
+- **Zaručuje:** úplné; najkratšie riešenie na **počet krokov** (optimálne len pri rovnakých cenách krokov).
+- **Slabina:** pamäť `O(b^d)` – drží celú úroveň.
+- **V kóde spoznáš podľa:** `deque` + `popleft()`. Na strome: `D L M N P R` (po riadkoch).
+
+### Ťahák: DFS (do hĺbky)
+
+- **Čo robí:** ide jednou vetvou čo najhlbšie, vracia sa až v slepej uličke.
+- **Hranica:** zásobník LIFO (`list`); berie sa **naposledy pridaný** stav cez `pop()`.
+- **Heuristika:** žiadna.
+- **Zaručuje:** nič o dĺžke – vráti prvé riešenie, na ktoré narazí (**nie je optimálne**). Úplné len v konečnom priestore s `visited`.
+- **Výhoda:** pamäť `O(b·m)` – oveľa menej ako BFS.
+- **V kóde spoznáš podľa:** `stack.pop()` a `limit` (počet **expandovaných** stavov, nie hĺbka). Na strome: `D L N M P R` (vetvu po vetve).
+
+### Ťahák: UCS (Uniform-Cost Search)
+
+- **Čo robí:** expanduje uzol s najmenšou **cenou cesty od štartu** `g(n)`.
+- **Hranica:** prioritný rad (`heapq`) podľa `g(n)`.
+- **Heuristika:** žiadna – UCS je `A*` s `h(n) = 0`. O polohe cieľa nič nevie, šíri sa rovnomerne do všetkých smerov.
+- **Zaručuje:** úplné a **optimálne aj pri rôznych cenách hrán** (ceny musia byť kladné).
+- **Slabina:** expanduje veľa uzlov. Pri rovnakých cenách krokov sa správa ako BFS.
+- **V kóde spoznáš podľa:** `heappush(open_list, (tentative_g, …))` – v priorite je iba `g`.
+
+### Ťahák: Greedy best-first
+
+- **Čo robí:** expanduje uzol, ktorý **vyzerá najbližšie k cieľu**.
+- **Hranica:** prioritný rad podľa `h(n)`; expandované stavy idú do `closed_list`.
+- **Heuristika:** iba `h(n)` – odhad ceny z n do cieľa (vzdušná vzdialenosť, Manhattan). Cenu už prejdenej cesty `g(n)` **ignoruje**.
+- **Zaručuje:** nič – **nie je optimálne** ani s prípustnou heuristikou. Býva však rýchle.
+- **Typická chyba:** nechá sa zviesť uzlom s malým `h`, ku ktorému vedie drahá hrana.
+- **V kóde spoznáš podľa:** `heappush(open_list, (heuristic(neighbor), …))` a žiadny slovník `g`.
+
+### Ťahák: A*
+
+- **Čo robí:** expanduje uzol s najmenším `f(n) = g(n) + h(n)` – cena prejdenej cesty + odhad zvyšku.
+- **Hranica:** prioritný rad podľa `f(n)`; slovník `g` drží najlacnejšiu známu cestu do každého stavu.
+- **Heuristika:** `h(n)` sa **pripočíta** ku `g(n)`. Musí byť **prípustná** (`h(n) ≤ h*(n)`, nenadhodnocuje) – pri graph search **konzistentná**.
+- **Zaručuje:** úplné a **optimálne** (pri prípustnej, resp. konzistentnej heuristike).
+- **Slabina:** pamäť – drží všetky vygenerované uzly.
+- **V kóde spoznáš podľa:** `tentative_g + heuristic(neighbor)` a podmienky `tentative_g < g.get(neighbor, float("inf"))`.
+
+### Ťahák: ako funguje heuristika
+
+- **Čo to je:** `h(n)` je **odhad** ceny najlacnejšej cesty zo stavu n do cieľa. V cieli je `h = 0`. Nie je to skutočná cena – tú (`h*`) nepoznáme.
+- **Ako sa počíta `f`:** `g(n)` = **súčet cien hrán** od štartu po n; k tomu sa pripočíta `h` **iba posledného uzla**. Heuristiky uzlov po ceste sa nesčítavajú. Príklad: cesta S → A → C s hranami 2 a 3, `h(C) = 2` → `f(C) = (2 + 3) + 2 = 7`.
+- **Kto čo používa:** UCS iba `g`, Greedy iba `h`, `A*` súčet `g + h`. BFS a DFS nič.
+- **Prípustná** = nikdy nenadhodnotí (`h ≤ h*`). Vzdušná vzdialenosť je prípustná: cesta nemôže byť kratšia než priama čiara.
+- **Osmička, h1 – misplaced tiles:** počet dlaždíc, ktoré nie sú na svojom mieste (medzera sa neráta).
+- **Osmička, h2 – Manhattan:** pre každú dlaždicu `|Δriadok| + |Δstĺpec|` od jej cieľového políčka, všetko sčítať. Dlaždica 1 v pravom dolnom rohu namiesto ľavého horného prispeje do h1 hodnotou 1, do h2 hodnotou 2 + 2 = 4. Platí `h2 ≥ h1`, preto `A*` s Manhattanom expanduje menej uzlov.
+
 ## Agenty
 
 **Agent** vníma prostredie (senzory → vnemy) a koná v ňom (akcie).

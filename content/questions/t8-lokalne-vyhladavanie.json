@@ -725,5 +725,65 @@
       "import math"
     ],
     "explanation": "`math.exp` je zo štandardného modulu `math`, ktorý treba importovať (`import math`); náhodné čísla dáva modul `random`."
+  },
+  {
+    "id": "t8-q201",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state, t_start=2.0, cooling=0.995, t_min=0.001, max_steps=20_000):\n    current = start_state\n    history = [current]\n    T = t_start\n    for _ in range(max_steps):\n        if current.is_goal() or T < t_min:\n            break\n        neighbor = current.random_neighbor()\n        delta = neighbor.conflicts() - current.conflicts()\n        if delta < 0 or random.random() < math.exp(-delta / T):\n            current = neighbor\n        history.append(current)\n        T = T * cooling\n    return current, history",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": true },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "Poznávacie znaky simulovaného žíhania: teplota `T`, ktorá sa ochladzuje (`T = T * cooling`), náhodný sused (`random_neighbor()`) a prijatie horšieho suseda s pravdepodobnosťou `exp(-delta / T)`. Hill climbing berie najlepšieho suseda a horšieho nikdy neprijme; genetický algoritmus pracuje s populáciou, krížením a mutáciou."
+  },
+  {
+    "id": "t8-q202",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state, max_steps=1000):\n    current = start_state\n    history = [current]\n    for _ in range(max_steps):\n        if current.is_goal():\n            break\n        neighbor = current.best_neighbor()\n        if neighbor.conflicts() >= current.conflicts():\n            break\n        current = neighbor\n        history.append(current)\n    return current, history",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": true },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": false }
+    ],
+    "explanation": "Kód berie vždy najlepšieho suseda (`best_neighbor()`) a skončí, keď sused nie je lepší (`>=`) – to je hill climbing, ktorý uviazne v lokálnom optime. Simulované žíhanie by malo teplotu `T` a prijímalo by aj horšieho suseda s pravdepodobnosťou `exp(-delta / T)`. Nie je tu hranica (frontier) ani populácia."
+  },
+  {
+    "id": "t8-q203",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "text": "Ktorý algoritmus implementuje tento kód?",
+    "code": "def search(start_state, population_size=100, generations=1000, mutation_rate=0.5, elite=2):\n    n = start_state.n\n    population = [start_state] + [NQueensState.random(n) for _ in range(population_size - 1)]\n    for _ in range(generations):\n        population.sort(key=lambda s: s.conflicts())\n        if population[0].is_goal():\n            break\n        new_population = population[:elite]\n        while len(new_population) < population_size:\n            parent1 = tournament_selection(population)\n            parent2 = tournament_selection(population)\n            child = parent1.crossover(parent2)\n            if random.random() < mutation_rate:\n                child = child.mutate()\n            new_population.append(child)\n        population = new_population\n    return min(population, key=lambda s: s.conflicts())",
+    "options": [
+      { "text": "BFS (prehľadávanie do šírky)", "correct": false },
+      { "text": "DFS (prehľadávanie do hĺbky)", "correct": false },
+      { "text": "UCS (Uniform-Cost Search)", "correct": false },
+      { "text": "Greedy best-first search", "correct": false },
+      { "text": "A*", "correct": false },
+      { "text": "Hill climbing", "correct": false },
+      { "text": "Simulované žíhanie", "correct": false },
+      { "text": "Genetický algoritmus", "correct": true }
+    ],
+    "explanation": "Populácia jedincov, výber rodičov (`tournament_selection`), kríženie (`crossover`), mutácia (`mutate`) a elitizmus (`population[:elite]`) sú znaky genetického algoritmu. Hill climbing a simulované žíhanie pracujú s jediným aktuálnym stavom."
   }
 ]

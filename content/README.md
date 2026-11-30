@@ -131,7 +131,9 @@ a single wrong tick means zero points for the question.
 - `id` unique across all files: `<topic number>-qNN` (`t4-q01`), Quizlet ones `qz-NN`.
 - `type`: `theory` (concepts, properties, definitions) or `practical` (reading code, output of code, the missing
   line, the right API call, tracing an algorithm on a small example).
-- `source`: `moodle` | `lecture` | `teams` | `archive` | `quizlet` | `generated` – where the tested fact comes from.
+- `source`: `moodle` | `lecture` | `teams` | `archive` | `quizlet` | `generated` | `zapocet` – where the tested
+  fact comes from. `zapocet` ("Zo zápočtu") marks the word problems modelled on the task types students reported
+  from the real credit test (see below).
 - `week`: 1–10, or `null` when it is not tied to one week.
 - `options`: 4–6 items, at least one correct **and** at least one wrong. Do not use "všetky uvedené" / "žiadna
   z uvedených". Vary the number of correct options (1, 2, 3…) so it cannot be guessed. Plausible distractors only.
@@ -141,6 +143,23 @@ a single wrong tick means zero points for the question.
 - Optional `"disputed": true` + a sentence in `explanation` when a Quizlet answer contradicts the lectures.
 - Every fact must be backed by the course materials (for the search/CSP topics: the exercise materials, the
   lectures of J. Gazda from 2026 and 2020, and standard AIMA definitions). No trick questions on trivia.
+
+### Word problems from the credit test (`"source": "zapocet"`)
+
+Practical questions in t6–t8 that copy the task types of the real test (the app has no images or dropdowns, so
+the picture is drawn as text in `code` and a dropdown becomes a single-choice or a fill-in question):
+
+- a small tree → the BFS / DFS visiting order (children left to right);
+- a graph with edge costs and a straight-line heuristic → `f(n) = g(n) + h(n)`, the expansion order, the path
+  found by A* / Greedy / UCS and its cost;
+- a long code → which algorithm it is, **8 options** (the only source allowed more than 6 options); rename the
+  function so that its name does not give the answer away;
+- a pseudocode described in words with numbered gaps `[1]`, `[2]`… → one question per gap;
+- a Sudoku grid (`.` = empty, `Y` = the marked cell) → the cell chosen without a heuristic (`find_empty`) and
+  with MRV, the domain of `Y`, the effect of forward checking.
+
+Every number, order and domain must be computed by running code, never worked out by hand. Avoid graphs where a
+tie decides the expansion order. The Sudoku grids are the `easy` / `medium` / `hard` boards of the exercise.
 
 ### Fill-in questions (*dopisovacie*)
 

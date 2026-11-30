@@ -6,6 +6,7 @@
   const ISI = window.ISI = { views: {}, data: null, ui: {} };
 
   const SOURCE_LABELS = {
+    zapocet: 'Zo zápočtu',
     moodle: 'Moodle', lecture: 'Prednáška', teams: 'Teams', archive: 'Archív', quizlet: 'Quizlet', generated: 'Doplnená'
   };
   const TYPE_LABELS = { theory: 'Teoretická', practical: 'Praktická' };
@@ -122,7 +123,8 @@
   }
 
   function sourceBadge(source) {
-    return badge(SOURCE_LABELS[source] || source, source === 'quizlet' ? 'warn' : null, 'Zdroj otázky');
+    const kind = source === 'quizlet' ? 'warn' : source === 'zapocet' ? 'accent' : null;
+    return badge(SOURCE_LABELS[source] || source, kind, 'Zdroj otázky');
   }
 
   function questionBadges(question) {
@@ -370,7 +372,7 @@
         'Sporná otázka: odpoveď z Quizletu je v rozpore s prednáškami – riaď sa vysvetlením.') : null);
   }
 
-  // Digits 1-6 toggle the options, Enter confirms. Returns the function that removes the handler.
+  // Digits 1-8 toggle the options, Enter confirms. Returns the function that removes the handler.
   function questionKeys(root, onEnter) {
     function handler(event) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
@@ -378,7 +380,7 @@
       const target = event.target;
       const tag = target && target.tagName;
       if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && target.type !== 'checkbox')) return;
-      if (/^[1-6]$/.test(event.key)) {
+      if (/^[1-8]$/.test(event.key)) {
         const input = root.querySelector('input[data-option="' + (Number(event.key) - 1) + '"]');
         if (input && !input.disabled) {
           input.click();

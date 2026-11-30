@@ -2,6 +2,66 @@
 
 Podklad: cvičenie z 9. týždňa (Sudoku – `core/board.py`, `core/solver.py`), prednášky J. Gazdu z roku 2020 „CSP 1“ a „CSP 2“ (z archívu videí 2020; z roku 2026 sú k dispozícii len prednášky k týždňom 7–8 o vyhľadávaní) a štandardné definície z Russell & Norvig (AIMA).
 
+## Ťahák: algoritmy v skratke
+
+Každý postup na pár riadkov – čo robí, akú heuristiku používa a ako ho spoznáš v kóde Sudoku. Podrobnosti sú v ďalších sekciách.
+
+### Ťahák: hrubá sila
+
+- **Čo robí:** slepé DFS – do prázdnych buniek skúša 1..9 **bez kontroly** ohraničení.
+- **Kedy kontroluje:** až na úplne zaplnenej doske (`_check_full_board`).
+- **Heuristika:** žiadna.
+- **Cena:** až `9^k` dosiek pre k prázdnych buniek – na bežnom Sudoku nedobehne.
+- **V kóde spoznáš podľa:** `for val in range(1, 10)` a žiadne `get_domain`.
+
+### Ťahák: backtracking
+
+- **Čo robí:** DFS, ktoré v každom kroku priradí **jednu** premennú a skúša **iba konzistentné hodnoty** (`get_domain`).
+- **Slepá ulička:** keď žiadna hodnota nevedie k riešeniu, bunku vynuluje (`grid[r][c] = 0`) a vráti sa o krok späť.
+- **Bez heuristiky:** bunku vyberá `find_empty()` – prvá prázdna po riadkoch zhora a zľava; hodnoty skúša vzostupne.
+- **Zaručuje:** úplný – ak riešenie existuje, nájde ho. Najhorší prípad je stále exponenciálny `O(d^n)`.
+- **V kóde spoznáš podľa:** priraď → rekurzia → `grid[r][c] = 0` → `return False`.
+
+### Ťahák: MRV (Minimum Remaining Values)
+
+- **Na čo odpovedá:** **ktorú bunku** (premennú) vybrať ako ďalšiu.
+- **Ako funguje heuristika:** pre každú prázdnu bunku spočíta doménu (hodnoty, ktoré nie sú v jej riadku, stĺpci ani bloku) a vyberie bunku s **najmenšou** doménou.
+- **Princíp:** *fail-first* – najviac obmedzená bunka zlyhá najskôr, takže zlá vetva sa odreže skoro.
+- **Zhoda:** porovnanie je ostré (`<`), vyhráva **prvá** nájdená bunka po riadkoch.
+- **V kóde spoznáš podľa:** `len(domain) < len(best_domain)` v `select_unassigned_mrv`.
+
+### Ťahák: LCV (Least Constraining Value)
+
+- **Na čo odpovedá:** **v akom poradí** skúšať hodnoty už vybranej bunky.
+- **Ako funguje heuristika:** najprv hodnota, ktorá susedom (bunky v tom istom riadku, stĺpci a bloku) **vylúči najmenej možností**.
+- **Princíp:** *fail-last* – nechať si čo najviac možností, stačí jedno riešenie.
+- **Pozor:** kód z cvičenia (`sort_values_lcv`) počíta prázdnych susedov, do ktorých sa hodnota **nedá** vložiť, a radí vzostupne – inak než učebnica.
+- **Bez LCV:** hodnoty idú vzostupne 1..9.
+
+### Ťahák: forward checking
+
+- **Čo robí:** po každom priradení skontroluje **dopredu** domény nepriradených susedov.
+- **Kedy vetvu zahodí:** keď niektorej prázdnej bunke nezostane **žiadna** legálna hodnota – nečaká, kým na ňu príde rad.
+- **Nie je to heuristika** poradia, ale filtrovanie domén; dá sa kombinovať s MRV aj LCV.
+- **Slabina:** vidí iba vzťah priradená bunka → jej susedia; konflikt medzi dvoma nepriradenými bunkami nezistí (to rieši AC-3).
+- **V kóde spoznáš podľa:** `ok = all(self.board.get_domain(rr, cc) for …)` hneď po priradení.
+
+### Ťahák: AC-3 (hranová konzistencia)
+
+- **Čo robí:** z domén odstraňuje hodnoty, ktoré nemajú „podporu“ u suseda.
+- **Hrana `X → Y` je konzistentná**, ak ku každej hodnote z `X` existuje vyhovujúca hodnota v `Y`; inak sa hodnota odstráni **z `X`**.
+- **Ako pracuje:** front všetkých hrán; keď sa doména `X` zmenší, do frontu sa vrátia hrany `Z → X`.
+- **Výsledok:** menší priestor na hľadanie, nie riešenie; prázdna doména = zlyhanie.
+- **Cena:** `O(e · d³)`; silnejšie než forward checking, ale drahšie.
+
+### Ťahák: min-conflicts
+
+- **Čo robí:** lokálne hľadanie – začne z **úplného náhodného** priradenia a opravuje ho.
+- **Krok:** vyberie **náhodnú premennú v konflikte** a dá jej hodnotu, ktorá porušuje **najmenej** ohraničení.
+- **Heuristika:** počet konfliktov (porušených ohraničení) – minimalizuje sa.
+- **Zaručuje:** nič – nie je úplný, môže uviaznuť v lokálnom minime.
+- **Sila:** veľmi rýchly aj na obrovských problémoch (milión dám asi za 50 krokov).
+
 ## Čo je CSP
 
 **Problém splnenia ohraničení** (constraint satisfaction problem, CSP) je daný trojicou:

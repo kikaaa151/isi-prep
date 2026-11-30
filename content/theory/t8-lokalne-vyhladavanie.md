@@ -2,6 +2,53 @@
 
 Podklad: cvičenie z 10. týždňa (N-dám – `core/state.py`, `core/algorithms.py`, na porovnanie `core/search_state.py` a `core/search_algorithms.py`), prednáška J. Gazdu z roku 2020 „CSP 2“ (lokálne hľadanie, local beam, genetické algoritmy; z archívu videí) a štandardné definície z Russell & Norvig (AIMA).
 
+## Ťahák: algoritmy v skratke
+
+Každý algoritmus na pár riadkov – čo robí, ako používa heuristiku a ako ho spoznáš v kóde N dám. Podrobnosti sú v ďalších sekciách.
+
+### Ťahák: heuristika pri N dámach
+
+- **Stav:** v každom stĺpci jedna dáma, `queens[col] = row`.
+- **Heuristika:** `h = conflicts()` = počet **dvojíc** dám, ktoré sa ohrozujú (rovnaký riadok alebo diagonála).
+- **Smer:** `h` sa **minimalizuje**, `h = 0` je riešenie.
+- **Sused:** presun **jednej** dámy do iného riadku v jej stĺpci → `N · (N − 1)` susedov.
+- **Príklad:** `(0, 1, 2, 3)` – všetky štyri na jednej diagonále → `4 · 3 / 2 = 6` konfliktov.
+
+### Ťahák: hill climbing
+
+- **Čo robí:** v každom kroku prejde do **najlepšieho suseda** (`best_neighbor()`).
+- **Heuristika:** porovnáva `conflicts()` suseda a aktuálneho stavu.
+- **Kedy skončí:** keď sused nie je lepší (`>=`) – teda aj na planine.
+- **Horší stav:** neprijme **nikdy**; pamätá si iba aktuálny stav.
+- **Zaručuje:** nič – uviazne v lokálnom optime (8 dám vyrieši asi na 14 %).
+- **V kóde spoznáš podľa:** `best_neighbor()` a `if neighbor.conflicts() >= current.conflicts(): break`.
+
+### Ťahák: random-restart hill climbing
+
+- **Čo robí:** keď hill climbing uviazne, spustí ho znova z **nového náhodného** stavu.
+- **Heuristika:** tá istá ako pri hill climbingu (`conflicts()`).
+- **Behy sú nezávislé** – z predošlého pokusu sa nič neprenáša.
+- **Úspech:** pri pravdepodobnosti `p` jedného behu treba priemerne `1 / p` behov (8 dám: asi 7).
+- **V kóde spoznáš podľa:** `hill_climbing(NQueensState.random(n))` v cykle do `max_restarts`.
+
+### Ťahák: simulované žíhanie
+
+- **Čo robí:** vyberie **náhodného** suseda (`random_neighbor()`), nie najlepšieho.
+- **Heuristika:** `delta = h(sused) − h(aktuálny)`; lepší sused (`delta < 0`) sa prijme vždy.
+- **Horší stav:** prijme s pravdepodobnosťou `exp(−delta / T)` – tak unikne z lokálneho optima.
+- **Teplota:** `T = T · cooling` postupne klesá. Vysoká `T` = náhodná prechádzka, nízka `T` = hill climbing.
+- **Zaručuje:** globálne optimum iba teoreticky (pri veľmi pomalom chladnutí).
+- **V kóde spoznáš podľa:** `T`, `cooling`, `math.exp(-delta / T)`.
+
+### Ťahák: genetický algoritmus
+
+- **Čo robí:** vyvíja celú **populáciu** stavov, nie jeden stav.
+- **Heuristika (fitness):** `conflicts()` – populácia sa podľa nej zoradí, menej je lepšie.
+- **Selekcia:** turnaj – najlepší z `k = 3` náhodne vybraných jedincov sa stane rodičom.
+- **Kríženie a mutácia:** dieťa = začiatok jedného rodiča + zvyšok druhého (`crossover`); s pravdepodobnosťou `mutation_rate` sa mu náhodne presunie jedna dáma (`mutate`).
+- **Elitizmus:** `elite = 2` najlepší prechádzajú do ďalšej generácie nezmenení.
+- **V kóde spoznáš podľa:** `population`, `tournament_selection`, `crossover`, `mutate`.
+
 ## Systematické vs. lokálne vyhľadávanie
 
 | | Systematické (BFS, DFS, UCS, A*) | Lokálne (hill climbing, SA, GA, min-conflicts) |
