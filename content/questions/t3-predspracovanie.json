@@ -618,25 +618,25 @@
     "explanation": "Po prvom `drop` ostanú 3 stĺpce (`pclass`, `age`, `sex`). One-hot kódovanie nahradí jeden stĺpec `pclass` tromi stĺpcami 0/1 – jeden na každú triedu: 3 − 1 + 3 = 5 stĺpcov. Riadkov je stále 8, lebo `fillna` nič neodstraňuje."
   },
   {
-    "id": "t3-q204",
+    "id": "t3-q211",
     "topicId": "t3-predspracovanie",
     "week": 4,
     "type": "practical",
     "source": "zapocet",
     "kind": "dataset",
-    "text": "Titanic z cvičenia: súbor `titanic.txt` má 1313 riadkov a 11 stĺpcov. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X_test`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
-    "code": "titanic_data = pd.read_csv('data/titanic.txt')\ntitanic_y = np.array(titanic_data.survived)\ntitanic_reduced = titanic_data.drop(columns=[\n    \"row.names\", \"survived\", \"name\", \"embarked\", \"home.dest\", \"room\", \"ticket\", \"boat\"])\n\n# ... vek sa doplní priemerom, sex a pclass sa zakódujú (LabelEncoder),\n# ... ohe_coded = one-hot kódovanie stĺpca pclass (3 triedy)\n\ntitanic_reduced = titanic_reduced.drop(columns=[\"pclass\"])\ntitanic_reduced[\"class 1\"] = ohe_coded[:, 0]\ntitanic_reduced[\"class 2\"] = ohe_coded[:, 1]\ntitanic_reduced[\"class 3\"] = ohe_coded[:, 2]\n\nX_train, X_test, y_train, y_test = train_test_split(\n    titanic_reduced, titanic_y, test_size=0.25, random_state=33)\nprint(X_test.shape)",
+    "text": "Tabuľka zákazníkov s chýbajúcimi hodnotami vo viacerých stĺpcoch. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X` na konci? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"id\":     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],\n    \"city\":   [\"KE\", \"BA\", \"KE\", \"PO\", \"BA\", \"KE\", \"PO\", \"BA\", \"KE\", \"PO\"],\n    \"age\":    [25, np.nan, 31, 40, np.nan, 22, 35, np.nan, 28, 45],\n    \"income\": [1200, 900, np.nan, 1500, 1100, np.nan, 1300, 1000, 950, 1400],\n    \"note\":   [np.nan, \"x\", np.nan, np.nan, \"y\", np.nan, np.nan, np.nan, \"z\", np.nan],\n    \"bought\": [\"yes\", \"no\", \"yes\", \"yes\", \"no\", \"no\", \"yes\", \"no\", \"no\", \"yes\"],\n})\n\ndf = df.drop(columns=[\"id\"])\ndf[\"age\"] = df[\"age\"].fillna(df[\"age\"].mean())\ndf = df.dropna(axis=1)\ndf[\"city\"] = LabelEncoder().fit_transform(df[\"city\"])\nX = df.drop(columns=[\"bought\"])\nprint(X.shape)",
     "answers": [
-      "329, 5",
-      "(329, 5)",
-      "329 5",
-      "329 x 5",
-      "329x5",
-      "329 × 5",
-      "329; 5",
-      "329 a 5"
+      "10, 2",
+      "(10, 2)",
+      "10 2",
+      "10 x 2",
+      "10x2",
+      "10 × 2",
+      "10; 2",
+      "10 a 2"
     ],
-    "explanation": "Z 11 stĺpcov sa 8 odstráni – ostanú 3 (`pclass`, `age`, `sex`). Stĺpec `pclass` sa nahradí tromi stĺpcami one-hot kódovania: 3 − 1 + 3 = 5 atribútov. Doplnenie veku priemerom žiadny riadok neodstráni, takže sa delí všetkých 1313 vzoriek: 0,25 × 1313 = 328,25 a počet testovacích vzoriek sa zaokrúhľuje nahor na 329 (trénovacích je 984)."
+    "explanation": "Po `drop(columns=[\"id\"])` ostane 10 × 5 (`city`, `age`, `income`, `note`, `bought`). `fillna` doplní vek priemerom, takže v `age` už nič nechýba. `dropna(axis=1)` nezahadzuje **riadky**, ale **stĺpce**, v ktorých ešte chýba aspoň jedna hodnota – to sú `income` a `note`; riadkov ostáva 10. `LabelEncoder` iba prepíše texty v `city` na čísla 0, 1, 2 a tvar nemení. Nakoniec sa odoberie cieľ `bought`: 10 riadkov, 2 stĺpce (`city`, `age`). Pasce: s `dropna()` bez `axis=1` by sa zahodili riadky a ostalo by (3, 4); bez `fillna` by zmizol aj stĺpec `age` – (10, 1)."
   },
   {
     "id": "t3-q205",
