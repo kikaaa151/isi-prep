@@ -756,5 +756,89 @@
       {"options": ["statistics_", "mean_", "strategy", "classes_", "n_features_in_", "feature_names_in_"], "answer": "statistics_"}
     ],
     "explanation": "**[1]** Na trénovacej množine sa imputer učí priemer a hneď ho dopĺňa: `fit_transform`. **[2]** Testovacia množina sa doplní priemerom **trénovacej**: len `transform`. `fit_transform` by vypočítal nový priemer z testovacích dát – únik informácie. **[3]** Naučené hodnoty (tu priemer veku) má imputer v atribúte `statistics_`; `strategy` je len názov stratégie `'mean'`."
+  },
+  {
+    "id": "t3-q212",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Súbor `studenti.csv` má hlavičku a 400 riadkov dát s 9 stĺpcami: poradové číslo (prvý stĺpec), `meno`, šesť číselných príznakov a cieľ `vysledok`. V 25 riadkoch chýba aspoň jedna hodnota. Koľko vzoriek (riadkov) a atribútov (stĺpcov) má `X`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "df = pd.read_csv('studenti.csv', index_col=0)\ndf = df.drop(columns=['meno'])\ndf = df.dropna()\nX = df.drop(columns=['vysledok'])\ny = df['vysledok']\nprint(X.shape)",
+    "answers": [
+      "375, 6",
+      "(375, 6)",
+      "375 6",
+      "375 x 6",
+      "375x6",
+      "375 × 6",
+      "375; 6",
+      "375 a 6"
+    ],
+    "explanation": "Hlavička nie je vzorka, riadkov je 400. `index_col=0` urobí z prvého stĺpca index – prestane byť atribútom: (400, 8). `drop(columns=['meno'])` uberie stĺpec: (400, 7). `dropna()` zahodí **riadky** s chýbajúcou hodnotou: 400 − 25 = 375. Odobratím cieľa `vysledok` ostane 6 atribútov: (375, 6). Počet riadkov mení len `dropna`, počet stĺpcov len `index_col` a `drop`."
+  },
+  {
+    "id": "t3-q213",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Tabuľka `df` má 300 riadkov a 6 stĺpcov: `znacka` (5 rôznych hodnôt), `palivo` (3 rôzne hodnoty), `vykon`, `rok`, `km` a `cena`. Koľko riadkov a stĺpcov má `df` po one-hot kódovaní? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "df = pd.get_dummies(df, columns=['znacka', 'palivo'])\nprint(df.shape)",
+    "answers": [
+      "300, 12",
+      "(300, 12)",
+      "300 12",
+      "300 x 12",
+      "300x12",
+      "300 × 12",
+      "300; 12",
+      "300 a 12"
+    ],
+    "explanation": "`pd.get_dummies` nahradí každý uvedený kategorický stĺpec toľkými stĺpcami 0/1, koľko má rôznych hodnôt: `znacka` → 5 stĺpcov, `palivo` → 3 stĺpce. Pôvodné dva stĺpce zmiznú: 6 − 2 + 5 + 3 = 12. Riadky sa nemenia: (300, 12). Číselné stĺpce ostávajú tak, ako boli."
+  },
+  {
+    "id": "t3-q214",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Tabuľka `df` má 800 riadkov a 8 stĺpcov: textový stĺpec `stav` so 4 rôznymi hodnotami, šesť číselných príznakov a cieľ `cena`. Koľko riadkov a stĺpcov má `X_train`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "df = pd.get_dummies(df, columns=['stav'], drop_first=True)\nX = df.drop(columns=['cena'])\ny = df['cena']\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25)\nprint(X_train.shape)",
+    "answers": [
+      "600, 9",
+      "(600, 9)",
+      "600 9",
+      "600 x 9",
+      "600x9",
+      "600 × 9",
+      "600; 9",
+      "600 a 9"
+    ],
+    "explanation": "S `drop_first=True` vzniknú zo stĺpca so 4 hodnotami len 4 − 1 = 3 nové stĺpce (prvá kategória sa vynechá, lebo sa dá odvodiť z ostatných): 8 − 1 + 3 = 10 stĺpcov. Bez cieľa `cena` má `X` 9 atribútov. `test_size=0.25` dá do testu 200 z 800 vzoriek, v trénovacej časti ostane 600: (600, 9). Rozdelenie mení len počet riadkov."
+  },
+  {
+    "id": "t3-q215",
+    "topicId": "t3-predspracovanie",
+    "week": 4,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "dataset",
+    "text": "Tabuľka `df` má 1000 riadkov a 6 stĺpcov, medzi nimi `vek`, `prijem` a `trieda` (3 rôzne hodnoty). 50 riadkov sú presné kópie iných riadkov; po ich odstránení má 300 riadkov `vek` menší ako 18. Koľko riadkov a stĺpcov má výsledok `r`? Napíš dve čísla oddelené čiarkou: počet riadkov, počet stĺpcov (napr. `10, 4`).",
+    "code": "df = df.drop_duplicates()\ndf = df[df['vek'] >= 18]\ndf = df[['vek', 'prijem', 'trieda']]\nr = df.groupby('trieda').mean()\nprint(r.shape)",
+    "answers": [
+      "3, 2",
+      "(3, 2)",
+      "3 2",
+      "3 x 2",
+      "3x2",
+      "3 × 2",
+      "3; 2",
+      "3 a 2"
+    ],
+    "explanation": "`drop_duplicates()` odstráni 50 kópií: 950 riadkov. Podmienka `vek >= 18` zahodí 300 riadkov: 650. Výber troch stĺpcov dá (650, 3). `groupby('trieda').mean()` vytvorí **jeden riadok na skupinu**, teda 3, a stĺpec `trieda` sa stane indexom – medzi stĺpcami ostanú len `vek` a `prijem`: (3, 2). Tabuľka pred zoskupením mala (650, 3)."
   }
 ]

@@ -758,24 +758,6 @@
     "explanation": "V jednom slovníku sa hodnoty **násobia**, slovníky sa medzi sebou **sčítajú**: lineárne jadro 6 hodnôt `C`; RBF 6 × 6 = 36; polynomiálne 6 × 6 × 3 = 108. Spolu 6 + 36 + 108 = 150 kombinácií. Každá sa hodnotí 5-násobnou krížovou validáciou, čo je 750 trénovaní."
   },
   {
-    "id": "t4-q204",
-    "topicId": "t4-validacia-ladenie",
-    "week": 5,
-    "type": "practical",
-    "source": "zapocet",
-    "kind": "vystup",
-    "text": "Ručné prehľadávanie mriežky: presnosť každej kombinácie je v slovníku. Čo vypíše tento kód?",
-    "code": "accuracies = {('gini', 'sqrt'): 0.87, ('gini', 5): 0.91, ('gini', None): 0.89,\n              ('entropy', 'sqrt'): 0.88, ('entropy', 5): 0.93, ('entropy', None): 0.90}\nbest = max(accuracies, key=accuracies.get)\nprint(best[0], best[1])",
-    "answers": [
-      "entropy 5",
-      "entropy, 5",
-      "('entropy', 5)",
-      "(entropy, 5)"
-    ],
-    "ignoreCase": true,
-    "explanation": "`max(accuracies, key=accuracies.get)` neprechádza hodnoty, ale **kľúče** slovníka a vráti ten, ktorého hodnota je najväčšia. Najvyššiu presnosť 0.93 má kombinácia `('entropy', 5)`, takže sa vypíše `entropy 5`."
-  },
-  {
     "id": "t4-q205",
     "topicId": "t4-validacia-ladenie",
     "week": 5,
@@ -978,5 +960,161 @@
       { "text": "Model A má recall 0.95.", "correct": false }
     ],
     "explanation": "Recall = TP / (TP + FN): A 0 / 50 = 0, B 0.8, C 45 / 50 = 0.9, D 0.6 → najvyšší má C. Model D: precision = 30 / (30 + 10) = 0.75, recall = 30 / 50 = 0.6. Accuracy: A 0.95, B 0.94, C 0.895, D 0.97 – B je teda horší než A a C je najhorší, lebo za svoje TP platí stovkou falošných poplachov. 0.95 je accuracy modelu A, jeho recall je 0."
+  },
+  {
+    "id": "t4-q215",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri modely boli otestované na rôzne veľkých testovacích množinách; tabuľka uvádza počet správnych a nesprávnych predikcií. Ktorý model má najvyššiu presnosť (accuracy)?",
+    "code": "model   správne   nesprávne\nM1          840         160\nM2          364          36\nM3         1780         220\nM4          452          48",
+    "options": [
+      {
+        "text": "model M1",
+        "correct": false
+      },
+      {
+        "text": "model M2",
+        "correct": true
+      },
+      {
+        "text": "model M3",
+        "correct": false
+      },
+      {
+        "text": "model M4",
+        "correct": false
+      }
+    ],
+    "explanation": "Accuracy = správne / (správne + nesprávne). M1: 840 / 1000 = 0.84. M2: 364 / 400 = 0.91. M3: 1780 / 2000 = 0.89. M4: 452 / 500 = 0.904. Najvyššiu má M2, hoci má najmenej správnych predikcií – jeho testovacia množina je najmenšia. Rozhoduje podiel, nie počet; M3 má najviac správnych, ale aj najviac chýb."
+  },
+  {
+    "id": "t4-q216",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Štyri klasifikátory boli vyhodnotené na tej istej testovacej množine. Tabuľka ukazuje ich maticu zámen: TP a TN sú správne zaradené pozitívne a negatívne vzorky, FN sú prehliadnuté pozitívne a FP falošné poplachy. Ktorý model má najvyššie F1-skóre?",
+    "code": "model     TP    FN    FP    TN\nA         60    20    20   100\nB         75     5    40    80\nC         50    30     5   115\nD         68    12    30    90",
+    "options": [
+      {
+        "text": "model A",
+        "correct": false
+      },
+      {
+        "text": "model B",
+        "correct": true
+      },
+      {
+        "text": "model C",
+        "correct": false
+      },
+      {
+        "text": "model D",
+        "correct": false
+      }
+    ],
+    "explanation": "F1 = 2 · PRE · REC / (PRE + REC), kde PRE = TP / (TP + FP) a REC = TP / (TP + FN). A: PRE 0.750, REC 0.750, F1 0.750. B: PRE 0.652, REC 0.938, F1 0.769. C: PRE 0.909, REC 0.625, F1 0.741. D: PRE 0.694, REC 0.850, F1 0.764. Najvyššie F1 má model B. Model C má najvyššiu accuracy aj precision, ale nízky recall ho v F1 stiahne – harmonický priemer trestá veľký rozdiel medzi precision a recall."
+  },
+  {
+    "id": "t4-q217",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Model má precision 0,8 a recall 0,5. Aké je jeho F1-skóre? Napíš desatinné číslo zaokrúhlené na tri miesta.",
+    "answers": [
+      "0.615",
+      "0,615",
+      ".615",
+      "0.62",
+      "0,62",
+      "8/13",
+      "61.5 %",
+      "61,5 %"
+    ],
+    "explanation": "F1 = 2 · PRE · REC / (PRE + REC) = 2 · 0,8 · 0,5 / (0,8 + 0,5) = 0,8 / 1,3 ≈ 0,615. Aritmetický priemer by dal 0,65 – to je častá chyba. F1 je harmonický priemer, a ten je vždy bližšie k menšej z oboch hodnôt."
+  },
+  {
+    "id": "t4-q218",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "metriky",
+    "text": "Testovacia množina má 1000 vzoriek: 950 negatívnych a 50 pozitívnych. Model **každú** vzorku označí za negatívnu. Čo platí o jeho accuracy a recall?",
+    "options": [
+      {
+        "text": "accuracy 95 %, recall 0",
+        "correct": true
+      },
+      {
+        "text": "accuracy 95 %, recall 95 %",
+        "correct": false
+      },
+      {
+        "text": "accuracy 5 %, recall 100 %",
+        "correct": false
+      },
+      {
+        "text": "accuracy 50 %, recall 0",
+        "correct": false
+      },
+      {
+        "text": "accuracy 0 %, recall 0",
+        "correct": false
+      }
+    ],
+    "explanation": "Model má TN = 950, FN = 50 a TP = FP = 0. Accuracy = (TP + TN) / 1000 = 950 / 1000 = 95 %. Recall = TP / (TP + FN) = 0 / 50 = 0 – nenašiel ani jednu pozitívnu vzorku. Pri nevyvážených triedach accuracy klame: model, ktorý nič nerozlišuje, vyzerá výborne. Preto sa vtedy sleduje recall, precision a F1."
+  },
+  {
+    "id": "t4-q219",
+    "topicId": "t4-validacia-ladenie",
+    "week": 5,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód k-násobnej krížovej validácie. Vyber, čo patrí do každej medzery.",
+    "code": "CROSS-VALIDATION(model, dáta, k):\n1. rozdeľ dáta na k rovnako veľkých častí (foldov) F1 … Fk\n2. pre i = 1 … k:\n3.     natrénuj model na {{1}}\n4.     skóre_i ← vyhodnoť model na {{2}}\n5. vráť {{3}}",
+    "gaps": [
+      {
+        "options": [
+          "všetkých foldoch okrem Fi",
+          "folde Fi",
+          "všetkých foldoch vrátane Fi",
+          "folde F1",
+          "foldoch F1 … Fi",
+          "náhodnej polovici dát"
+        ],
+        "answer": "všetkých foldoch okrem Fi"
+      },
+      {
+        "options": [
+          "folde Fi",
+          "všetkých foldoch okrem Fi",
+          "všetkých dátach",
+          "folde F1",
+          "folde Fk",
+          "tých foldoch, na ktorých sa trénoval"
+        ],
+        "answer": "folde Fi"
+      },
+      {
+        "options": [
+          "priemer skóre_1 … skóre_k",
+          "najvyššie zo skóre",
+          "najnižšie zo skóre",
+          "skóre_k",
+          "skóre_1",
+          "súčet skóre_1 … skóre_k"
+        ],
+        "answer": "priemer skóre_1 … skóre_k"
+      }
+    ],
+    "explanation": "**[1]**, **[2]** V i-tom kole sa model trénuje na k − 1 foldoch a vyhodnotí sa na tom jednom, ktorý pri trénovaní nevidel (`Fi`). Trénovať aj testovať na tých istých dátach by dalo nadhodnotené skóre. Každý fold je tak práve raz testovací. **[3]** Výsledkom je priemer k skóre (zvykne sa uvádzať aj ich smerodajná odchýlka), nie najlepšie ani posledné kolo."
   }
 ]

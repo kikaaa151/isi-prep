@@ -202,7 +202,18 @@ In part 1 (t1–t5):
   number of rows and columns at the end, typed as `rows, columns` (`"kind": "dataset"`);
 - a short code → its output, typed (`"kind": "vystup"`);
 - a table of four models with TP, FN, FP, TN on the same test set → the model with the highest accuracy, the
-  accuracy of one model, the highest precision / recall (`"kind": "metriky"`).
+  accuracy of one model, the highest precision / recall / F1 (`"kind": "metriky"`); also models tested on sets of
+  different sizes and a model on unbalanced classes;
+- a chain of NumPy operations (`@`, `.T`, `hstack`, `vstack`, `reshape(…, -1)`, slices, `sum(axis=…)`) → the shape
+  of the last array, and a dataset described in words (rows, columns, number of categories) with a short pandas
+  pipeline (`index_col`, `dropna`, `get_dummies`, `drop_duplicates`, `groupby`) → its shape (`"kind": "dataset"`);
+- pseudocode in words with dropdowns: perceptron, KNN, K-means, k-fold cross-validation (`"kind": "pseudokod"`).
+
+Added from a practice test in part 2: a tree with goal nodes → the expansion order of BFS / DFS / iterative
+deepening up to the goal and the content of the queue / stack after an expansion (the goal test is done when a
+node is taken from the frontier); a table of nodes with `g(n)` and `h(n)` → the node taken by A* / Greedy / UCS;
+a tree with an inadmissible heuristic; the general genetic algorithm with fitness-proportional selection.
+Keep the bank small: one or two tasks per type and picture, no third copy of the same task on other numbers.
 
 Every number, order, domain and output must be computed by running code, never worked out by hand; a dropdown
 question is run with the right options and then with every wrong option in turn – a wrong option has to fail or

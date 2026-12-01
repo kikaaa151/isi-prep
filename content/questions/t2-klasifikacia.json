@@ -1502,20 +1502,6 @@
     "explanation": "`y_test != y_predict` je `True` tam, kde sa predikcia líši od skutočnej triedy – na indexoch 2 (2 vs. 1) a 5 (0 vs. 2). `np.where(...)[0]` vráti **indexy** týchto miest, nie hodnoty tried."
   },
   {
-    "id": "t2-q206",
-    "topicId": "t2-klasifikacia",
-    "week": 2,
-    "type": "practical",
-    "source": "zapocet",
-    "kind": "vystup",
-    "text": "Pri kreslení rozhodovacej hranice SVM sa model pýta na triedu každého bodu mriežky. Koľkokrát prebehne telo cyklu (koľko čísel vypíše `print`)? Napíš číslo.",
-    "code": "import numpy as np\nfrom itertools import product\n\nxs = np.linspace(-5, 5, 15)\nys = np.linspace(-3, 3, 8)\npocet = 0\nfor xpt, ypt in product(xs, ys):\n    pocet += 1      # na cvičení: svm.predict(np.array([xpt, ypt]).reshape(1, -1))\nprint(pocet)",
-    "answers": [
-      "120"
-    ],
-    "explanation": "`np.linspace(a, b, n)` vráti `n` rovnomerne rozložených hodnôt – tu 15 a 8. `product(xs, ys)` prejde všetky dvojice, teda 15 × 8 = 120 bodov mriežky. Na cvičení mali obe osi po 20 hodnôt, čo je 400 predikcií."
-  },
-  {
     "id": "t2-q207",
     "topicId": "t2-klasifikacia",
     "week": 2,
@@ -1535,5 +1521,97 @@
       "300 a 4096"
     ],
     "explanation": "Jeden obrázok 64 × 64 má 4096 pixelov, takže `faces.data` má tvar (400, 4096) – 4096 príznakov. `test_size=0.25` odloží na test 100 obrázkov a na trénovanie ostane 300. Počet stĺpcov sa delením nemení."
+  },
+  {
+    "id": "t2-q208",
+    "topicId": "t2-klasifikacia",
+    "week": 2,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód učenia perceptrónu (`η` je rýchlosť učenia, `t` skutočná trieda vzorky, `ŷ` predikovaná trieda). Vyber, čo patrí do každej medzery.",
+    "code": "PERCEPTRON(X, η):\n1. w ← nulové váhy\n2. opakuj, kým sa robia chyby:\n3.     pre každú trénovaciu vzorku x so skutočnou triedou t:\n4.         z ← {{1}}\n5.         ŷ ← {{2}}\n6.         w ← {{3}}",
+    "gaps": [
+      {
+        "options": [
+          "w · x (vážený súčet vstupov)",
+          "w + x",
+          "η · x",
+          "t · x",
+          "t − x",
+          "w · t"
+        ],
+        "answer": "w · x (vážený súčet vstupov)"
+      },
+      {
+        "options": [
+          "1, ak z dosiahne prah, inak −1 (jednotkový skok)",
+          "sigmoida(z)",
+          "z",
+          "t",
+          "priemer z cez všetky vzorky",
+          "1 / z"
+        ],
+        "answer": "1, ak z dosiahne prah, inak −1 (jednotkový skok)"
+      },
+      {
+        "options": [
+          "w + η · (t − ŷ) · x",
+          "w − η · (t − ŷ) · x",
+          "w + η · ŷ · x",
+          "w + η · (t − ŷ)",
+          "η · (t − ŷ) · x",
+          "x"
+        ],
+        "answer": "w + η · (t − ŷ) · x"
+      }
+    ],
+    "explanation": "**[1]** Perceptrón najprv spočíta vážený súčet vstupov `w · x`. **[2]** Aktivačná funkcia je jednotkový skok: výstup je jedna z dvoch tried podľa toho, či súčet dosiahne prah. Sigmoidu používa logistická regresia. **[3]** Učiace pravidlo: `w ← w + η · (t − ŷ) · x`. Pri správnej predikcii je `t − ŷ = 0` a váhy sa nemenia; pri chybe sa posunú v smere vzorky `x`. So znamienkom mínus by sa od správnej odpovede vzďaľovali a bez `x` by sa všetky váhy menili rovnako bez ohľadu na vstup."
+  },
+  {
+    "id": "t2-q209",
+    "topicId": "t2-klasifikacia",
+    "week": 3,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód klasifikácie novej vzorky `x` metódou K najbližších susedov. Vyber, čo patrí do každej medzery.",
+    "code": "KNN-PREDICT(X_train, y_train, x, k):\n1. pre každú trénovaciu vzorku i: d_i ← {{1}}\n2. N ← {{2}}\n3. vráť {{3}}",
+    "gaps": [
+      {
+        "options": [
+          "vzdialenosť medzi x a X_train[i]",
+          "y_train[i]",
+          "vzdialenosť X_train[i] od stredu dát",
+          "k · X_train[i]",
+          "počet príznakov vzorky x",
+          "trieda vzorky X_train[i]"
+        ],
+        "answer": "vzdialenosť medzi x a X_train[i]"
+      },
+      {
+        "options": [
+          "k vzoriek s najmenším d_i",
+          "k vzoriek s najväčším d_i",
+          "k náhodných vzoriek",
+          "prvých k vzoriek trénovacej množiny",
+          "všetky vzorky s d_i = 0",
+          "všetky trénovacie vzorky"
+        ],
+        "answer": "k vzoriek s najmenším d_i"
+      },
+      {
+        "options": [
+          "najčastejšiu triedu medzi vzorkami N",
+          "najmenej častú triedu medzi vzorkami N",
+          "triedu najvzdialenejšej vzorky",
+          "priemer všetkých d_i",
+          "k",
+          "triedu prvej trénovacej vzorky"
+        ],
+        "answer": "najčastejšiu triedu medzi vzorkami N"
+      }
+    ],
+    "explanation": "**[1]** KNN sa nič neučí vopred – pri predikcii zmeria vzdialenosť novej vzorky od každej trénovacej (napr. euklidovskú alebo Manhattan). **[2]** Vyberie `k` vzoriek s **najmenšou** vzdialenosťou. **[3]** Pri klasifikácii rozhodne väčšinové hlasovanie – najčastejšia trieda medzi susedmi. Pri regresii by sa vrátil priemer ich hodnôt."
   }
 ]

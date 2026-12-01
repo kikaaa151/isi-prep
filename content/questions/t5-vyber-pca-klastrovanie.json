@@ -843,24 +843,6 @@
     "explanation": "`np.cumsum` sčítava postupne: 0.42, 0.63, 0.76, 0.85, … Podmienka `>= 0.8` je prvýkrát splnená na indexe 3 – `np.argmax` vráti index prvého `True`. Indexy sa počítajú od nuly, preto `+ 1`: treba 4 komponenty."
   },
   {
-    "id": "t5-q205",
-    "topicId": "t5-vyber-pca-klastrovanie",
-    "week": 6,
-    "type": "practical",
-    "source": "zapocet",
-    "kind": "vystup",
-    "text": "Zoradenie príznakov podľa skóre ako pri `SelectKBest`. Čo vypíše tento kód?",
-    "code": "import numpy as np\n\nscores = np.array([3.0, 9.5, 1.2, 7.1])     # kbest.scores_\norder = np.argsort(scores)[::-1]\nprint(order)",
-    "answers": [
-      "[1 3 0 2]",
-      "1 3 0 2",
-      "[1, 3, 0, 2]",
-      "1, 3, 0, 2",
-      "1302"
-    ],
-    "explanation": "`np.argsort` vráti **indexy** prvkov od najmenšieho po najväčší: `[2 0 3 1]`. Rez `[::-1]` poradie obráti, takže prvý je index príznaku s najvyšším skóre: `[1 3 0 2]` (9.5, 7.1, 3.0, 1.2)."
-  },
-  {
     "id": "t5-q206",
     "topicId": "t5-vyber-pca-klastrovanie",
     "week": 6,
@@ -917,5 +899,62 @@
       {"options": ["transform", "fit", "predict", "fit_predict", "get_support", "score"], "answer": "transform"}
     ],
     "explanation": "**[1]** Dôležitosti príznakov má natrénovaný les v `feature_importances_` – vznikajú ako vedľajší produkt trénovania. `coef_` majú lineárne modely a `scores_` má `SelectKBest`. **[2]** Výber podľa dôležitostí modelu robí `SelectFromModel`; `threshold='mean'` ponechá príznaky nad priemernou dôležitosťou. **[3]** Model je už natrénovaný (`prefit=True`), takže stačí `transform`."
+  },
+  {
+    "id": "t5-q209",
+    "topicId": "t5-vyber-pca-klastrovanie",
+    "week": 6,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Slovne popísaný pseudokód zhlukovania K-means. Vyber, čo patrí do každej medzery.",
+    "code": "K-MEANS(X, k):\n1. centroidy ← {{1}}\n2. opakuj:\n3.     každú vzorku prideľ ku {{2}}\n4.     každý centroid presuň do {{3}}\n5.     skonči, keď {{4}}",
+    "gaps": [
+      {
+        "options": [
+          "k náhodne vybraných bodov",
+          "priemer všetkých vzoriek",
+          "prvá vzorka skopírovaná k-krát",
+          "k hlavných komponentov",
+          "k tried cieľovej premennej",
+          "k príznakov s najväčším rozptylom"
+        ],
+        "answer": "k náhodne vybraných bodov"
+      },
+      {
+        "options": [
+          "najbližšiemu centroidu",
+          "najvzdialenejšiemu centroidu",
+          "náhodnému centroidu",
+          "centroidu s najmenej vzorkami",
+          "centroidu s najviac vzorkami",
+          "prvému centroidu"
+        ],
+        "answer": "najbližšiemu centroidu"
+      },
+      {
+        "options": [
+          "priemeru vzoriek, ktoré sú mu pridelené",
+          "priemeru všetkých vzoriek",
+          "najvzdialenejšej z jeho vzoriek",
+          "náhodnej vzorky",
+          "stredu medzi dvoma najbližšími centroidmi",
+          "počiatku súradníc"
+        ],
+        "answer": "priemeru vzoriek, ktoré sú mu pridelené"
+      },
+      {
+        "options": [
+          "sa priradenie vzoriek prestane meniť",
+          "má každý klaster rovnako veľa vzoriek",
+          "je skreslenie nulové",
+          "sa všetky centroidy zlejú do jedného",
+          "sa priradenie vzoriek prvýkrát zmení",
+          "je klastrov toľko ako vzoriek"
+        ],
+        "answer": "sa priradenie vzoriek prestane meniť"
+      }
+    ],
+    "explanation": "**[1]** Začína sa `k` náhodne vybranými centroidmi – cieľová premenná pri zhlukovaní neexistuje (učenie bez učiteľa). **[2]** Priraďovací krok: každá vzorka ide k **najbližšiemu** centroidu. **[3]** Aktualizačný krok: centroid sa presunie do priemeru vzoriek, ktoré mu patria – nie do priemeru všetkých dát. **[4]** Oba kroky sa opakujú, kým sa priradenie neprestane meniť (alebo po dosiahnutí tolerancie či maximálneho počtu iterácií). Skreslenie nemusí klesnúť na nulu a klastre nemusia byť rovnako veľké."
   }
 ]

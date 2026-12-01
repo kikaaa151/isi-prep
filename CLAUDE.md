@@ -91,16 +91,22 @@ Rules that matter:
   CSP 1, CSP 2) from the user's OneDrive archive (`OneDrive\Skola\ISI\Zapocet\Gofile subory`), completed by
   standard Russell & Norvig (AIMA) definitions. The audit of that archive (`POROVNANIE.md`) and the source inventory (`ZDROJE.md`) are local, git-ignored notes.
 - Reference codes must actually run; practical questions state real outputs – verify by running code.
-- Practical questions (183) are of two kinds. **Quizlet code cards** (`"source": "quizlet"`, t2–t5): the 23 typed
+- Practical questions (197) are of two kinds. **Quizlet code cards** (`"source": "quizlet"`, t2–t5): the 23 typed
   ones (`"answers"`, the missing line or argument) are `"practiceOnly": true` – code is never typed on the real
   test – and 14 **dropdown** twins (`"gaps"`, `t2-q101`–`t5-q101`) cover the same cards. **Word problems modelled
-  on the real credit test** (`"source": "zapocet"`, shown as "Zo zápočtu", 146 questions in all topics): the first
-  68 in t6–t8 (tree BFS/DFS order, `f(n)` on a weighted graph, "which algorithm is this code" with 8 options,
-  one-gap pseudocode of BFS / DFS / Greedy / A*, 9 × 9 Sudoku with a marked cell `Y`) and 78 added on top of them –
+  on the real credit test** (`"source": "zapocet"`, shown as "Zo zápočtu", 160 questions in all topics): the first
+  group in t6–t8 (tree BFS/DFS order, `f(n)` on a weighted graph, "which algorithm is this code" with 8 options,
+  one-gap pseudocode of BFS / DFS / Greedy / A*, 9 × 9 Sudoku with a marked cell `Y`) and more added on top of them –
   t1–t5: code with dropdowns, rows and columns of a dataset after preprocessing, the output of a code, four models
   compared by TP / TN / FP / FN; t6–t8: 4 × 4 Sudoku with `X` and `Y` (domains, LCV, forward checking), Loyd's puzzle
   `f(n)`, N-queens conflicts, BFS / DFS order on a graph with cycles, dropdown pseudocode (UCS, backtracking, hill
-  climbing, annealing, genetic algorithm), dropdown code of the exercises.
+  climbing, annealing, genetic algorithm), dropdown code of the exercises. A third group copies the task types of a practice test that students say is
+  almost identical to the real one (t1-q209+, t2-q208+, t3-q212+, t4-q215+, t5-q209, t6-q260+, t8-q212+): the shape
+  after a chain of NumPy operations, a table of `g(n)` / `h(n)` → the node A* / Greedy / UCS takes, the content of
+  the queue / stack, iterative deepening, an inadmissible heuristic, the shape of a dataset described in words
+  (`get_dummies`, `drop_duplicates`, `groupby`, `index_col`), F1 and unbalanced classes, pseudocode with dropdowns
+  of the perceptron, KNN, K-means, cross-validation and the general genetic algorithm, roulette selection.
+  Repeated tasks were removed to keep the bank small (a third graph and Sudoku board, one-gap DFS pseudocode).
   Format and rules in `content\README.md`. Do not add other generated practical questions unless asked.
 - Every answer key of a practical question is **computed by code**: a dropdown question is run with the right
   options and with every wrong option in turn (a wrong one must fail or change the result).

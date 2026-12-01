@@ -746,5 +746,96 @@
       "(0, 1, 1, 4, 2, 0)"
     ],
     "explanation": "`parent1[:cut]` sú prvé dva gény prvého rodiča `[0, 1]` a `parent2[cut:]` gény druhého rodiča od indexu 2: `[1, 4, 2, 0]`. Dieťa je ich spojenie `[0, 1, 1, 4, 2, 0]` – má opäť 6 génov, jeden na každý stĺpec šachovnice."
+  },
+  {
+    "id": "t8-q212",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "pseudokod",
+    "text": "Všeobecný pseudokód genetického algoritmu (bez elitizmu; rodičia sa vyberajú náhodne podľa FITNESS, kde vyššia hodnota znamená lepšieho jedinca). Vyber, čo patrí do každej medzery.",
+    "code": "GENETIC-ALGORITHM(populácia, FITNESS):\n1. opakuj:\n2.     nová_populácia ← prázdna\n3.     opakuj toľkokrát, koľko jedincov má populácia:\n4.         x ← {{1}}\n5.         y ← druhý rodič vybraný rovnako\n6.         dieťa ← REPRODUCE(x, y)\n7.         ak {{2}}: dieťa ← MUTATE(dieťa)\n8.         pridaj dieťa do nová_populácia\n9.     {{3}}\n10. kým nie je niektorý jedinec dosť dobrý alebo nevypršal čas\n11. vráť najlepšieho jedinca populácie\n\nREPRODUCE(x, y):\n12. n ← dĺžka x;  c ← náhodné číslo od 1 po n\n13. vráť {{4}}",
+    "gaps": [
+      {
+        "options": [
+          "náhodný jedinec populácie, s pravdepodobnosťou úmernou FITNESS",
+          "najlepší jedinec populácie",
+          "najhorší jedinec populácie",
+          "MUTATE(populácia)",
+          "REPRODUCE(populácia, populácia)",
+          "prvý jedinec populácie"
+        ],
+        "answer": "náhodný jedinec populácie, s pravdepodobnosťou úmernou FITNESS"
+      },
+      {
+        "options": [
+          "náhodné číslo < malá pravdepodobnosť mutácie",
+          "náhodné číslo > 0",
+          "FITNESS(dieťa) je najvyššia v populácii",
+          "dieťa je rovnaké ako rodič x",
+          "nová_populácia je plná",
+          "x a y sú ten istý jedinec"
+        ],
+        "answer": "náhodné číslo < malá pravdepodobnosť mutácie"
+      },
+      {
+        "options": [
+          "populácia ← nová_populácia",
+          "nová_populácia ← populácia",
+          "vráť nová_populácia",
+          "populácia ← prázdna",
+          "nová_populácia ← prázdna",
+          "populácia ← populácia bez dieťaťa"
+        ],
+        "answer": "populácia ← nová_populácia"
+      },
+      {
+        "options": [
+          "prvých c génov z x a za nimi gény c + 1 až n z y",
+          "prvých c génov z x a za nimi gény c + 1 až n z x",
+          "prvých c génov z y a za nimi gény c + 1 až n z y",
+          "gén c z x a gén c z y",
+          "všetkých n génov z x",
+          "x, ak FITNESS(x) > FITNESS(y), inak y"
+        ],
+        "answer": "prvých c génov z x a za nimi gény c + 1 až n z y"
+      }
+    ],
+    "explanation": "**[1]** Rodič sa vyberá selekciou: náhodne, ale s pravdepodobnosťou úmernou jeho fitness (ruleta) – lepší jedinec má väčšiu šancu, nie istotu. Brať vždy najlepšieho by populáciu rýchlo zjednotilo. **[2]** Mutácia sa robí len s malou pravdepodobnosťou; podmienka `náhodné číslo > 0` by mutovala takmer každé dieťa. **[3]** Keď je nová generácia hotová, **nahradí** starú populáciu; opačné priradenie by ju zahodilo. **[4]** Jednobodové kríženie: začiatok po bod `c` z rodiča `x`, zvyšok z rodiča `y`. Keby obe časti boli z toho istého rodiča, dieťa by bolo jeho kópia."
+  },
+  {
+    "id": "t8-q213",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "damy",
+    "text": "Osem dám: v každom stĺpci je jedna dáma. Koľko konfliktov má tento stav – koľko **dvojíc** dám sa ohrozuje (rovnaký riadok alebo uhlopriečka)? Napíš číslo.",
+    "code": "stĺpec:   0 1 2 3 4 5 6 7\nriadok 0  Q . . . . . . .\nriadok 1  . . . . . . Q .\nriadok 2  . Q Q . . . . .\nriadok 3  . . . . . . . Q\nriadok 4  . . . . . . . .\nriadok 5  . . . Q . Q . .\nriadok 6  . . . . . . . .\nriadok 7  . . . . Q . . .\n\nqueens = [0, 2, 2, 5, 7, 5, 1, 3]    # queens[stĺpec] = riadok dámy",
+    "answers": [
+      "6"
+    ],
+    "explanation": "Rovnaký riadok majú dámy v stĺpcoch 1 a 2, 3 a 5 (2 dvojice). Na uhlopriečke – rozdiel riadkov sa rovná rozdielu stĺpcov – ležia dámy v stĺpcoch 0 a 2, 0 a 5, 2 a 5, 5 a 7 (4 dvojice). Spolu 6. Počítajú sa dvojice, nie dámy; stĺpcové konflikty vzniknúť nemôžu. Všetkých dvojíc je 8 · 7 / 2 = 28, takže neohrozujúcich sa je 22 – to je fitness, s ktorou pracuje ruletová selekcia."
+  },
+  {
+    "id": "t8-q214",
+    "topicId": "t8-lokalne-vyhladavanie",
+    "week": 10,
+    "type": "practical",
+    "source": "zapocet",
+    "kind": "damy",
+    "text": "Genetický algoritmus pre 8 dám: fitness jedinca je počet dvojíc dám, ktoré sa **neohrozujú** (viac je lepšie). Populácia má štyroch jedincov s fitness 24, 21, 18 a 12. S akou pravdepodobnosťou vyberie ruletová selekcia prvého z nich? Napíš v percentách.",
+    "answers": [
+      "32",
+      "32 %",
+      "32%",
+      "0.32",
+      "0,32",
+      ".32",
+      "24/75",
+      "8/25"
+    ],
+    "explanation": "Pri ruletovej selekcii je pravdepodobnosť výberu úmerná fitness: fitness jedinca / súčet fitness všetkých = 24 / (24 + 21 + 18 + 12) = 24 / 75 = 0,32, teda 32 %. Rovnomerný výber by dal 25 %; najlepší jedinec má šancu väčšiu, ale nie istotu – aj najslabší (12 / 75 = 16 %) sa môže stať rodičom."
   }
 ]
