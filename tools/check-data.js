@@ -63,6 +63,13 @@ data.codes.forEach((code) => {
 
 data.questions.forEach((q) => {
   check(q.topicId === null || topicIds.has(q.topicId), q.id + ': unknown topic');
+  // A word problem whose `code` is a picture in text must be recognised, otherwise it is shown as raw text.
+  if (q.source === 'zapocet' && q.code && ['strom', 'graf', 'hlavolam', 'sudoku', 'damy', 'metriky'].includes(q.kind) &&
+      !/^(import |from |def |\w+ = )/m.test(q.code.split('\n')[0])) {
+    const fig = L.parseFigure(q);
+    check(fig !== null, q.id + ': the picture in `code` is not recognised (see parseFigure)');
+    if (fig && L.isCloze(q)) check(q.code.split('{{').length === fig.rest.split('{{').length, q.id + ': a gap lies inside the picture');
+  }
   if (L.isCloze(q)) {
     check(q.options.length === 0 && !L.isFillIn(q), q.id + ': a dropdown question has options or answers');
     const markers = (q.code || '').match(/\{\{\d+\}\}/g) || [];

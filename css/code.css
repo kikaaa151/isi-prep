@@ -137,3 +137,38 @@
 .is-right .gap-select { border-color: var(--ok); background-color: var(--ok-soft); }
 .is-wrong .gap-select { border-color: var(--bad); background-color: var(--bad-soft); }
 .is-revealed .gap-select { border-style: dashed; color: var(--muted); }
+/* Pictures of the word problems (trees, graphs, boards, tables) drawn from the text of the question. */
+.qfig { margin: 0 0 0.9em; }
+.qfig-art { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-small); padding: 14px; overflow-x: auto; color: var(--text); }
+.qfig-svg svg { display: block; margin: 0 auto; max-width: none; }
+.qfig-svg text { font-family: var(--mono); fill: currentColor; }
+.qfig-node { fill: var(--surface); stroke: currentColor; stroke-width: 1.8; }
+.qfig-id { font-size: 15px; font-weight: 600; }
+.qfig-cost { font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--code-bg); stroke-width: 5px; stroke-linejoin: round; }
+.qfig-svg .qfig-h { font-size: 12.5px; fill: var(--bad); paint-order: stroke; stroke: var(--code-bg); stroke-width: 4px; stroke-linejoin: round; }
+.qfig-legend { margin: 6px 2px 0; font-size: 0.82rem; color: var(--muted); }
+.qfig-grid { display: grid; width: max-content; margin: 0 auto; font-family: var(--mono); }
+.qfig-grid > span { display: grid; place-items: center; height: 36px; }
+.qfig-lab { color: var(--muted); font-size: 12px; }
+.qfig-cell { background: var(--surface); border: 1px solid var(--border); font-size: 16px; font-weight: 600; }
+.qfig-cell.edge-l { border-left: 2px solid var(--text); }
+.qfig-cell.edge-t { border-top: 2px solid var(--text); }
+.qfig-cell.edge-r { border-right: 2px solid var(--text); }
+.qfig-cell.edge-b { border-bottom: 2px solid var(--text); }
+.qfig-mark { background: var(--key-line); color: var(--bad); font-weight: 800; }
+.qfig-square.is-dark { background: var(--surface-2); }
+.qfig-queen { color: var(--bad); font-size: 23px; line-height: 1; }
+.qfig-axes { display: grid; justify-items: center; gap: 2px; }
+.qfig-axis { font-size: 12px; color: var(--muted); }
+.qfig-pair { display: flex; flex-wrap: wrap; gap: 14px 44px; justify-content: center; }
+.qfig-board { display: grid; justify-items: center; gap: 6px; }
+.qfig-tiles { gap: 4px; }
+.qfig-tiles > span { height: 44px; }
+.qfig-tile { border-radius: 6px; border-color: var(--border-strong); font-size: 18px; }
+.qfig-tile.is-blank { background: transparent; border-style: dashed; }
+.qfig-table { width: auto; border-collapse: collapse; margin: 0 auto; font-family: var(--mono); font-size: 0.95rem; }
+.qfig-table th, .qfig-table td { padding: 6px 22px; background: none; text-transform: none; letter-spacing: 0; font-size: inherit; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+.qfig-table th:first-child { text-align: left; }
+.qfig-table thead th { border-bottom: 2px solid var(--border-strong); color: var(--muted); font-weight: 600; }
+.qfig-table tbody th { color: var(--text); font-weight: 700; }
+.qfig-table tbody tr:last-child > * { border-bottom: 0; }

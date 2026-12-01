@@ -169,8 +169,13 @@ of `options`, `gaps`, `answers`.
 
 ### Word problems from the credit test (`"source": "zapocet"`)
 
-Practical questions that copy the task types of the real test as the students reported them (the app has no
-images, so the picture is drawn as text in `code`). In part 2 (t6–t8):
+Practical questions that copy the task types of the real test as the students reported them. The content has no
+images: the picture is written as text in `code` and the app draws it (`parseFigure` in `js/logic.js`, drawn by
+`js/ui.js`) – a tree with `/ | \` between rows of one-letter nodes (`*` after a node = goal), a list of edges
+(`S -> A : 2` or `A – B`, heuristics `h(S) = 7`, caption lines ending with `:`), a Sudoku grid (`s1 s2 …` /
+`r1 . . 2`), the two boards of Loyd's puzzle, an N-queens board (`stĺpec:` / `riadok 0 . Q`) and a table (a header
+and rows of numbers). Keep to these layouts – `node tools\check-data.js` fails when a picture is not recognised;
+text below the picture (a legend, `queens = …`, lines with gaps) stays as text. In part 2 (t6–t8):
 
 - a small tree → the BFS / DFS visiting order (children left to right);
 - a graph with edge costs and a straight-line heuristic → `f(n) = g(n) + h(n)`, the expansion order, the path

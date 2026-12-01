@@ -46,7 +46,7 @@ python -m venv ..\.venv
 .\start.ps1                                   # build js\data.js, serve http://127.0.0.1:5173/, open browser
 ..\.venv\Scripts\python tools\build.py        # validate content + rebuild js\data.js
 ..\.venv\Scripts\python tools\build.py --check
-node tools\test-logic.js                      # tests of js\logic.js (68 tests)
+node tools\test-logic.js                      # tests of js\logic.js (72 tests)
 node tools\check-data.js                      # checks the built data.js against the logic
 ```
 

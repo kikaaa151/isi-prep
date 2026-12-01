@@ -418,9 +418,9 @@
    * The code of a dropdown question with its gaps. opts: { order, selected, onSelect } while answering,
    * { selected, reveal: true } for the evaluated state; order[gap] = option order, selected[gap] = option index.
    */
-  function clozeBlock(question, opts) {
+  function clozeBlock(question, opts, text) {
     const o = opts || {};
-    const source = question.code.replace(GAP_SOURCE, function (_, n) { return '\uE000' + n + '\uE001'; });
+    const source = (text === undefined ? question.code : text).replace(GAP_SOURCE, function (_, n) { return '\uE000' + n + '\uE001'; });
     const plain = isPlain(question);
     const html = codeLines(source, plain).map(function (line) {
       return '<span class="line">' + line.replace(GAP_TOKEN, '<span data-gap="$1"></span>') + '\n</span>';
@@ -449,12 +449,141 @@
     }));
   }
 
+  // ---------------------------------------------------------------- figures of the word problems
+
+  function graphSvg(fig) {
+    const labelled = fig.nodes.some(function (n) { return n.h !== undefined; });
+    const DX = labelled ? 98 : 68;
+    const DY = 76;
+    const R = 17;
+    const M = 30;
+    const maxX = Math.max.apply(null, fig.nodes.map(function (n) { return n.x; }));
+    const maxY = Math.max.apply(null, fig.nodes.map(function (n) { return n.y; }));
+    const W = maxX * DX + 2 * M + (labelled ? 44 : 0);
+    const H = maxY * DY + 2 * M;
+    function px(p) { return [M + p[0] * DX, M + p[1] * DY]; }
+    function toward(from, to, by) {
+      const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+      return [from[0] + (to[0] - from[0]) / len * by, from[1] + (to[1] - from[1]) / len * by];
+    }
+    const goalAt = {};
+    fig.nodes.forEach(function (n) { if (n.goal) goalAt[n.x + ',' + n.y] = true; });
+    let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
+    if (fig.directed) {
+      out += '<defs><marker id="qfig-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">' +
+        '<path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+    }
+    fig.edges.forEach(function (edge) {
+      const pts = edge.points.map(px);
+      const first = pts[0];
+      const last = pts[pts.length - 1];
+      const endGap = R + (goalAt[edge.points[edge.points.length - 1].join(',')] ? 4 : 0) + (fig.directed ? 2 : 0);
+      let d;
+      let at;
+      if (edge.bow || pts.length === 3) {
+        // A quadratic curve: bowed under the row, or through the free slot of a long edge.
+        const ctrl = edge.bow ? [(first[0] + last[0]) / 2, first[1] + DY * 0.62]
+          : [2 * pts[1][0] - (first[0] + last[0]) / 2, 2 * pts[1][1] - (first[1] + last[1]) / 2];
+        const a = toward(first, ctrl, R);
+        const b = toward(last, ctrl, endGap);
+        d = 'M' + a + 'Q' + ctrl + ' ' + b;
+        at = [(a[0] + 2 * ctrl[0] + b[0]) / 4, (a[1] + 2 * ctrl[1] + b[1]) / 4];
+      } else {
+        const a = toward(first, pts[1], R);
+        const b = toward(last, pts[pts.length - 2], endGap);
+        d = 'M' + [a].concat(pts.slice(1, -1), [b]).join('L');
+        const mid = Math.floor((pts.length - 1) / 2);
+        at = [(pts[mid][0] + pts[mid + 1][0]) / 2, (pts[mid][1] + pts[mid + 1][1]) / 2];
+      }
+      out += '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.5"' +
+        (fig.directed ? ' marker-end="url(#qfig-arrow)"' : '') + '/>';
+      if (edge.cost !== undefined) {
+        const side = last[0] < first[0] - 1 ? -1 : 1;
+        out += '<text class="qfig-cost" x="' + (at[0] + side * 9) + '" y="' + (at[1] + 5) + '" text-anchor="' +
+          (side < 0 ? 'end' : 'start') + '">' + edge.cost + '</text>';
+      }
+    });
+    fig.nodes.forEach(function (n) {
+      const p = px([n.x, n.y]);
+      if (n.goal) out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (R + 4) + '" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+      out += '<circle class="qfig-node" cx="' + p[0] + '" cy="' + p[1] + '" r="' + R + '"/>' +
+        '<text class="qfig-id" x="' + p[0] + '" y="' + (p[1] + 5) + '" text-anchor="middle"' +
+        (n.id.length > 1 ? ' font-size="13"' : '') + '>' + L.escapeHtml(n.id) + '</text>';
+      if (n.h !== undefined) {
+        out += '<text class="qfig-h" x="' + (p[0] + R + (n.goal ? 9 : 6)) + '" y="' + (p[1] + 5) + '">h=' + n.h + '</text>';
+      }
+    });
+    return out + '</svg>';
+  }
+
+  function gridFigure(fig) {
+    if (fig.type === 'sudoku') {
+      const cells = [h('span', { class: 'qfig-lab' })];
+      for (let c = 0; c < fig.size; c++) cells.push(h('span', { class: 'qfig-lab' }, 's' + (c + 1)));
+      fig.rows.forEach(function (row, r) {
+        cells.push(h('span', { class: 'qfig-lab' }, 'r' + (r + 1)));
+        row.forEach(function (value, c) {
+          const mark = /^[A-Za-z]$/.test(value);
+          cells.push(h('span', {
+            class: 'qfig-cell' + (mark ? ' qfig-mark' : '') + (c % fig.block === 0 ? ' edge-l' : '') + (r % fig.block === 0 ? ' edge-t' : '') +
+              (c === fig.size - 1 ? ' edge-r' : '') + (r === fig.size - 1 ? ' edge-b' : '')
+          }, value === '.' ? '' : value));
+        });
+      });
+      return h('div', { class: 'qfig-grid', style: 'grid-template-columns: 30px repeat(' + fig.size + ', 36px)' }, cells);
+    }
+    if (fig.type === 'queens') {
+      const cells = [h('span', { class: 'qfig-lab' })];
+      for (let c = 0; c < fig.size; c++) cells.push(h('span', { class: 'qfig-lab' }, String(c)));
+      fig.rows.forEach(function (row, r) {
+        cells.push(h('span', { class: 'qfig-lab' }, String(r)));
+        row.forEach(function (queen, c) {
+          cells.push(h('span', { class: 'qfig-cell qfig-square' + ((r + c) % 2 ? ' is-dark' : '') + (queen ? ' qfig-queen' : '') }, queen ? '♛' : ''));
+        });
+      });
+      return h('div', { class: 'qfig-axes' },
+        h('span', { class: 'qfig-axis' }, 'stĺpec →'),
+        h('div', { class: 'qfig-grid', style: 'grid-template-columns: 30px repeat(' + fig.size + ', 36px)' }, cells),
+        h('span', { class: 'qfig-axis' }, '↓ riadok'));
+    }
+    if (fig.type === 'puzzle') {
+      return h('div', { class: 'qfig-pair' }, fig.boards.map(function (board, k) {
+        return h('div', { class: 'qfig-board' },
+          h('span', { class: 'qfig-axis' }, fig.titles[k]),
+          h('div', { class: 'qfig-grid qfig-tiles', style: 'grid-template-columns: repeat(' + board.length + ', 44px)' },
+            [].concat.apply([], board).map(function (tile) {
+              return h('span', { class: 'qfig-cell qfig-tile' + (tile === '_' ? ' is-blank' : '') }, tile === '_' ? '' : tile);
+            })));
+      }));
+    }
+    return h('table', { class: 'qfig-table' },
+      h('thead', null, h('tr', null, fig.head.map(function (cell) { return h('th', null, cell); }))),
+      h('tbody', null, fig.rows.map(function (row) {
+        return h('tr', null, row.map(function (cell, k) { return h(k ? 'td' : 'th', null, cell); }));
+      })));
+  }
+
+  // The drawn picture; the text it was read from stays available to screen readers.
+  function figureBlock(fig, source) {
+    const text = source.slice(0, source.length - fig.rest.length).replace(/\s+$/, '');
+    return h('div', { class: 'qfig' },
+      h('div', { class: 'qfig-art', role: 'img', 'aria-label': text },
+        fig.type === 'graph' ? h('div', { class: 'qfig-svg', html: graphSvg(fig) }) : gridFigure(fig)),
+      fig.legend ? h('p', { class: 'qfig-legend' }, fig.legend) : null);
+  }
+
   // `cloze`: the state of a dropdown question (see clozeBlock); its code is where the answer goes.
   function questionBody(question, cloze) {
+    const cloz = L.isCloze(question);
+    let fig = question.source === 'zapocet' ? L.parseFigure(question) : null;
+    // The gaps of a dropdown question must stay in the text under the picture.
+    if (fig && cloz && question.code.split('{{').length !== fig.rest.split('{{').length) fig = null;
+    const code = fig ? fig.rest : question.code;
     return [
       inline('p', question.text, { class: 'question-text' }),
-      !question.code ? null : L.isCloze(question) ? clozeBlock(question, cloze)
-        : codeBlock(question.code, { numbers: !isPlain(question), plain: isPlain(question) })
+      fig ? figureBlock(fig, question.code) : null,
+      !code ? null : cloz ? clozeBlock(question, cloze, code)
+        : codeBlock(code, { numbers: !isPlain(question), plain: isPlain(question) })
     ];
   }
 

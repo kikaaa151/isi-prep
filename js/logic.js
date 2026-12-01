@@ -1114,7 +1114,273 @@
     return { name: pick.name, module: pick.module, what: pick.what, kind: kind, options: options, answer: options.indexOf(answer) };
   }
 
+  // ---------------------------------------------------------------- figures of the word problems
+
+  // Task kinds whose `code` is a picture written as text (a tree, a graph, a board, a table).
+  const FIGURE_KINDS = { strom: true, graf: true, hlavolam: true, sudoku: true, damy: true, metriky: true };
+
+  function figureRest(lines, from) {
+    let start = from;
+    while (start < lines.length && !lines[start].trim()) start++;
+    return lines.slice(start).join('\n').replace(/\s+$/, '');
+  }
+
+  function parseSudokuFigure(lines) {
+    if (!/^\s*s1(\s+s\d+)+\s*$/.test(lines[0])) return null;
+    const size = lines[0].trim().split(/\s+/).length;
+    const block = Math.round(Math.sqrt(size));
+    const rows = [];
+    let at = 1;
+    for (; at < lines.length && rows.length < size; at++) {
+      if (!lines[at].trim()) continue;
+      const cells = lines[at].trim().split(/\s+/);
+      if (cells[0] !== 'r' + (rows.length + 1) || cells.length !== size + 1) return null;
+      rows.push(cells.slice(1));
+    }
+    if (rows.length !== size || block * block !== size) return null;
+    return { type: 'sudoku', size: size, block: block, rows: rows, rest: figureRest(lines, at) };
+  }
+
+  function parsePuzzleFigure(lines) {
+    const titles = lines[0].trim().split(/\s{2,}/);
+    if (titles.length !== 2 || !/stav/.test(titles[0])) return null;
+    const boards = [[], []];
+    let at = 1;
+    for (; at < lines.length && lines[at].trim(); at++) {
+      const cells = lines[at].trim().split(/\s+/);
+      if (cells.length % 2 || !cells.every(function (cell) { return /^(\d+|_)$/.test(cell); })) return null;
+      boards[0].push(cells.slice(0, cells.length / 2));
+      boards[1].push(cells.slice(cells.length / 2));
+    }
+    const size = boards[0].length;
+    if (size < 2 || boards[0].some(function (row) { return row.length !== size; })) return null;
+    return { type: 'puzzle', titles: titles, boards: boards, rest: figureRest(lines, at) };
+  }
+
+  function parseQueensFigure(lines) {
+    if (!/^stĺpec:/.test(lines[0].trim())) return null;
+    const size = lines[0].trim().split(/\s+/).length - 1;
+    const rows = [];
+    let at = 1;
+    for (; at < lines.length && rows.length < size; at++) {
+      const match = /^riadok\s+\d+\s+(.*)$/.exec(lines[at].trim());
+      const cells = match ? match[1].trim().split(/\s+/) : [];
+      if (cells.length !== size) return null;
+      rows.push(cells.map(function (cell) { return cell === 'Q'; }));
+    }
+    if (size < 2 || rows.length !== size) return null;
+    return { type: 'queens', size: size, rows: rows, rest: figureRest(lines, at) };
+  }
+
+  function parseTableFigure(lines) {
+    const head = lines[0].trim().split(/\s{2,}/);
+    if (head.length < 2 || head.some(function (cell) { return /^[\d.,]+$/.test(cell); })) return null;
+    const rows = [];
+    let at = 1;
+    for (; at < lines.length; at++) {
+      const cells = lines[at].trim().split(/\s+/);
+      if (cells.length !== head.length || !cells.slice(1).every(function (cell) { return /^\d+([.,]\d+)?$/.test(cell); })) break;
+      rows.push(cells);
+    }
+    if (rows.length < 2) return null;
+    return { type: 'table', head: head, rows: rows, rest: figureRest(lines, at) };
+  }
+
+  // A tree drawn with / | \ between rows of one-letter nodes; `*` after a node marks a goal.
+  function parseTreeFigure(lines) {
+    const levels = [];
+    const links = [];
+    let at = 0;
+    for (; at < lines.length; at++) {
+      const line = lines[at];
+      if (at % 2 === 0) {
+        if (!/^(\s*[A-Za-z]\d?\*?)+\s*$/.test(line)) break;
+        const row = [];
+        const token = /([A-Za-z]\d?)(\*?)/g;
+        let match;
+        while ((match = token.exec(line))) row.push({ id: match[1], goal: match[2] === '*', col: match.index, kids: [] });
+        levels.push(row);
+      } else {
+        if (!/^[\s/|\\]*[/|\\][\s/|\\]*$/.test(line)) break;
+        links.push(line);
+      }
+    }
+    if (levels.length < 2 || levels[0].length !== 1 || links.length !== levels.length - 1) return null;
+    function nearest(row, col) {
+      return row.reduce(function (best, node) { return Math.abs(node.col - col) < Math.abs(best.col - col) ? node : best; });
+    }
+    for (let i = 0; i < links.length; i++) {
+      for (let col = 0; col < links[i].length; col++) {
+        const lean = { '/': 1, '|': 0, '\\': -1 }[links[i][col]];
+        if (lean === undefined) continue;
+        const child = nearest(levels[i + 1], col - lean);
+        if (child.parent) return null;
+        child.parent = nearest(levels[i], col + lean);
+        child.parent.kids.push(child);
+      }
+      if (levels[i + 1].some(function (node) { return !node.parent; })) return null;
+    }
+    const all = [].concat.apply([], levels);
+    if (new Set(all.map(function (node) { return node.id; })).size !== all.length) return null;
+    let next = 0;
+    (function place(node, depth) {
+      node.kids.sort(function (a, b) { return a.col - b.col; }).forEach(function (kid) { place(kid, depth + 1); });
+      node.y = depth;
+      node.x = node.kids.length ? node.kids.reduce(function (sum, kid) { return sum + kid.x; }, 0) / node.kids.length : next++;
+    })(levels[0][0], 0);
+    let legend = '';
+    let end = at;
+    while (end < lines.length && !lines[end].trim()) end++;
+    if (end < lines.length && /^\s*\*\s*=/.test(lines[end])) {
+      legend = 'dvojitý krúžok (*) = ' + lines[end].replace(/^\s*\*\s*=\s*/, '').trim();
+      at = end + 1;
+    }
+    return {
+      type: 'graph', directed: false, legend: legend, rest: figureRest(lines, at),
+      nodes: all.map(function (node) { return { id: node.id, x: node.x, y: node.y, goal: node.goal }; }),
+      edges: all.filter(function (node) { return node.parent; }).map(function (node) {
+        return { points: [[node.parent.x, node.parent.y], [node.x, node.y]] };
+      })
+    };
+  }
+
+  // Layered drawing: sources on top, an edge over several layers bends through its own free slot.
+  function layoutGraph(ids, edges, directed) {
+    const n = ids.length;
+    const layer = ids.map(function () { return 0; });
+    let acyclic = directed;
+    for (let pass = 0; acyclic && pass <= n; pass++) {
+      let changed = false;
+      edges.forEach(function (e) {
+        if (layer[e.b] < layer[e.a] + 1) { layer[e.b] = layer[e.a] + 1; changed = true; }
+      });
+      if (!changed) break;
+      if (pass === n) acyclic = false;
+    }
+    if (!acyclic) {
+      const seen = ids.map(function () { return false; });
+      for (let root = 0; root < n; root++) {
+        if (seen[root]) continue;
+        seen[root] = true;
+        layer[root] = 0;
+        const queue = [root];
+        while (queue.length) {
+          const v = queue.shift();
+          edges.forEach(function (e) {
+            const w = e.a === v ? e.b : e.b === v ? e.a : -1;
+            if (w >= 0 && !seen[w]) { seen[w] = true; layer[w] = layer[v] + 1; queue.push(w); }
+          });
+        }
+      }
+    }
+    const rows = [];
+    function slot(y) {
+      const item = { y: y, x: 0, up: [], down: [] };
+      (rows[y] = rows[y] || []).push(item);
+      return item;
+    }
+    const items = ids.map(function (_, i) { return slot(layer[i]); });
+    const chains = edges.map(function (e) {
+      const down = layer[e.a] <= layer[e.b];
+      const lo = down ? e.a : e.b;
+      const hi = down ? e.b : e.a;
+      const chain = [items[lo]];
+      for (let y = layer[lo] + 1; y < layer[hi]; y++) chain.push(slot(y));
+      chain.push(items[hi]);
+      if (layer[lo] !== layer[hi]) {
+        for (let k = 1; k < chain.length; k++) { chain[k].up.push(chain[k - 1]); chain[k - 1].down.push(chain[k]); }
+      }
+      return down ? chain : chain.reverse();
+    });
+    function spread(row) {
+      row.forEach(function (item, k) { item.x = k - (row.length - 1) / 2; });
+    }
+    function order(row, side) {
+      row.forEach(function (item) {
+        const near = item[side];
+        item.key = near.length ? near.reduce(function (sum, other) { return sum + other.x; }, 0) / near.length : item.x;
+      });
+      row.sort(function (a, b) { return a.key - b.key; });
+      spread(row);
+    }
+    rows.forEach(spread);
+    for (let y = 1; y < rows.length; y++) order(rows[y], 'up');
+    for (let y = rows.length - 2; y >= 0; y--) order(rows[y], 'down');
+    for (let y = 1; y < rows.length; y++) order(rows[y], 'up');
+    const left = Math.min.apply(null, rows.map(function (row) { return row[0].x; }));
+    return {
+      nodes: items.map(function (item, i) { return { id: ids[i], x: item.x - left, y: item.y }; }),
+      edges: chains.map(function (chain, k) {
+        const flat = chain[0].y === chain[chain.length - 1].y;
+        return {
+          points: chain.map(function (item) { return [item.x - left, item.y]; }),
+          cost: edges[k].cost,
+          bow: flat && Math.abs(chain[0].x - chain[1].x) > 1
+        };
+      })
+    };
+  }
+
+  // Edges written as `S -> A : 2` (directed, with a cost) or `A – B`, heuristics as `h(S) = 7`.
+  function parseEdgeFigure(lines) {
+    const EDGE = /([A-Za-z]\w?)\s+(->|–|-)\s+([A-Za-z]\w?)(?:\s*:\s*(\d+))?/g;
+    const HEUR = /((?:h\(\w+\)\s*=\s*)+)(\d+)/g;
+    const ids = [];
+    const edges = [];
+    const heur = {};
+    const captions = [];
+    let directed = false;
+    function index(id) {
+      if (ids.indexOf(id) < 0) ids.push(id);
+      return ids.indexOf(id);
+    }
+    let at = 0;
+    for (; at < lines.length; at++) {
+      const line = lines[at];
+      if (!line.trim()) continue;
+      let found = false;
+      let match;
+      EDGE.lastIndex = 0;
+      while ((match = EDGE.exec(line))) {
+        found = true;
+        if (match[2] === '->') directed = true;
+        edges.push({ a: index(match[1]), b: index(match[3]), cost: match[4] === undefined ? undefined : Number(match[4]) });
+      }
+      HEUR.lastIndex = 0;
+      while ((match = HEUR.exec(line))) {
+        found = true;
+        const value = Number(match[2]);
+        match[1].match(/\w+(?=\))/g).forEach(function (id) { heur[id] = value; });
+      }
+      if (found) continue;
+      if (!/:\s*$/.test(line)) break;
+      captions.push(line.trim().replace(/\s*:$/, ''));
+    }
+    if (!edges.length) return null;
+    const drawn = layoutGraph(ids, edges, directed);
+    drawn.nodes.forEach(function (node) {
+      if (heur[node.id] !== undefined) { node.h = heur[node.id]; node.goal = node.h === 0; }
+    });
+    if (drawn.nodes.some(function (node) { return node.goal; })) captions.push('dvojitý krúžok = cieľ');
+    return {
+      type: 'graph', directed: directed, nodes: drawn.nodes, edges: drawn.edges,
+      legend: captions.join(' · '), rest: figureRest(lines, at)
+    };
+  }
+
+  /**
+   * The picture of a word problem, recognised in the text of its `code`: { type: 'graph' | 'sudoku' | 'puzzle' |
+   * 'queens' | 'table', …, rest } where `rest` is the text below the picture. null = show the text as written.
+   */
+  function parseFigure(question) {
+    if (!question || !question.code || !FIGURE_KINDS[question.kind]) return null;
+    const lines = question.code.split('\n');
+    return parseSudokuFigure(lines) || parsePuzzleFigure(lines) || parseQueensFigure(lines) ||
+      parseEdgeFigure(lines) || parseTableFigure(lines) || parseTreeFigure(lines);
+  }
+
   return {
+    parseFigure: parseFigure,
     mulberry32: mulberry32,
     shuffle: shuffle,
     hashString: hashString,

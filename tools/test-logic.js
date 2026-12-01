@@ -754,5 +754,64 @@ test('a quiz round works with few shelves and returns null without items', () =>
   assert.strictEqual(L.blitzRound([], L.mulberry32(1)), null);
 });
 
+function figure(kind, code) {
+  return L.parseFigure({ kind: kind, code: code });
+}
+
+test('a tree drawn as text becomes nodes with parents above their children and marked goals', () => {
+  const fig = figure('strom', '      S\n     / \\\n    A   B*\n    |\n    C\n\n* = cieľový uzol');
+  assert.strictEqual(fig.type, 'graph');
+  const at = {};
+  fig.nodes.forEach((n) => { at[n.id] = n; });
+  assert.deepStrictEqual(Object.keys(at), ['S', 'A', 'B', 'C']);
+  assert.deepStrictEqual([at.S.y, at.A.y, at.B.y, at.C.y], [0, 1, 1, 2]);
+  assert.ok(at.A.x < at.S.x && at.S.x < at.B.x && at.C.x === at.A.x);
+  assert.ok(at.B.goal && !at.A.goal);
+  assert.strictEqual(fig.edges.length, 3);
+  assert.ok(/cieľový uzol/.test(fig.legend));
+  assert.strictEqual(fig.rest, '');
+});
+
+test('a list of edges becomes a layered graph with costs, heuristics and a slot for a long edge', () => {
+  const fig = figure('graf', 'hrany (cena cesty):\n  S -> A : 2      S -> B : 6\n  A -> C : 3      A -> G : 9\n  B -> C : 1      C -> G : 3\n\nheuristika:\n  h(S) = 7   h(A) = 5\n  h(C) = h(G) = 0');
+  const at = {};
+  fig.nodes.forEach((n) => { at[n.id] = n; });
+  assert.ok(fig.directed);
+  assert.deepStrictEqual([at.S.y, at.A.y, at.B.y, at.C.y, at.G.y], [0, 1, 1, 2, 3]);
+  assert.deepStrictEqual([at.S.h, at.A.h, at.B.h, at.G.h], [7, 5, undefined, 0]);
+  assert.ok(at.G.goal && at.C.goal && !at.S.goal);
+  assert.deepStrictEqual(fig.edges.map((e) => e.cost), [2, 6, 3, 9, 1, 3]);
+  const long = fig.edges[3].points;
+  assert.strictEqual(long.length, 3);
+  assert.ok(long[1][1] === 2 && long[1][0] !== at.C.x, 'the long edge does not run through the node C');
+  // Undirected edges without costs: layers by distance from the first node, an edge inside a layer stays flat.
+  const plain = figure('strom', 'hrany (obojsmerné):\n  S – K     S – M     K – M');
+  assert.ok(!plain.directed);
+  assert.deepStrictEqual(plain.nodes.map((n) => n.y), [0, 1, 1]);
+  assert.strictEqual(plain.edges[2].cost, undefined);
+});
+
+test('boards and tables are recognised and the text below them is kept', () => {
+  const sudoku = figure('sudoku', '     s1 s2   s3 s4\nr1    .  .    2  .\nr2    .  X    .  1\n\nr3    4  Y    .  .\nr4    .  1    4  .');
+  assert.deepStrictEqual([sudoku.type, sudoku.size, sudoku.block], ['sudoku', 4, 2]);
+  assert.deepStrictEqual(sudoku.rows[1], ['.', 'X', '.', '1']);
+  const queens = figure('damy', 'stĺpec:  0 1 2\nriadok 0 . . Q\nriadok 1 Q . .\nriadok 2 . Q .\n\nqueens = [1, 2, 0]');
+  assert.deepStrictEqual(queens.rows[0], [false, false, true]);
+  assert.strictEqual(queens.rest, 'queens = [1, 2, 0]');
+  const puzzle = figure('hlavolam', 'začiatočný stav       cieľový stav\n  1 2 3                 1 2 3\n  4 _ 6                 4 5 6\n  7 5 8                 7 8 _');
+  assert.deepStrictEqual(puzzle.boards[0][1], ['4', '_', '6']);
+  assert.deepStrictEqual(puzzle.boards[1][2], ['7', '8', '_']);
+  const table = figure('graf', 'uzol   g(n)   h(n)\nK        3      8\nL        6      3\n\nA* vyberie uzol {{1}}');
+  assert.deepStrictEqual([table.type, table.head.length, table.rows.length], ['table', 3, 2]);
+  assert.strictEqual(table.rest, 'A* vyberie uzol {{1}}');
+});
+
+test('code and other kinds are not turned into a picture', () => {
+  assert.strictEqual(figure('strom', "children = {'D': ['L', 'M']}\nstack = ['D']\nwhile stack:\n    node = stack.pop()"), null);
+  assert.strictEqual(figure('pseudokod', 'uzol   g(n)   h(n)\nK        3      8\nL        6      3'), null);
+  assert.strictEqual(figure('strom', '   A\n  / \\\n B'), null);
+  assert.strictEqual(L.parseFigure({ kind: 'graf' }), null);
+});
+
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
